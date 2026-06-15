@@ -1,0 +1,89 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>KATA_System_1_0</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="-6004431371952130912_120.jpg" />
+    <None Remove="1dd4d6f7-a6e7-46c8-a4a4-472aaeb6d5a0_edit_66333569478183.jpg" />
+    <None Remove="IMG\B_Add_img.png" />
+    <None Remove="IMG\B_cleas_img.png" />
+    <None Remove="IMG\B_Dll_img.png" />
+    <None Remove="IMG\B_Excl_img.png" />
+    <None Remove="IMG\B_First_img.png" />
+    <None Remove="IMG\B_idet_img.png" />
+    <None Remove="IMG\B_Last_record_img.png" />
+    <None Remove="IMG\B_Next_img.png" />
+    <None Remove="IMG\B_PDF_img.png" />
+    <None Remove="IMG\B_Previous_img.png" />
+    <None Remove="IMG\B_Print_img.png" />
+    <None Remove="IMG\B_Print_img2.png" />
+    <None Remove="IMG\B_Save_img.png" />
+    <None Remove="IMG\img_ADD_Suppliers.png" />
+    <None Remove="IMG\img_ADD_Suppliers_SVg.svg" />
+    <None Remove="IMG\img_Invoices_for_Purchases.png" />
+    <None Remove="IMG\img_Purchase_invoices.png" />
+    <None Remove="IMG\img_Purchase_Order.png" />
+    <None Remove="IMG\img_Purchase_Returns.png" />
+    <None Remove="IMG\img_Quotes.png" />
+    <None Remove="IMG\img_Receiving_Purchases.png" />
+    <None Remove="IMG\img_Reports.png" />
+    <None Remove="IMG\KATA_IMG.png" />
+    <None Remove="KATA_IMG.png" />
+    <None Remove="sting.png" />
+    <None Remove="Suppliers.png" />
+    <None Remove="WH2.png" />
+    <None Remove="WH_png.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BlurredBackground.WPF" Version="1.1.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="WPF-UI" Version="4.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KATASystem_1_0.Coer\KATASystem_1_0.Coer.csproj" />
+    <ProjectReference Include="..\KATA_ System_1.0_Data\KATA_ System_1_0_Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="IMG\-6004431371952130912_120.jpg" />
+    <Resource Include="IMG\1dd4d6f7-a6e7-46c8-a4a4-472aaeb6d5a0_edit_66333569478183.jpg" />
+    <Resource Include="IMG\B_Add_img.png" />
+    <Resource Include="IMG\B_cleas_img.png" />
+    <Resource Include="IMG\B_Dll_img.png" />
+    <Resource Include="IMG\B_Excl_img.png" />
+    <Resource Include="IMG\B_First_img.png" />
+    <Resource Include="IMG\B_idet_img.png" />
+    <Resource Include="IMG\B_Last_record_img.png" />
+    <Resource Include="IMG\B_Next_img.png" />
+    <Resource Include="IMG\B_PDF_img.png" />
+    <Resource Include="IMG\B_Previous_img.png" />
+    <Resource Include="IMG\B_Print_img2.png" />
+    <Resource Include="IMG\B_Save_img.png" />
+    <Resource Include="IMG\img_ADD_Suppliers.png" />
+    <Resource Include="IMG\img_ADD_Suppliers_SVg.svg" />
+    <Resource Include="IMG\img_Invoices_for_Purchases.png" />
+    <Resource Include="IMG\img_Purchase_invoices.png" />
+    <Resource Include="IMG\img_Purchase_Order.png" />
+    <Resource Include="IMG\img_Purchase_Returns.png" />
+    <Resource Include="IMG\img_Quotes.png" />
+    <Resource Include="IMG\img_Receiving_Purchases.png" />
+    <Resource Include="IMG\img_Reports.png" />
+    <Resource Include="IMG\KATA_IMG.png" />
+    <Resource Include="IMG\sting.png" />
+    <Resource Include="IMG\Suppliers.png" />
+    <Resource Include="IMG\Suppliers2.png" />
+    <Resource Include="IMG\Suppliers3.png" />
+    <Resource Include="IMG\WH2.png" />
+    <Resource Include="IMG\WH_png.png" />
+  </ItemGroup>
+
+</Project>

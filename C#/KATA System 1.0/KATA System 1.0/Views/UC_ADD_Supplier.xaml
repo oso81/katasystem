@@ -1,0 +1,182 @@
+﻿<UserControl
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:KATASystem_1_0.Views"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" x:Class="KATASystem_1_0.Views.UC_ADD_Supplier"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid Background="#FFC3C3C3" FlowDirection="RightToLeft">
+        <DockPanel LastChildFill="True">
+
+            <Border VerticalAlignment="Top" Height="50" BorderThickness="1,1,1,1" CornerRadius="15,15,15,15" DockPanel.Dock="Top" Margin="10,5,10,0">
+                <Border.Background>
+                    <LinearGradientBrush EndPoint="0,1" StartPoint="1,0.5">
+                        <GradientStop Color="Black" Offset="1"/>
+                        <GradientStop Color="#FFAC073B" Offset="0"/>
+                        <GradientStop Color="#FFF4EAED" Offset="0.316"/>
+                        <GradientStop Color="#FFF9F7F8" Offset="0.622"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.BorderBrush>
+                    <LinearGradientBrush EndPoint="0.5,1" StartPoint="1,-0.3">
+                        <GradientStop Color="Black"/>
+                        <GradientStop Color="#FFF9F7F8" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
+                <WrapPanel>
+                    <ui:Button  Width="72" Style="{StaticResource AnimatedButtonStyle}" Height="40" RenderTransformOrigin="0.5,0.5" Margin="0,4,0,0" Click="Button_Click">
+                        <ui:Button.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform/>
+                                <SkewTransform AngleX="-1.637"/>
+                                <RotateTransform/>
+                                <TranslateTransform X="-0.471"/>
+                            </TransformGroup>
+                        </ui:Button.RenderTransform>
+                        <Image Source="/IMG/B_Add_img.png" RenderOptions.BitmapScalingMode="HighQuality" Margin="10,0,0,0"/>
+
+                    </ui:Button>
+
+                    <ui:Button  Width="57" Style="{StaticResource AnimatedButtonStyle}" Height="40" RenderTransformOrigin="0.5,0.5" Margin="0,4,0,0" HorizontalContentAlignment="Right">
+                        <ui:Button.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform/>
+                                <SkewTransform AngleX="-1.637"/>
+                                <RotateTransform/>
+                                <TranslateTransform X="-0.471"/>
+                            </TransformGroup>
+                        </ui:Button.RenderTransform>
+                        <Image Source="/IMG/B_Save_img.png" RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                    </ui:Button>
+
+                    <ui:Button  Width="57" Style="{StaticResource AnimatedButtonStyle}" Height="40" RenderTransformOrigin="0.5,0.5" Margin="0,4,0,0" HorizontalContentAlignment="Right" VerticalContentAlignment="Stretch">
+                        <ui:Button.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform/>
+                                <SkewTransform AngleX="-1.637"/>
+                                <RotateTransform/>
+                                <TranslateTransform X="-0.471"/>
+                            </TransformGroup>
+                        </ui:Button.RenderTransform>
+                        <Image Source="/IMG/B_idet_img.png" RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                    </ui:Button>
+                    <ui:Button  Width="57" Style="{StaticResource AnimatedButtonStyle}" Height="40" RenderTransformOrigin="0.5,0.5" Margin="0,4,0,0" HorizontalContentAlignment="Right" VerticalContentAlignment="Stretch">
+                        <ui:Button.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform/>
+                                <SkewTransform AngleX="-1.637"/>
+                                <RotateTransform/>
+                                <TranslateTransform X="-0.471"/>
+                            </TransformGroup>
+                        </ui:Button.RenderTransform>
+                        <Image Source="/IMG/B_Dll_img.png" RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                    </ui:Button>
+                    <ui:Button  Width="57" Style="{StaticResource AnimatedButtonStyle}" Height="40" RenderTransformOrigin="0.5,0.5" Margin="0,4,0,0" HorizontalContentAlignment="Right" VerticalContentAlignment="Stretch">
+                        <ui:Button.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform/>
+                                <SkewTransform AngleX="-1.637"/>
+                                <RotateTransform/>
+                                <TranslateTransform X="-0.471"/>
+                            </TransformGroup>
+                        </ui:Button.RenderTransform>
+                        <Image Source="/IMG/B_Print_img2.png" RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                    </ui:Button>
+                    <ui:Button  Width="45" Style="{StaticResource AnimatedButtonStyle}" Height="40" RenderTransformOrigin="0.5,0.5" Margin="0,4,0,0" HorizontalContentAlignment="Right" VerticalContentAlignment="Stretch">
+                        <ui:Button.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform/>
+                                <SkewTransform AngleX="-1.637"/>
+                                <RotateTransform/>
+                                <TranslateTransform X="-0.471"/>
+                            </TransformGroup>
+                        </ui:Button.RenderTransform>
+                        <Image Source="/IMG/B_First_img.png" RenderOptions.BitmapScalingMode="HighQuality" Height="33" Width="45"/>
+
+                    </ui:Button>
+                    <ui:Button  Width="45" Style="{StaticResource AnimatedButtonStyle}" Height="40" RenderTransformOrigin="0.5,0.5" Margin="0,4,0,0" HorizontalContentAlignment="Right" VerticalContentAlignment="Stretch">
+                        <ui:Button.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform/>
+                                <SkewTransform AngleX="-1.637"/>
+                                <RotateTransform/>
+                                <TranslateTransform X="-0.471"/>
+                            </TransformGroup>
+                        </ui:Button.RenderTransform>
+                        <Image Source="/IMG/B_Next_img.png" RenderOptions.BitmapScalingMode="HighQuality" Height="33" Width="45"/>
+
+                    </ui:Button>
+                    <ui:TextBox Style="{StaticResource txs}" TextWrapping="Wrap" Width="114" Height="28" Margin="3,3,3,0"/>
+                    <ui:Button  Width="45" Style="{StaticResource AnimatedButtonStyle}" Height="40" RenderTransformOrigin="0.5,0.5" Margin="0,4,0,0" HorizontalContentAlignment="Right" VerticalContentAlignment="Stretch">
+                        <ui:Button.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform/>
+                                <SkewTransform AngleX="-1.637"/>
+                                <RotateTransform/>
+                                <TranslateTransform X="-0.471"/>
+                            </TransformGroup>
+                        </ui:Button.RenderTransform>
+                        <Image Source="/IMG/B_Previous_img.png" RenderOptions.BitmapScalingMode="HighQuality" Height="33" Width="45"/>
+
+                    </ui:Button>
+                    <ui:Button  Width="45" Style="{StaticResource AnimatedButtonStyle}" Height="40" RenderTransformOrigin="0.5,0.5" Margin="0,4,0,0" HorizontalContentAlignment="Right" VerticalContentAlignment="Stretch">
+                        <ui:Button.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform/>
+                                <SkewTransform AngleX="-1.637"/>
+                                <RotateTransform/>
+                                <TranslateTransform X="-0.471"/>
+                            </TransformGroup>
+                        </ui:Button.RenderTransform>
+                        <Image Source="/IMG/B_Last_record_img.png" RenderOptions.BitmapScalingMode="HighQuality" Height="33" Width="45"/>
+
+                    </ui:Button>
+                    <ui:Button  Width="45" Style="{StaticResource AnimatedButtonStyle}" Height="40" RenderTransformOrigin="0.5,0.5" Margin="0,4,0,0" HorizontalContentAlignment="Right" VerticalContentAlignment="Stretch">
+                        <ui:Button.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform/>
+                                <SkewTransform AngleX="-1.637"/>
+                                <RotateTransform/>
+                                <TranslateTransform X="-0.471"/>
+                            </TransformGroup>
+                        </ui:Button.RenderTransform>
+                        <Image Source="/IMG/B_PDF_img.png" RenderOptions.BitmapScalingMode="HighQuality" Height="33" Width="45"/>
+
+                    </ui:Button>
+                    <ui:Button  Width="45" Style="{StaticResource AnimatedButtonStyle}" Height="40" RenderTransformOrigin="0.5,0.5" Margin="0,4,0,0" HorizontalContentAlignment="Right" VerticalContentAlignment="Stretch">
+                        <ui:Button.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform/>
+                                <SkewTransform AngleX="-1.637"/>
+                                <RotateTransform/>
+                                <TranslateTransform X="-0.471"/>
+                            </TransformGroup>
+                        </ui:Button.RenderTransform>
+                        <Image Source="/IMG/B_Excl_img.png" RenderOptions.BitmapScalingMode="HighQuality" Height="33" Width="45"/>
+
+                    </ui:Button>
+                    <ui:Button  Width="45" Style="{StaticResource AnimatedButtonStyle}" Height="40" RenderTransformOrigin="0.5,0.5" Margin="0,4,0,0" HorizontalContentAlignment="Right" VerticalContentAlignment="Stretch" Content="x" FontSize="24" FontWeight="Bold">
+                        <ui:Button.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform/>
+                                <SkewTransform AngleX="-1.637"/>
+                                <RotateTransform/>
+                                <TranslateTransform X="-0.471"/>
+                            </TransformGroup>
+                        </ui:Button.RenderTransform>
+
+                    </ui:Button>
+                </WrapPanel>
+
+
+            </Border>
+        </DockPanel>
+
+    </Grid>
+</UserControl>

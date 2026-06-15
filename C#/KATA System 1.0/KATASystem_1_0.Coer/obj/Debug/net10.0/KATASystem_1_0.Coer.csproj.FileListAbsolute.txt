@@ -1,0 +1,11 @@
+D:\مشروع نظام كاتا الاول\C#\KATA System 1.0\KATASystem_1_0.Coer\bin\Debug\net10.0\KATASystem_1_0.Coer.deps.json
+D:\مشروع نظام كاتا الاول\C#\KATA System 1.0\KATASystem_1_0.Coer\bin\Debug\net10.0\KATASystem_1_0.Coer.dll
+D:\مشروع نظام كاتا الاول\C#\KATA System 1.0\KATASystem_1_0.Coer\bin\Debug\net10.0\KATASystem_1_0.Coer.pdb
+D:\مشروع نظام كاتا الاول\C#\KATA System 1.0\KATASystem_1_0.Coer\obj\Debug\net10.0\KATASystem_1_0.Coer.GeneratedMSBuildEditorConfig.editorconfig
+D:\مشروع نظام كاتا الاول\C#\KATA System 1.0\KATASystem_1_0.Coer\obj\Debug\net10.0\KATASystem_1_0.Coer.AssemblyInfoInputs.cache
+D:\مشروع نظام كاتا الاول\C#\KATA System 1.0\KATASystem_1_0.Coer\obj\Debug\net10.0\KATASystem_1_0.Coer.AssemblyInfo.cs
+D:\مشروع نظام كاتا الاول\C#\KATA System 1.0\KATASystem_1_0.Coer\obj\Debug\net10.0\KATASystem_1_0.Coer.csproj.CoreCompileInputs.cache
+D:\مشروع نظام كاتا الاول\C#\KATA System 1.0\KATASystem_1_0.Coer\obj\Debug\net10.0\KATASystem_1_0.Coer.dll
+D:\مشروع نظام كاتا الاول\C#\KATA System 1.0\KATASystem_1_0.Coer\obj\Debug\net10.0\refint\KATASystem_1_0.Coer.dll
+D:\مشروع نظام كاتا الاول\C#\KATA System 1.0\KATASystem_1_0.Coer\obj\Debug\net10.0\KATASystem_1_0.Coer.pdb
+D:\مشروع نظام كاتا الاول\C#\KATA System 1.0\KATASystem_1_0.Coer\obj\Debug\net10.0\ref\KATASystem_1_0.Coer.dll
