@@ -6,7 +6,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using System.Windows.Input;
 using KATASystem_1_0.ViewModel;
 using CommunityToolkit.Mvvm.Messaging;
-using KATA_System_1_0.ViewModel;
 
 namespace KATASystem_1_0.ViewModel
 {

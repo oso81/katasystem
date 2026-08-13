@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace KATA_System_1_0.ViewModel
+namespace KATASystem_1_0.ViewModel
 {
     public class ChangeTitleMessag
     {

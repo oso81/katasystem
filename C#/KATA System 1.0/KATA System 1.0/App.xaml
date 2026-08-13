@@ -4,18 +4,35 @@
              xmlns:local="clr-namespace:KATASystem_1_0"
              xmlns:vm="clr-namespace:KATASystem_1_0.ViewModel"
              xmlns:views="clr-namespace:KATASystem_1_0.Views"
+             xmlns:get="clr-namespace:KATASystem_1_0.Views.Supplier"
              xmlns:ul="http://schemas.lepo.co/wpfui/2022/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <DataTemplate DataType="{x:Type vm:HomeViewModel}">
-            <views:HomeView></views:HomeView>
-        </DataTemplate>
+       
         <DataTemplate DataType="{x:Type vm:SupplierViewModel}">
             <views:main_Supplier></views:main_Supplier>
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:UC_ADD_Supplier_VM}">
             <views:UC_ADD_Supplier></views:UC_ADD_Supplier>
         </DataTemplate>
+       
+        <DataTemplate DataType="{x:Type vm:UC_supp_man_VM}">
+            <views:UC_supp_man></views:UC_supp_man>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:UC_Purchase_Invoice_VM}">
+            <views:UC_Purchase_Invoice></views:UC_Purchase_Invoice>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:UC_Rerurns_VM}">
+            <get:UC_Rerurns></get:UC_Rerurns>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:UC_Procurement_Management_VM}">
+            <get:UC_Procurement_Management></get:UC_Procurement_Management>
+        </DataTemplate>
+        
+        
+        <!--تنسيقات الزر
+        ul:Button
+        -->
         <Style x:Key="AnimatedButtonStyle" TargetType="ul:Button">
             <Setter Property="Width" Value="70"/>
             <Setter Property="Height" Value="53"/>
@@ -71,10 +88,12 @@
                 </Setter.Value>
             </Setter>
         </Style>
-       
 
 
-       <Style x:Key="txs" TargetType="TextBox">
+        <!--تنسيقات مربعات النصوص
+          TextBox
+         -->
+        <Style x:Key="txs" TargetType="TextBox">
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
@@ -85,8 +104,9 @@
 
                             <Border.BorderBrush>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="Black" Offset="0.0"/>
-                                    <GradientStop Color="#AC073D" Offset="1.0"/>
+                                    <GradientStop Color="#FF052659" Offset="0.58"/>
+                                    <GradientStop Color="#FF021024" Offset="0.875"/>
+                                    <GradientStop Color="#FF5483B3" Offset="0.372"/>
                                 </LinearGradientBrush>
                             </Border.BorderBrush>
 
@@ -105,8 +125,175 @@
                                 <Setter TargetName="border" Property="BorderBrush">
                                     <Setter.Value>
                                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#AC073D" Offset="0.0"/>
-                                            <GradientStop Color="Black" Offset="1.0"/>
+                                            <GradientStop Color="#FF5483B3" Offset="0.0"/>
+                                            <GradientStop Color="#FF052659" Offset="0.5"/>
+                                            <GradientStop Color="#FF7DA2C8" Offset="1.0"/>
+                                        </LinearGradientBrush>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!--تنسيقات الاطارات
+        Border
+        -->
+        <Style x:Key="BR" TargetType="Border" >
+            <Setter Property="BorderBrush" >
+                <Setter.Value>
+                    <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+                        <GradientStop Color="#FF052659" Offset="0.58"/>
+                        <GradientStop Color="#FF021024" Offset="0.875"/>
+                        <GradientStop Color="#FF5483B3" Offset="0.372"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+
+            <Setter Property="BorderThickness" Value="5,0,5,0"/>
+            <Setter Property="Background" Value="#FFF7F7F7"/>
+            <Setter Property="Margin" Value="5,4.2,5,5"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush">
+                        <Setter.Value>
+                            <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+                                <GradientStop Color="#FF5483B3" Offset="0.0"/>
+                                <GradientStop Color="#FF052659" Offset="0.5"/>
+                                <GradientStop Color="#FF7DA2C8" Offset="1.0"/>
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!--تنسيقات البنل
+        WrapPanel
+        -->
+        <Style x:Key="WP" TargetType="WrapPanel">
+            <Setter Property="Background">
+                <Setter.Value>
+                    
+                        <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+                            <GradientStop Color="#FF7DA0C4" Offset="0.684"/>
+                            <GradientStop Color="#FF052659" Offset="0.33"/>
+                            <GradientStop Color="#FF5483B3" Offset="0.521"/>
+                            <GradientStop Color="#FFC1E8FF" Offset="0.931"/>
+                            <GradientStop Color="#FF021024" Offset="0.056"/>
+                        </LinearGradientBrush>
+
+                    
+                </Setter.Value>
+            </Setter>
+                <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background">
+                        <Setter.Value>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                             
+                                <GradientStop Color="#FF5483B3" Offset="0.219"/>
+                                <GradientStop Color="#FFC1E8FF" Offset="0.315"/>
+                                <GradientStop Color="#FF052659" Offset="0.152"/>
+                                <GradientStop Color="#FF7DA0C4" Offset="0.672"/>
+                                <GradientStop Color="#FF021024" Offset="1"/>
+                                <GradientStop Color="#FF021024" Offset="0"/>
+                                <GradientStop Color="#FF052659" Offset="0.893"/>
+                                <GradientStop Color="#FF5483B3" Offset="0.755"/>
+                            </LinearGradientBrush>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+
+
+
+        <!--تنسيقات القوائم المنسدلة
+        ComboBox
+        -->
+        <Style x:Key="cbs" TargetType="ComboBox">
+            <Setter Property="Padding" Value="5,2"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="ToggleButton" 
+                                  ClickMode="Press" 
+                                  Focusable="false" 
+                                  IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="border" 
+                                        CornerRadius="8" 
+                                        BorderThickness="1.5" 
+                                        Background="White">
+                                            <Border.BorderBrush>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#FF052659" Offset="0.58"/>
+                                                    <GradientStop Color="#FF021024" Offset="0.875"/>
+                                                    <GradientStop Color="#FF5483B3" Offset="0.372"/>
+                                                </LinearGradientBrush>
+                                            </Border.BorderBrush>
+
+                                            <Grid HorizontalAlignment="Right" Width="30">
+                                                <Path x:Name="Arrow" 
+                                              Fill="#FF052659" 
+                                              Data="M 0 0 L 4 4 L 8 0 Z" 
+                                              HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="border" Property="BorderThickness" Value="2"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+
+                            <ContentPresenter x:Name="ContentSite" 
+                                      IsHitTestVisible="False" 
+                                      Content="{TemplateBinding SelectionBoxItem}"
+                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                      ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                      Margin="10,3,30,3" 
+                                      VerticalAlignment="Center"/>
+
+                            <Popup x:Name="Popup" 
+                           Placement="Bottom" 
+                           IsOpen="{TemplateBinding IsDropDownOpen}" 
+                           AllowsTransparency="True" 
+                           Focusable="False" 
+                           PopupAnimation="Slide">
+                                <Grid x:Name="DropDown" 
+                              SnapsToDevicePixels="True" 
+                              MinWidth="{TemplateBinding ActualWidth}" 
+                              MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                    <Border x:Name="DropDownBorder" 
+                                    Background="White" 
+                                    CornerRadius="0,0,8,8" BorderThickness="1" 
+                                    BorderBrush="#FF5483B3"/>
+                                    <ScrollViewer Margin="4,6,4,6" SnapsToDevicePixels="True">
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
+                                    </ScrollViewer>
+                                </Grid>
+                            </Popup>
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter Property="BorderBrush" TargetName="ToggleButton">
+                                    <Setter.Value>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#FF5483B3" Offset="0.0"/>
+                                            <GradientStop Color="#FF052659" Offset="0.5"/>
+                                            <GradientStop Color="#FF7DA2C8" Offset="1.0"/>
                                         </LinearGradientBrush>
                                     </Setter.Value>
                                 </Setter>
@@ -117,6 +304,6 @@
             </Setter>
         </Style>
 
-
     </Application.Resources>
+    
 </Application>
