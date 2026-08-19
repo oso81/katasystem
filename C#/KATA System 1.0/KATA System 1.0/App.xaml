@@ -5,6 +5,8 @@
              xmlns:vm="clr-namespace:KATASystem_1_0.ViewModel"
              xmlns:views="clr-namespace:KATASystem_1_0.Views"
              xmlns:get="clr-namespace:KATASystem_1_0.Views.Supplier"
+             xmlns:get2="clr-namespace:KATASystem_1_0.Views.Warehouse"
+             xmlns:get3="clr-namespace:KATASystem_1_0.Views.Sales"
              xmlns:ul="http://schemas.lepo.co/wpfui/2022/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
@@ -28,7 +30,18 @@
         <DataTemplate DataType="{x:Type vm:UC_Procurement_Management_VM}">
             <get:UC_Procurement_Management></get:UC_Procurement_Management>
         </DataTemplate>
-        
+        <DataTemplate DataType="{x:Type vm:UC_Add_Product_VM}">
+            <get2:UC_Add_Product></get2:UC_Add_Product>
+            
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:UC_Main_Warehouse_VM}">
+            <get2:UC_Main_Warehouse></get2:UC_Main_Warehouse>
+            
+        </DataTemplate>
+
+        <DataTemplate DataType="{x:Type vm:UC_Main_Sales_VM}">
+            <get3:UC_Main_Sales></get3:UC_Main_Sales>
+        </DataTemplate>
         
         <!--تنسيقات الزر
         ul:Button

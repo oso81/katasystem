@@ -56,6 +56,20 @@
     <None Remove="IMG\Purchase_invoice_img.png" />
     <None Remove="IMG\Reports_P_img.png" />
     <None Remove="IMG\Return_Purchase_img.png" />
+    <None Remove="IMG\sel\add_client.png" />
+    <None Remove="IMG\sel\in_sale.png" />
+    <None Remove="IMG\sel\m_client.png" />
+    <None Remove="IMG\sel\m_sals.png" />
+    <None Remove="IMG\sel\r_sals.png" />
+    <None Remove="IMG\sm\Accounts.png" />
+    <None Remove="IMG\sm\Backup.png" />
+    <None Remove="IMG\sm\Control_Panl.png" />
+    <None Remove="IMG\sm\databues.png" />
+    <None Remove="IMG\sm\Sales.png" />
+    <None Remove="IMG\sm\Settings.png" />
+    <None Remove="IMG\sm\Suppliers %282%29.png" />
+    <None Remove="IMG\sm\Suppliers.png" />
+    <None Remove="IMG\sm\Warehouse.png" />
     <None Remove="IMG\sus_man.png" />
     <None Remove="IMG\S_img\add_Suppliers.png" />
     <None Remove="IMG\S_img\Managennt_Purchase.png" />
@@ -63,11 +77,23 @@
     <None Remove="IMG\S_img\Reports_s.png" />
     <None Remove="IMG\S_img\Return_Purchase_img.png" />
     <None Remove="IMG\S_img\Suppliers %281%29.png" />
+    <None Remove="IMG\WH\Add_Product.png" />
+    <None Remove="IMG\WH\in_wh.png" />
+    <None Remove="IMG\WH\wh.png" />
     <None Remove="KATA_IMG.png" />
     <None Remove="sting.png" />
     <None Remove="Suppliers.png" />
     <None Remove="WH2.png" />
     <None Remove="WH_png.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="IMG\sel\add_client.png" />
+    <Resource Include="IMG\sel\in_sale.png" />
+    <Resource Include="IMG\sel\m_client.png" />
+    <Resource Include="IMG\sel\m_sals.png" />
+    <Resource Include="IMG\sel\r_sals.png" />
+    <Resource Include="IMG\sm\Suppliers (2).png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -86,8 +112,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="IMG\-6004431371952130912_120.jpg" />
-    <Resource Include="IMG\1dd4d6f7-a6e7-46c8-a4a4-472aaeb6d5a0_edit_66333569478183.jpg" />
     <Resource Include="IMG\ADUP_img\B_Add_img.png" />
     <Resource Include="IMG\ADUP_img\B_Cleac.png" />
     <Resource Include="IMG\ADUP_img\B_cleas_img.png" />
@@ -102,24 +126,27 @@
     <Resource Include="IMG\ADUP_img\B_Print_img2.png" />
     <Resource Include="IMG\ADUP_img\B_Save_img.png" />
     <Resource Include="IMG\atmad.png" />
-    <Resource Include="IMG\img_ADD_Suppliers_SVg.svg" />
     <Resource Include="IMG\KATA_IMG.png" />
-    <Resource Include="IMG\sting.png" />
-    <Resource Include="IMG\Suppliers.png" />
-    <Resource Include="IMG\Suppliers2.png" />
-    <Resource Include="IMG\Suppliers3.png" />
+    <Resource Include="IMG\sm\Accounts.png" />
+    <Resource Include="IMG\sm\Backup.png" />
+    <Resource Include="IMG\sm\Control_Panl.png" />
+    <Resource Include="IMG\sm\databues.png" />
+    <Resource Include="IMG\sm\Sales.png" />
+    <Resource Include="IMG\sm\Settings.png" />
+    <Resource Include="IMG\sm\Warehouse.png" />
     <Resource Include="IMG\S_img\add_Suppliers.png" />
     <Resource Include="IMG\S_img\Managennt_Purchase.png" />
     <Resource Include="IMG\S_img\Purchase_invoice_img.png" />
     <Resource Include="IMG\S_img\Reports_s.png" />
     <Resource Include="IMG\S_img\Return_Purchase_img.png" />
     <Resource Include="IMG\S_img\Suppliers (1).png" />
-    <Resource Include="IMG\WH2.png" />
-    <Resource Include="IMG\WH_png.png" />
   </ItemGroup>
 
   <ItemGroup>
     <Resource Include="IMG\ADUP_img\B_Excl_img.png" />
+    <Resource Include="IMG\WH\Add_Product.png" />
+    <Resource Include="IMG\WH\in_wh.png" />
+    <Resource Include="IMG\WH\wh.png" />
   </ItemGroup>
 
 </Project>

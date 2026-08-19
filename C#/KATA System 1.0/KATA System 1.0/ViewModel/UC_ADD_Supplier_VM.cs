@@ -126,7 +126,7 @@ namespace KATASystem_1_0.ViewModel
             if (Suppliers != null)
             {
                 await GetHelper_suppliers.EditAsync(SelectedSuppliers);
-                MessageBox.Show($"  تم تعديل المورد \n {SelectedSuppliers.Supplier_ID} : معرف المورد ", "تنبية", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show($"  تم تعديل المورد \n {SelectedSuppliers.Supplier_Name} : اسم المورد ", "تنبية", MessageBoxButton.OK, MessageBoxImage.Warning);
 
                 LoadData();
            
@@ -161,7 +161,7 @@ namespace KATASystem_1_0.ViewModel
             if (Suppliers != null)
             {
                 await GetHelper_suppliers.RemoveAsync(SelectedSuppliers.Supplier_ID);
-                MessageBox.Show($"  تم حذف المورد \n {SelectedSuppliers.Supplier_ID} : معرف المورد ", "تنبية", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show($"  تم حذف المورد \n {SelectedSuppliers.Supplier_Name} : اسم المورد ", "تنبية", MessageBoxButton.OK, MessageBoxImage.Warning);
 
                 LoadData();
 

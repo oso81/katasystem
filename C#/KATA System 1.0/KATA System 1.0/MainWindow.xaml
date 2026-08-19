@@ -26,27 +26,45 @@
                         <GradientStop Color="#FFF7F7F7" Offset="0.056"/>
                     </LinearGradientBrush>
                 </WrapPanel.Background>
-               <!-- <Image Height="68" Width="93" Source="/KATA_NEW.png" StretchDirection="DownOnly"/>-->
-                <Label x:Name="L_1" Content="{Binding Title}" FontSize="36" FontWeight="Bold" Foreground="#FFFAF2F2" Margin="600,0,0,0"/>
+                <Image Height="120" Width="275" HorizontalAlignment="Left" Source="/IMG/KATA_IMG.png" VerticalAlignment="Center"/>
+
+                <!-- <Image Height="68" Width="93" Source="/KATA_NEW.png" StretchDirection="DownOnly"/>-->
+                <Label x:Name="L_1" Content="{Binding Title}" FontSize="36" FontWeight="Bold" Foreground="#FFFAF2F2" Margin="400,0,0,0"/>
 
 
             </WrapPanel>
-            <WrapPanel DockPanel.Dock="Right" Width="70" Margin="0,0,0,-3" Style="{StaticResource WP}" >
+            <WrapPanel DockPanel.Dock="Right" Width="70" Margin="0,0,0,-3" Style="{StaticResource WP}" HorizontalAlignment="Center" >
 
-                <ui:Button x:Name="B_Home1"  Style="{StaticResource AnimatedButtonStyle}" ToolTip="لوحة التحكم"  Command="{Binding OpenHomeCommand}" VerticalAlignment="Center" Margin="0,150,0,20">
-                    <Image Source="/IMG/Suppliers3.png"/>
+                <ui:Button x:Name="B_Home1"  Style="{StaticResource AnimatedButtonStyle}" ToolTip="لوحة التحكم"  Command="{Binding OpenHomeCommand}" VerticalAlignment="Center" Height="59" Margin="0,120,0,10">
+                    <Image Source="/IMG/sm/Control_Panl.png"/>
                 </ui:Button>
-                <ui:Button x:Name="B_Suppliers"  Style="{StaticResource AnimatedButtonStyle}"  ToolTip="المشتريات" Command="{Binding OpenSuppliersCommand}" >
+                <ui:Button x:Name="B_Suppliers"  Style="{StaticResource AnimatedButtonStyle}"  ToolTip="المشتريات" Command="{Binding OpenSuppliersCommand}" Height="62" Margin="0,0,0,10" >
 
-                    <Image Source="/IMG/Suppliers.png" RenderOptions.BitmapScalingMode="HighQuality" />
-
-                </ui:Button>
-                <ui:Button Style="{StaticResource AnimatedButtonStyle}" ToolTip="المخزن" Margin="0,0,0,20">
-                    <Image Source="/IMG/WH2.png"  />
+                    <Image Source="/IMG/sm/Suppliers (2).png" RenderOptions.BitmapScalingMode="HighQuality" />
 
                 </ui:Button>
-                <ui:Button Style="{StaticResource AnimatedButtonStyle}"  Margin="0,0,0,20">
-                    <Image Source="/IMG/Suppliers.png"  />
+                <ui:Button Style="{StaticResource AnimatedButtonStyle}" ToolTip="المخزن" Command="{Binding OpenWarhouseCommand}" Height="64" Margin="0,0,0,10">
+                    <Image Source="/IMG/sm/Warehouse.png" Width="60"  />
+
+                </ui:Button>
+                <ui:Button Style="{StaticResource AnimatedButtonStyle}" Height="61" Margin="0,0,0,10" Command="{Binding OpenSaleCommand}">
+                    <Image Source="/IMG/sm/Sales.png"  />
+
+                </ui:Button>
+                <ui:Button Style="{StaticResource AnimatedButtonStyle}" Height="61" Margin="0,0,0,50">
+                    <Image Source="/IMG/sm/Accounts.png"  />
+
+                </ui:Button>
+                <ui:Button Style="{StaticResource AnimatedButtonStyle}" Height="61" Margin="0,0,0,5">
+                    <Image Source="/IMG/sm/Settings.png"  />
+
+                </ui:Button>
+                <ui:Button Style="{StaticResource AnimatedButtonStyle}" Height="61" Margin="0,0,0,5">
+                    <Image Source="/IMG/sm/databues.png"  />
+
+                </ui:Button>
+                <ui:Button Style="{StaticResource AnimatedButtonStyle}" Height="61">
+                    <Image Source="/IMG/sm/Backup.png"  />
 
                 </ui:Button>
 

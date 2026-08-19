@@ -33,10 +33,11 @@
                     </Border.BorderBrush>
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="150*"/>
-                            <ColumnDefinition Width="150*"/>
-                            <ColumnDefinition Width="165*"/>
-                            <ColumnDefinition Width="175*"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="159"/>
+                            <ColumnDefinition Width="159"/>
                             <ColumnDefinition Width="159*"/>
                         </Grid.ColumnDefinitions>
                         <ui:Button Style="{StaticResource AnimatedButtonStyle}" Margin="8,-13,0,-11" Click="Button_Click_1" Width="NaN" Height="NaN" Command="{Binding Open_ADDSuppliersCommand}" RenderTransformOrigin="0.5,0.5">
@@ -60,8 +61,11 @@
                         <ui:Button  Style="{StaticResource AnimatedButtonStyle}" Grid.Column="3"  HorizontalAlignment="Left" Margin="0,-5,0,0" VerticalAlignment="Top" RenderTransformOrigin="7.067,0.902" Command="{Binding Open_RerchasCommansd}" Width="160" Height="55">
                             <Image RenderOptions.BitmapScalingMode="HighQuality" Source="/IMG/S_img/Return_Purchase_img.png"/>
                         </ui:Button>
-                        <ui:Button   Style="{StaticResource AnimatedButtonStyle}" Grid.Column="4" HorizontalAlignment="Left" VerticalAlignment="Center" Height="170" Width="145" Command="{Binding Open_Procurement_ManagementCommand}" Margin="10,0,0,0">
-                            <Image Source="/IMG/S_img/Managennt_Purchase.png" RenderOptions.BitmapScalingMode="HighQuality" Height="37"></Image>
+                        <ui:Button   Style="{StaticResource AnimatedButtonStyle}" Grid.Column="4" HorizontalAlignment="Left" VerticalAlignment="Center" Height="50" Width="149" Command="{Binding Open_Procurement_ManagementCommand}" Margin="0,0,0,0">
+                            <Image Source="/IMG/S_img/Managennt_Purchase.png" RenderOptions.BitmapScalingMode="HighQuality" Height="42" Width="149"></Image>
+                        </ui:Button>
+                        <ui:Button   Style="{StaticResource AnimatedButtonStyle}" Grid.Column="4" HorizontalAlignment="Left" VerticalAlignment="Center" Height="50" Width="99" Command="{Binding Open_Procurement_ManagementCommand}" Margin="138,0,0,0" Grid.ColumnSpan="2">
+                            <Image Source="/IMG/S_img/Reports_s.png" RenderOptions.BitmapScalingMode="HighQuality" Height="42" Width="75" HorizontalAlignment="Left"></Image>
                         </ui:Button>
 
 

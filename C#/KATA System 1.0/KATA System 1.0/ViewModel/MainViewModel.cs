@@ -13,6 +13,8 @@ namespace KATASystem_1_0.ViewModel
     {
         private string? _Title;
         public ICommand OpenSuppliersCommand { get; }
+        public ICommand OpenWarhouseCommand { get; }
+        public ICommand OpenSaleCommand { get; }
         public ICommand OpenHomeCommand { get; }
         public string? Title
         {
@@ -34,6 +36,8 @@ namespace KATASystem_1_0.ViewModel
             OpenHome();
             OpenSuppliersCommand = new RelayCommand(OpenSupp);
             OpenHomeCommand = new RelayCommand(OpenHome);
+            OpenWarhouseCommand = new RelayCommand(OpenWH);
+            OpenSaleCommand = new RelayCommand(OpenSale);
             WeakReferenceMessenger.Default.Register<ChangeTitleMessag>(this, (r, m) => { Title = m.Title; });
         }
       
@@ -41,6 +45,18 @@ namespace KATASystem_1_0.ViewModel
         {
             CurrentViewModel = new SupplierViewModel();
             Title = "ادارة المشتريات";
+
+        }
+        public void OpenSale()
+        {
+            CurrentViewModel = new UC_Main_Sales_VM();
+            Title = "ادارة المبيعات";
+
+        }
+        public void OpenWH()
+        {
+            CurrentViewModel = new UC_Main_Warehouse_VM();
+            Title = " المخزن";
 
         }
 
