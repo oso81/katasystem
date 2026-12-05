@@ -36,7 +36,7 @@ namespace KATASystem_1_0
             // كل شاشة/خدمة تنشئ DBContext قصير العمر لكل عملية (حفظ أو استعلام) بدل سياق واحد طويل العمر:
             // using var db = factory.CreateDbContext();  (يمنع تضخم ChangeTracker وبقاء بيانات قديمة)
             services.AddDbContextFactory<DBContext>(o => o.UseSqlServer(DBContext.DefaultConnectionString));
-            services.AddTransient<IDataHelper<suppliers>, Supplier_Entity>();
+            services.AddTransient<IDataHelper<Supplier>, Supplier_Entity>();
         }
     }
 }

@@ -58,7 +58,7 @@ namespace KATASystem_1_0.Core.Models
     public class PurchaseInvoice : TradeDocument
     {
         public int SupplierId { get; set; }
-        public suppliers Supplier { get; set; } = null!;
+        public Supplier Supplier { get; set; } = null!;
         [MaxLength(50)] public string? Reference { get; set; }
         public List<PurchaseInvoiceLine> Lines { get; set; } = new();
     }
@@ -74,7 +74,7 @@ namespace KATASystem_1_0.Core.Models
     public class PurchaseReturn : TradeDocument
     {
         public int SupplierId { get; set; }
-        public suppliers Supplier { get; set; } = null!;
+        public Supplier Supplier { get; set; } = null!;
         public int? OriginalInvoiceId { get; set; }
         public PurchaseInvoice? OriginalInvoice { get; set; }
         public List<PurchaseReturnLine> Lines { get; set; } = new();
@@ -140,7 +140,7 @@ namespace KATASystem_1_0.Core.Models
         public int? CustomerId { get; set; }
         public Customer? Customer { get; set; }
         public int? SupplierId { get; set; }
-        public suppliers? Supplier { get; set; }
+        public Supplier? Supplier { get; set; }
         public int? AccountId { get; set; }
         public Account? Account { get; set; }
         [MaxLength(150)] public string? BeneficiaryName { get; set; }
@@ -260,7 +260,7 @@ namespace KATASystem_1_0.Core.Models
         public int? CustomerId { get; set; }
         public Customer? Customer { get; set; }
         public int? SupplierId { get; set; }
-        public suppliers? Supplier { get; set; }
+        public Supplier? Supplier { get; set; }
         [MaxLength(500)] public string? Description { get; set; }
     }
 }

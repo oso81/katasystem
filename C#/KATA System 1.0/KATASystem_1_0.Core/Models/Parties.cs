@@ -9,13 +9,13 @@ namespace KATASystem_1_0.Core.Models
     // ===== الدفعة 4: الأطراف (الموردين والعملاء) =====
 
     /// <summary>
-    /// جدول الموردين (موجود من قبل بنفس الاسم والمفتاح حتى لا ينكسر الكود القديم).
+    /// جدول الموردين. الاسم في الكود Supplier، والجدول والأعمدة في قاعدة البيانات بقيت بأسمائها القديمة (suppliers, Supplier_ID, Supplier_Name, Addresd) عبر الـ Fluent API في DBContext.B4.cs.
     /// أضيف له: حساب المورد، الحد الائتماني، نشط، تاريخ الإنشاء.
     /// </summary>
-    public class suppliers
+    public class Supplier
     {
-        [Key] public int Supplier_ID { get; set; }
-        public string Supplier_Name { get; set; } = string.Empty;
+        [Key] public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
         public string Phone { get; set; } = string.Empty;
         public string Mobile { get; set; } = string.Empty;
         [Column("Addresd")] // اسم العمود الحالي في قاعدة البيانات، لا يتغير

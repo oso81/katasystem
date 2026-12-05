@@ -143,7 +143,7 @@
                         <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,14">
                             <TextBlock Text="رقم المورد" Style="{StaticResource KataLabelText}"/>
                             <TextBox Style="{StaticResource KataTextBoxStyle}"
-                                     Text="{Binding SelectedSuppliers.Supplier_ID}"
+                                     Text="{Binding SelectedSuppliers.Id}"
                                      IsReadOnly="True"
                                      IsTabStop="False"
                                      Focusable="False"
@@ -157,7 +157,7 @@
                             </StackPanel>
                             <TextBox Style="{StaticResource KataTextBoxStyle}"
                                      Tag="أدخل الاسم الكامل للمورد أو الشركة"
-                                     Text="{Binding SelectedSuppliers.Supplier_Name, UpdateSourceTrigger=PropertyChanged}"/>
+                                     Text="{Binding SelectedSuppliers.Name, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
 
                         <!-- الصف 2: الهاتف + الجوال -->

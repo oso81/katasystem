@@ -7,48 +7,48 @@ using System.Text;
 
 namespace KATASystem_1_0_Data.SQlOperations
 {
-    public class Supplier_Entity : IDataHelper<suppliers>
+    public class Supplier_Entity : IDataHelper<Supplier>
     {
         private DBContext db;
         public Supplier_Entity()
         {
             db = new DBContext();
         }
-        public async Task AddAsync(suppliers table)
+        public async Task AddAsync(Supplier table)
         {
-            await db.suppliers.AddAsync(table);
+            await db.Suppliers.AddAsync(table);
             await db.SaveChangesAsync();
         }
 
-        public async Task EditAsync(suppliers table)
+        public async Task EditAsync(Supplier table)
         {
-            db.suppliers.Update(table);
+            db.Suppliers.Update(table);
             await db.SaveChangesAsync();
 
         }
 
-        public async Task<suppliers> FindAsync(int Id)
+        public async Task<Supplier> FindAsync(int Id)
         {
-            return await db.suppliers.FindAsync(Id);
+            return await db.Suppliers.FindAsync(Id);
         }
 
-        public async Task<List<suppliers>> GetAllAsync()
+        public async Task<List<Supplier>> GetAllAsync()
         {
-            return await db.suppliers.ToListAsync();
+            return await db.Suppliers.ToListAsync();
         }
 
         public async Task RemoveAsync(int id)
         {
-            var iteam=await db.suppliers.FindAsync(id);
-            db.suppliers.Remove(iteam);
+            var iteam=await db.Suppliers.FindAsync(id);
+            db.Suppliers.Remove(iteam);
             await db.SaveChangesAsync();
         }
 
-        public async Task<List<suppliers>> SearchAsync(string Iteam)
+        public async Task<List<Supplier>> SearchAsync(string Iteam)
         {
-            return await db.suppliers
-                .Where(x => x.Supplier_ID.ToString() == Iteam 
-                ||  x.Supplier_Name.Contains(Iteam)
+            return await db.Suppliers
+                .Where(x => x.Id.ToString() == Iteam 
+                ||  x.Name.Contains(Iteam)
                 ||  x.Phone.Contains(Iteam)
                 ||  x.Mobile.Contains(Iteam)
             ).ToListAsync();

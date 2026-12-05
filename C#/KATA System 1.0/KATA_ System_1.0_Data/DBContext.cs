@@ -33,7 +33,7 @@ namespace KATA__System_1._0_Data
         }
 
         // الجداول الموجودة من قبل
-        public DbSet<suppliers> suppliers { get; set; }
+        public DbSet<Supplier> Suppliers { get; set; }
 
         partial void ConfigureB1(ModelBuilder modelBuilder);
         partial void ConfigureB2(ModelBuilder modelBuilder);
