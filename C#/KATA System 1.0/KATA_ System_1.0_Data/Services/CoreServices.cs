@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
@@ -58,11 +58,11 @@ namespace KATASystem_1_0_Data.Services
         public AuditService(IDbContextFactory<DBContext> factory, ICurrentUser user) { _factory = factory; _user = user; }
 
         public async Task LogAsync(AuditAction action, string? screenKey, string? entityName, string? entityId,
-                                   string? oldValues = null, string? newValues = null, string? notes = null)
+                                   string? oldValues = null, string? newValues = null, string? notes = null, bool force = false)
         {
             await using var db = await _factory.CreateDbContextAsync();
             var enabled = await db.CompanySettings.AsNoTracking().Select(c => c.EnableAuditLog).FirstOrDefaultAsync();
-            if (!enabled) return;
+            if (!enabled && !force) return;
             db.AuditLogs.Add(new AuditLog
             {
                 CreatedAt = DateTime.Now, UserId = _user.Id, UserName = _user.UserName,
@@ -101,11 +101,12 @@ namespace KATASystem_1_0_Data.Services
                 throw new ValidationException("لا يمكن تغيير العملة الأساسية بعد وجود قيود محاسبية.");
 
             var old = JsonSerializer.Serialize(current);
+            var auditToggled = current.EnableAuditLog != c.EnableAuditLog;
             var id = current.Id;
             db.Entry(current).CurrentValues.SetValues(c);
             current.Id = id;
             await db.SaveChangesAsync(ct);
-            await _audit.LogAsync(AuditAction.Update, "GeneralSettings", nameof(CompanySetting), id.ToString(), old, JsonSerializer.Serialize(current));
+            await _audit.LogAsync(AuditAction.Update, "GeneralSettings", nameof(CompanySetting), id.ToString(), old, JsonSerializer.Serialize(current), force: auditToggled);
         }
 
         public async Task<Dictionary<string, string>> GetGroupAsync(string group, CancellationToken ct = default)

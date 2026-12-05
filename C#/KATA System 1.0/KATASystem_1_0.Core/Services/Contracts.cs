@@ -1,4 +1,4 @@
-using KATASystem_1_0.Core.Models;
+﻿using KATASystem_1_0.Core.Models;
 
 namespace KATASystem_1_0.Core.Services
 {
@@ -27,7 +27,8 @@ namespace KATASystem_1_0.Core.Services
     public interface IAuditService
     {
         Task LogAsync(AuditAction action, string? screenKey, string? entityName, string? entityId,
-                      string? oldValues = null, string? newValues = null, string? notes = null);
+                      string? oldValues = null, string? newValues = null, string? notes = null, bool force = false);
+        // force=true: يُسجَّل الحدث حتى لو كان سجل العمليات معطلاً (أحداث الأمان وتغيير إعداد السجل نفسه)
     }
 
     /// <summary>مفاتيح AppSettings (المجموعة General) للإعدادات التي لا يوجد لها عمود في CompanySetting</summary>
