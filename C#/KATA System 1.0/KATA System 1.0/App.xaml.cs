@@ -30,10 +30,19 @@ namespace KATASystem_1_0
             Services = services.BuildServiceProvider();
 
             base.OnStartup(e);
+            _ = ApplySavedThemeAsync();
+        }
+
+        /// <summary>
+        /// تطبيق المظهر المحفوظ دون حجب الواجهة. لا نستعمل .GetResult() على خيط الواجهة أبداً
+        /// (يسبب Deadlock فلا تظهر النوافذ). إن لم تتوفر القاعدة يبقى المظهر الافتراضي.
+        /// </summary>
+        private static async Task ApplySavedThemeAsync()
+        {
             try
             {
-                // تطبيق المظهر المحفوظ (فاتح/داكن). إن لم تتوفر القاعدة بعد يبقى الافتراضي
-                var company = Services.GetRequiredService<ISettingsService>().GetCompanyAsync().GetAwaiter().GetResult();
+                var settings = Services.GetRequiredService<ISettingsService>();
+                var company = await Task.Run(() => settings.GetCompanyAsync());
                 ThemeManager.ApplyTheme(company.IsDarkMode);
             }
             catch { }
