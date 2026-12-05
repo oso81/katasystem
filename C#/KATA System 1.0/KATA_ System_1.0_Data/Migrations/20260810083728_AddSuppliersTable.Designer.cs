@@ -24,7 +24,7 @@ namespace KATASystem_1_0_Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("KATASystem_1_0.Core.Models.Suppliers", b =>
+            modelBuilder.Entity("KATASystem_1_0.Core.Models.suppliers", b =>
                 {
                     b.Property<int>("Supplier_ID")
                         .ValueGeneratedOnAdd()
