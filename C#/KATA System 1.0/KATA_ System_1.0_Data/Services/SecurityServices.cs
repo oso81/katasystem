@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
@@ -72,6 +72,7 @@ namespace KATASystem_1_0_Data.Services
             await _audit.LogAsync(AuditAction.Update, "Settings.UsersPermissions", "SecurityPolicy", null, null, JsonSerializer.Serialize(p), force: true);
         }
 
+        private static readonly string DummyHash = PasswordHasher.Hash("dummy-password-for-timing");
         private const string Generic = "اسم المستخدم أو كلمة المرور غير صحيحة.";
 
         public async Task<LoginResult> LoginAsync(string userName, string password, CancellationToken ct = default)
@@ -85,6 +86,7 @@ namespace KATASystem_1_0_Data.Services
             var user = await db.Users.FirstOrDefaultAsync(u => u.UserName == userName, ct);
             if (user == null)
             {
+                PasswordHasher.Verify(password, DummyHash, out _);   // نفس زمن التحقق حتى لا يُكشف وجود الاسم من فارق الزمن
                 await _audit.LogAsync(AuditAction.LoginFailed, null, nameof(User), null, notes: "مستخدم غير موجود: " + userName, force: true);
                 return new LoginResult { Error = Generic };
             }
@@ -209,14 +211,26 @@ namespace KATASystem_1_0_Data.Services
         public UserService(IDbContextFactory<DBContext> factory, IAuthService auth, IPermissionService perm, IAuditService audit, ICurrentUser current)
         { _factory = factory; _auth = auth; _perm = perm; _audit = audit; _current = current; }
 
-        private void Require(PermissionAction a)
+        // نعيد تحميل صلاحيات المستخدم الحالي من القاعدة قبل كل عملية حساسة (لا نعتمد على لقطة قديمة في الذاكرة)
+        private async Task RequireAsync(PermissionAction a, CancellationToken ct)
         {
+            if (_current.Id.HasValue)
+            {
+                await using var db = await _factory.CreateDbContextAsync(ct);
+                var active = await db.Users.AsNoTracking().Where(u => u.Id == _current.Id).Select(u => u.IsActive).FirstOrDefaultAsync(ct);
+                if (!active) { _perm.Clear(); throw new ValidationException("حسابك موقوف أو محذوف. أعد تسجيل الدخول."); }
+                await _perm.LoadForUserAsync(_current.Id.Value, ct);
+            }
             if (!_perm.Can(Screen, a)) throw new ValidationException("ليست لديك صلاحية لتنفيذ هذه العملية.");
         }
 
+        /// <summary>قفل تطبيق قصير لمنع مديرين من إيقاف بعضهما في نفس اللحظة (Write Skew)</summary>
+        private static Task AdminGuardLockAsync(DBContext db, CancellationToken ct) =>
+            db.Database.ExecuteSqlRawAsync("DECLARE @r int; EXEC @r = sp_getapplock @Resource = N'KATA_AdminGuard', @LockMode = N'Exclusive', @LockOwner = N'Transaction', @LockTimeout = 10000; IF @r < 0 THROW 50001, N'تعذر الحصول على قفل الإدارة، أعد المحاولة.', 1;", ct);
+
         public async Task<List<UserListItem>> GetUsersAsync(CancellationToken ct = default)
         {
-            Require(PermissionAction.View);
+            await RequireAsync(PermissionAction.View, ct);
             await using var db = await _factory.CreateDbContextAsync(ct);
             return await db.Users.AsNoTracking().OrderBy(u => u.Id).Select(u => new UserListItem
             {
@@ -237,7 +251,7 @@ namespace KATASystem_1_0_Data.Services
 
         public async Task<int> SaveUserAsync(UserListItem u, string? newPassword, CancellationToken ct = default)
         {
-            Require(u.Id == 0 ? PermissionAction.Add : PermissionAction.Edit);
+            await RequireAsync(u.Id == 0 ? PermissionAction.Add : PermissionAction.Edit, ct);
             var name = (u.UserName ?? string.Empty).Trim();
             if (name.Length < 3) throw new ValidationException("اسم المستخدم لا يقل عن 3 أحرف.");
             if (name.Any(char.IsWhiteSpace)) throw new ValidationException("اسم المستخدم لا يحتوي على مسافات.");
@@ -256,6 +270,7 @@ namespace KATASystem_1_0_Data.Services
             {
                 db.ChangeTracker.Clear();
                 await using var tx = await db.Database.BeginTransactionAsync(ct);
+                await AdminGuardLockAsync(db, ct);
                 if (await db.Users.AnyAsync(x => x.UserName == name && x.Id != u.Id, ct))
                     throw new ValidationException("اسم المستخدم مستخدم من قبل.");
                 if (!await db.Roles.AnyAsync(r => r.Id == u.RoleId, ct)) throw new ValidationException("الدور المختار غير موجود.");
@@ -291,7 +306,7 @@ namespace KATASystem_1_0_Data.Services
 
         public async Task ResetPasswordAsync(int userId, string newPassword, CancellationToken ct = default)
         {
-            Require(PermissionAction.Edit);
+            await RequireAsync(PermissionAction.Edit, ct);
             PasswordRules.Check(newPassword, await _auth.GetPolicyAsync(ct));
             await using var db = await _factory.CreateDbContextAsync(ct);
             var user = await db.Users.FirstOrDefaultAsync(x => x.Id == userId, ct) ?? throw new ValidationException("المستخدم غير موجود.");
@@ -305,14 +320,14 @@ namespace KATASystem_1_0_Data.Services
 
         public async Task<List<Role>> GetRolesAsync(CancellationToken ct = default)
         {
-            Require(PermissionAction.View);
+            await RequireAsync(PermissionAction.View, ct);
             await using var db = await _factory.CreateDbContextAsync(ct);
             return await db.Roles.AsNoTracking().OrderBy(r => r.Id).ToListAsync(ct);
         }
 
         public async Task<int> AddRoleAsync(string name, string? description, CancellationToken ct = default)
         {
-            Require(PermissionAction.Add);
+            await RequireAsync(PermissionAction.Add, ct);
             name = (name ?? string.Empty).Trim();
             if (name.Length < 2) throw new ValidationException("اسم الدور لا يقل عن حرفين.");
             await using var db = await _factory.CreateDbContextAsync(ct);
@@ -326,7 +341,7 @@ namespace KATASystem_1_0_Data.Services
 
         public async Task<List<PermissionRow>> GetPermissionsAsync(int roleId, CancellationToken ct = default)
         {
-            Require(PermissionAction.View);
+            await RequireAsync(PermissionAction.View, ct);
             await using var db = await _factory.CreateDbContextAsync(ct);
             var existing = await db.RolePermissions.AsNoTracking().Where(p => p.RoleId == roleId).ToDictionaryAsync(p => p.ScreenKey, ct);
             return ScreenKeys.All.Select(k => existing.TryGetValue(k, out var p)
@@ -336,7 +351,7 @@ namespace KATASystem_1_0_Data.Services
 
         public async Task SavePermissionsAsync(int roleId, IEnumerable<PermissionRow> rows, CancellationToken ct = default)
         {
-            Require(PermissionAction.Edit);
+            await RequireAsync(PermissionAction.Edit, ct);
             var list = rows.ToList();
             await using var db = await _factory.CreateDbContextAsync(ct);
             var strategy = db.Database.CreateExecutionStrategy();
@@ -344,6 +359,7 @@ namespace KATASystem_1_0_Data.Services
             {
                 db.ChangeTracker.Clear();
                 await using var tx = await db.Database.BeginTransactionAsync(ct);
+                await AdminGuardLockAsync(db, ct);
                 if (!await db.Roles.AnyAsync(r => r.Id == roleId, ct)) throw new ValidationException("الدور غير موجود.");
                 var existing = await db.RolePermissions.Where(p => p.RoleId == roleId).ToListAsync(ct);
                 foreach (var r in list.Where(x => ScreenKeys.All.Contains(x.ScreenKey)))
