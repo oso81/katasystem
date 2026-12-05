@@ -34,6 +34,32 @@ namespace KATASystem_1_0
 
             base.OnStartup(e);
             _ = ApplySavedThemeAsync();
+            _ = MigrateThenShowLoginAsync();
+        }
+
+        /// <summary>
+        /// تحديث قاعدة البيانات تلقائياً (Migrate) قبل نافذة الدخول، دون حجب خيط الواجهة.
+        /// عند فشل الاتصال يعرض الخطأ ويخيّر المستخدم بين إعادة المحاولة والخروج.
+        /// </summary>
+        private async Task MigrateThenShowLoginAsync()
+        {
+            while (true)
+            {
+                try
+                {
+                    var factory = Services.GetRequiredService<IDbContextFactory<DBContext>>();
+                    await using var db = await factory.CreateDbContextAsync();
+                    await db.Database.MigrateAsync();
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    var msg = Services.GetRequiredService<IMessageService>();
+                    var r = msg.Show("تعذر الاتصال بقاعدة البيانات أو تحديثها. تأكد من تشغيل SQL Server ثم أعد المحاولة.\nهل تريد إعادة المحاولة؟",
+                        "قاعدة البيانات", MessageType.Error, MessageBoxButtons.YesNo, details: ex.GetBaseException().Message);
+                    if (r != DialogResult.Yes) { Shutdown(); return; }
+                }
+            }
             ShowLoginThenMain();
         }
 
