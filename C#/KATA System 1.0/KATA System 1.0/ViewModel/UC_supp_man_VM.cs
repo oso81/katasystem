@@ -1,5 +1,6 @@
-﻿using KATA__System_1._0_Data;
-using KATASystem_1_0.Coer.Models;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using KATA__System_1._0_Data;
+using KATASystem_1_0.Core.Models;
 using KATASystem_1_0_Data.SQlOperations;
 using System;
 using System.Collections.Generic;
@@ -10,7 +11,7 @@ using System.Linq;
 using System.Windows.Input;
 namespace KATASystem_1_0.ViewModel
 {
-  public  class UC_supp_man_VM
+  public partial class UC_supp_man_VM : ObservableObject
     {
         
     }

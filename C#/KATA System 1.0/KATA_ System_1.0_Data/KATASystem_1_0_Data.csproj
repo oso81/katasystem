@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\KATASystem_1_0.Coer\KATASystem_1_0.Coer.csproj" />
+    <ProjectReference Include="..\KATASystem_1_0.Core\KATASystem_1_0.Core.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
-namespace KATASystem_1_0.Coer.Models
+namespace KATASystem_1_0.Core.Models
 {
     public class suppliers
     {
@@ -12,7 +13,8 @@ namespace KATASystem_1_0.Coer.Models
         public string Supplier_Name { get; set; }
         public string  Phone { get; set; }
         public string  Mobile { get; set; }    
-        public string Addresd { get; set; }
+        [Column("Addresd")] // اسم العمود الحالي في قاعدة البيانات، لا يتغير
+        public string Address { get; set; }
         public string Notes { get; set; }
        
     }

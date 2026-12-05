@@ -1,4 +1,4 @@
-﻿using KATASystem_1_0.Coer.Models;
+﻿using KATASystem_1_0.Core.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System;

@@ -1,7 +1,7 @@
 ﻿<Window x:Class="KATASystem_1_0.Views.Dialogs.MessageWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:models="clr-namespace:KATASystem_1_0.Coer.Models;assembly=KATASystem_1_0.Coer"
+        xmlns:models="clr-namespace:KATASystem_1_0.Core.Models;assembly=KATASystem_1_0.Core"
         Title="{Binding Model.Title}"
         WindowStyle="None"
         AllowsTransparency="True"

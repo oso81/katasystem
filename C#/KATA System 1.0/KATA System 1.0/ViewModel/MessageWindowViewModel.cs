@@ -1,6 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using KATASystem_1_0.Coer.Models;
+using KATASystem_1_0.Core.Models;
 using System;
 using System.Windows;
 using System.Windows.Input;

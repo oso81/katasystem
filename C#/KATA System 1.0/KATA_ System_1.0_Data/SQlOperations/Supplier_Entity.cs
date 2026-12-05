@@ -1,5 +1,5 @@
 ﻿using KATA__System_1._0_Data;
-using KATASystem_1_0.Coer.Models;
+using KATASystem_1_0.Core.Models;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;

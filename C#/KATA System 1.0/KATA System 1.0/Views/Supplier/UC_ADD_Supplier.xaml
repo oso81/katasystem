@@ -186,7 +186,7 @@
                             </StackPanel>
                             <TextBox Style="{StaticResource KataTextBoxStyle}"
                                      Tag="المحافظة، المدينة، الشارع، أو موقع المحل التجاري"
-                                     Text="{Binding SelectedSuppliers.Addresd, UpdateSourceTrigger=PropertyChanged}"/>
+                                     Text="{Binding SelectedSuppliers.Address, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
 
                         <!-- فاصل بصري وعنوان القسم المالي -->

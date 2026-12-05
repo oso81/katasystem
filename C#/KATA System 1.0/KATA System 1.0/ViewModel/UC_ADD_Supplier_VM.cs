@@ -1,28 +1,9 @@
-﻿using KATA__System_1._0_Data;
-using KATASystem_1_0.Coer.Models;
-using KATASystem_1_0_Data.SQlOperations;
-using Microsoft.EntityFrameworkCore.Infrastructure.Internal;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Text;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace KATASystem_1_0.ViewModel
 {
-    public class UC_ADD_Supplier_VM : INotifyPropertyChanged
+    // الشاشة جاهزة من ناحية التصميم، والمنطق (إضافة/تعديل/حذف) يرجع في المرحلة 2
+    public partial class UC_ADD_Supplier_VM : ObservableObject
     {
-       
-        //PropertyChanged
-        public event PropertyChangedEventHandler? PropertyChanged;
-        protected virtual void OnPropertyChanged(string PropertyName)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(PropertyName));
-        }
-
-
     }
 }

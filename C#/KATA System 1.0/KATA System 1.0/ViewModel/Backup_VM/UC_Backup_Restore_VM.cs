@@ -1,6 +1,7 @@
-﻿namespace KATASystem_1_0.ViewModel.Backup_VM
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+namespace KATASystem_1_0.ViewModel.Backup_VM
 {
-    public class UC_Backup_Restore_VM
+    public partial class UC_Backup_Restore_VM : ObservableObject
     {
         public UC_Backup_Restore_VM()
         {

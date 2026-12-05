@@ -68,6 +68,7 @@
   <ItemGroup>
     <PackageReference Include="BlurredBackground.WPF" Version="1.1.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.7" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.7">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -76,7 +77,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\KATASystem_1_0.Coer\KATASystem_1_0.Coer.csproj" />
+    <ProjectReference Include="..\KATASystem_1_0.Core\KATASystem_1_0.Core.csproj" />
     <ProjectReference Include="..\KATA_ System_1.0_Data\KATASystem_1_0_Data.csproj" />
   </ItemGroup>
 

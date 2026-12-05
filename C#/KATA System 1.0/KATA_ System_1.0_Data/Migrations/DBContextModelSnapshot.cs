@@ -21,7 +21,7 @@ namespace KATASystem_1_0_Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("KATASystem_1_0.Coer.Models.Suppliers", b =>
+            modelBuilder.Entity("KATASystem_1_0.Core.Models.Suppliers", b =>
                 {
                     b.Property<int>("Supplier_ID")
                         .ValueGeneratedOnAdd()
@@ -29,9 +29,10 @@ namespace KATASystem_1_0_Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Supplier_ID"));
 
-                    b.Property<string>("Addresd")
+                    b.Property<string>("Address")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("Addresd");
 
                     b.Property<string>("Mobile")
                         .IsRequired()

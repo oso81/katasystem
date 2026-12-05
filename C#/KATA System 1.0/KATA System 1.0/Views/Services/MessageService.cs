@@ -1,4 +1,4 @@
-﻿using KATASystem_1_0.Coer.Models;
+﻿using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.ViewModel;
 using KATASystem_1_0.Views.Dialogs;
 using System;

@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using KATASystem_1_0.Coer.Models;
+using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.ViewModel.Backup_VM;
 using KATASystem_1_0.Views.Services;
 using System;
@@ -156,7 +157,7 @@ namespace KATASystem_1_0.ViewModel
             });
 
             // أمر فتح الشاشات الفرعية من الشريط العلوي
-            ExecuteSubNavActionCommand = new CommunityToolkit.Mvvm.Input.RelayCommand<AdministrationAction>(ExecuteSubNavAction);
+            ExecuteSubNavActionCommand = new RelayCommand<AdministrationAction>(ExecuteSubNavAction);
 
             // الوضع الليلي
             IsDarkMode = ThemeManager.IsDarkMode;

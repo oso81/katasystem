@@ -1,10 +1,11 @@
-﻿using System;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace KATASystem_1_0.ViewModel.Sales_VM
 {
-    public class UC_Sales_Reports_VM
+    public partial class UC_Sales_Reports_VM : ObservableObject
     {
     }
 }

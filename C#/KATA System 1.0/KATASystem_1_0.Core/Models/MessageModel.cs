@@ -1,4 +1,4 @@
-﻿namespace KATASystem_1_0.Coer.Models
+﻿namespace KATASystem_1_0.Core.Models
 {
     /// <summary>
     /// نموذج بيانات الرسالة ونصوصها الديناميكية

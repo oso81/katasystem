@@ -1,4 +1,4 @@
-﻿using KATASystem_1_0.Coer.Models;
+﻿using KATASystem_1_0.Core.Models;
 
 namespace KATASystem_1_0.Views.Services
 {
