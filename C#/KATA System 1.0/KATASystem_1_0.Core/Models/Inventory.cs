@@ -15,6 +15,7 @@ namespace KATASystem_1_0.Core.Models
         public bool IsDefault { get; set; }
         public string? Notes { get; set; }
         public bool IsActive { get; set; } = true;
+        public override string ToString() => Name;
     }
 
     public class ItemCategory
@@ -24,6 +25,7 @@ namespace KATASystem_1_0.Core.Models
         public int? ParentId { get; set; }
         public ItemCategory? Parent { get; set; }
         public bool IsActive { get; set; } = true;
+        public override string ToString() => Name;
     }
 
     /// <summary>وحدة قياس (قطعة، كرتون، كيلو...)</summary>
@@ -32,6 +34,7 @@ namespace KATASystem_1_0.Core.Models
         public int Id { get; set; }
         [MaxLength(50)] public string Name { get; set; } = string.Empty;
         public bool IsActive { get; set; } = true;
+        public override string ToString() => Name;
     }
 
     public class Item

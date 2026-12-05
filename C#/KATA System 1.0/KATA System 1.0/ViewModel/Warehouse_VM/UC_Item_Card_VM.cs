@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -268,7 +268,7 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
 
         private void AddUnitRow()
         {
-            var row = new ItemUnitRow { ConversionFactor = 1m, IsDefaultUnit = ItemUnits.Count == 0 };
+            var row = new ItemUnitRow { ConversionFactor = 1m, IsDefaultUnit = ItemUnits.Count == 0, Unit = AvailableUnits.FirstOrDefault() };
             ItemUnits.Add(row);
             SelectedItemUnit = row;
         }

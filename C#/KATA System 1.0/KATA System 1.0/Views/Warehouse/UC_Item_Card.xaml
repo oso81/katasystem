@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:helpers="clr-namespace:KATASystem_1_0.Helpers"
              mc:Ignorable="d"
              d:DesignHeight="680"
              d:DesignWidth="1180"
@@ -11,6 +12,8 @@
              FontFamily="Segoe UI">
 
     <UserControl.Resources>
+        <helpers:BindingProxy x:Key="VmProxy" Data="{Binding}"/>
+
         <Style x:Key="KataItemTabStyle" TargetType="{x:Type TabItem}">
             <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
             <Setter Property="Background" Value="{DynamicResource PageBackgroundBrush}"/>
@@ -261,7 +264,7 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
                         <DataGridComboBoxColumn Header="الوحدة" Width="1.4*"
-                                                ItemsSource="{Binding DataContext.AvailableUnits, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                ItemsSource="{Binding Data.AvailableUnits, Source={StaticResource VmProxy}}"
                                                 DisplayMemberPath="Name"
                                                 SelectedItemBinding="{Binding Unit, UpdateSourceTrigger=PropertyChanged}"/>
                         <DataGridTextColumn Header="معامل التحويل" Binding="{Binding ConversionFactor, UpdateSourceTrigger=PropertyChanged}" Width="1.1*" ElementStyle="{StaticResource CenterCellText}"/>
@@ -345,7 +348,7 @@
                         </DataGridTemplateColumn>
                         <DataGridTextColumn Header="رقم الباركود" Binding="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}" Width="2*" ElementStyle="{StaticResource BoldCenterCellText}"/>
                         <DataGridComboBoxColumn Header="الوحدة" Width="1.4*"
-                                                ItemsSource="{Binding DataContext.ItemUnits, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                ItemsSource="{Binding Data.ItemUnits, Source={StaticResource VmProxy}}"
                                                 DisplayMemberPath="UnitName"
                                                 SelectedItemBinding="{Binding UnitRow, UpdateSourceTrigger=PropertyChanged}"/>
                         <DataGridTemplateColumn Header="الباركود الأساسي" Width="1.2*">
