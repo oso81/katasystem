@@ -13,13 +13,15 @@ namespace KATASystem_1_0_Data.Services
     internal static class PartyAccountLinker
     {
         /// <summary>يتحقق من حساب مختار يدوياً: فرعي ونشط وغير مرتبط بطرف آخر</summary>
-        internal static async Task ValidateChosenAccountAsync(DBContext db, int accountId, Type partyType, int partyId, CancellationToken ct)
+        internal static async Task ValidateChosenAccountAsync(DBContext db, int accountId, Type partyType, int partyId, AccountCategory expected, CancellationToken ct)
         {
             var acc = await db.Accounts.AsNoTracking().FirstOrDefaultAsync(a => a.Id == accountId, ct)
                 ?? throw new ValidationException("الحساب المختار غير موجود.");
             if (!acc.IsActive) throw new ValidationException("الحساب المختار موقوف.");
             if (acc.IsSuspended) throw new ValidationException("الحساب المختار معلّق.");
             if (acc.AccountType != AccountType.Sub) throw new ValidationException("لا يمكن ربط حساب رئيسي بطرف؛ اختر حساباً فرعياً.");
+            if (acc.Category != expected)
+                throw new ValidationException(expected == AccountCategory.Liabilities ? "حساب المورد يجب أن يكون من تصنيف الخصوم." : "حساب العميل يجب أن يكون من تصنيف الأصول.");
             var usedBySupplier = await db.Suppliers.AnyAsync(s => s.AccountId == accountId && (partyType != typeof(Supplier) || s.Id != partyId), ct);
             var usedByCustomer = await db.Customers.AnyAsync(c => c.AccountId == accountId && (partyType != typeof(Customer) || c.Id != partyId), ct);
             if (usedBySupplier || usedByCustomer) throw new ValidationException("هذا الحساب مرتبط بمورد أو عميل آخر.");
@@ -54,7 +56,7 @@ namespace KATASystem_1_0_Data.Services
                     return (null, "الحساب الافتراضي عليه حركات مباشرة ولا يمكن أن يصبح أباً. حُفظ بدون حساب؛ اربطه يدوياً.");
             }
 
-            var number = await accounts.GenerateNextCodeAsync(parent.Id, ct);
+            var number = await NextChildCodeAsync(db, parent, ct);
             var acc = new Account
             {
                 AccountNumber = number,
@@ -75,12 +77,39 @@ namespace KATASystem_1_0_Data.Services
             return (acc, null);
         }
 
+        /// <summary>يولّد رقم الحساب الفرعي بنفس السياق والمعاملة (دون فتح اتصال ثانٍ) تحت قفل الدليل</summary>
+        private static async Task<string> NextChildCodeAsync(DBContext db, Account parent, CancellationToken ct)
+        {
+            var siblings = await db.Accounts.AsNoTracking().Where(a => a.ParentId == parent.Id).Select(a => a.AccountNumber).ToListAsync(ct);
+            var parentCode = parent.AccountNumber;
+            var numeric = siblings.Where(x => System.Numerics.BigInteger.TryParse(x, out _)).Select(System.Numerics.BigInteger.Parse).ToList();
+            System.Numerics.BigInteger next;
+            if (numeric.Count > 0) next = numeric.Max() + 1;
+            else if (!System.Numerics.BigInteger.TryParse(parentCode, out var pn) || parentCode.Length > 28)
+                throw new ValidationException("رقم الحساب الرئيسي غير رقمي، لا يمكن التوليد التلقائي. اربط الطرف بحساب يدوياً.");
+            else next = pn * (parentCode.Length <= 1 ? 10 : 100) + 1;
+            var code = next.ToString();
+            while (await db.Accounts.AnyAsync(a => a.AccountNumber == code, ct)) code = (System.Numerics.BigInteger.Parse(code) + 1).ToString();
+            if (code.Length > 30 || !code.StartsWith(parentCode, StringComparison.Ordinal))
+                throw new ValidationException("وصل الحساب الافتراضي إلى الحد الأقصى للترقيم التلقائي.");
+            return code;
+        }
+
         /// <summary>يزامن اسم الحساب المرتبط مع اسم الطرف (تعديل الاسم مسموح دائماً حتى مع وجود حركات)</summary>
-        internal static async Task SyncAccountNameAsync(DBContext db, int? accountId, string partyName, CancellationToken ct)
+        internal static async Task SyncAccountNameAsync(DBContext db, int? accountId, string? oldPartyName, string partyName, CancellationToken ct)
         {
             if (accountId == null) return;
             var acc = await db.Accounts.FirstOrDefaultAsync(a => a.Id == accountId, ct);
-            if (acc != null && acc.Name != partyName) { acc.Name = partyName; await db.SaveChangesAsync(ct); }
+            if (acc != null && acc.Name != partyName && acc.Name == oldPartyName) { acc.Name = partyName; await db.SaveChangesAsync(ct); }
+        }
+
+        /// <summary>يمنع حذف طرف لحسابه قيود أو رصيد افتتاحي (الرصيد لا يبقى بلا صاحب)</summary>
+        internal static async Task ThrowIfAccountActiveAsync(DBContext db, int? accountId, string what, CancellationToken ct)
+        {
+            if (accountId == null) return;
+            var open = await db.Accounts.AsNoTracking().Where(a => a.Id == accountId).Select(a => a.OpeningBalance).FirstOrDefaultAsync(ct);
+            if (open != 0 || await db.JournalEntryLines.AnyAsync(l => l.AccountId == accountId, ct))
+                throw new ValidationException($"لا يمكن حذف {what} لأن حسابه المرتبط عليه قيود أو رصيد افتتاحي. أوقفه بدل الحذف.");
         }
 
         /// <summary>عند حذف الطرف: يحرر الحساب المرتبط إن لم تكن عليه حركات</summary>
@@ -89,8 +118,8 @@ namespace KATASystem_1_0_Data.Services
             if (accountId == null) return;
             var acc = await db.Accounts.FirstOrDefaultAsync(a => a.Id == accountId, ct);
             if (acc == null) return;
-            var hasMoves = await db.JournalEntryLines.AnyAsync(l => l.AccountId == acc.Id, ct);
-            if (!hasMoves) { acc.IsLinked = false; await db.SaveChangesAsync(ct); }
+            acc.IsLinked = false;
+            await db.SaveChangesAsync(ct);
         }
     }
 
@@ -128,7 +157,7 @@ namespace KATASystem_1_0_Data.Services
                 throw new ValidationException("ليست لديك صلاحية عرض الأطراف.");
             await using var db = await _factory.CreateDbContextAsync(ct);
             return await db.Accounts.AsNoTracking()
-                .Where(a => a.AccountType == AccountType.Sub && a.IsActive && !a.IsSuspended)
+                .Where(a => a.AccountType == AccountType.Sub && a.IsActive && !a.IsSuspended && a.Category == AccountCategory.Liabilities)
                 .OrderBy(a => a.AccountNumber).ToListAsync(ct);
         }
 
@@ -165,7 +194,7 @@ namespace KATASystem_1_0_Data.Services
 
                 if (accountId != null)
                 {
-                    await PartyAccountLinker.ValidateChosenAccountAsync(db, accountId.Value, typeof(Supplier), input.Id, ct);
+                    await PartyAccountLinker.ValidateChosenAccountAsync(db, accountId.Value, typeof(Supplier), input.Id, AccountCategory.Liabilities, ct);
                     accountNumber = await db.Accounts.AsNoTracking().Where(a => a.Id == accountId).Select(a => a.AccountNumber).FirstAsync(ct);
                 }
                 else if (isNew)
@@ -179,6 +208,7 @@ namespace KATASystem_1_0_Data.Services
 
                 Supplier entity;
                 string? old = null;
+                string? oldName = null;
                 if (isNew)
                 {
                     entity = new Supplier { CreatedAt = DateTime.Now };
@@ -188,6 +218,7 @@ namespace KATASystem_1_0_Data.Services
                 {
                     entity = await db.Suppliers.FirstOrDefaultAsync(s => s.Id == input.Id, ct)
                         ?? throw new ValidationException("المورد غير موجود.");
+                    oldName = entity.Name;
                     old = JsonSerializer.Serialize(new { entity.Name, entity.Phone, entity.Mobile, entity.Address, entity.CreditLimit, entity.AccountId, entity.IsActive });
                 }
 
@@ -201,7 +232,7 @@ namespace KATASystem_1_0_Data.Services
                 entity.AccountId = accountId;
                 await db.SaveChangesAsync(ct);
 
-                if (!isNew) await PartyAccountLinker.SyncAccountNameAsync(db, accountId, name, ct);
+                if (!isNew) await PartyAccountLinker.SyncAccountNameAsync(db, accountId, oldName, name, ct);
 
                 await _audit.LogAsync(isNew ? AuditAction.Create : AuditAction.Update, ScreenAdd, nameof(Supplier), entity.Id.ToString(), old,
                     JsonSerializer.Serialize(new { entity.Name, entity.Phone, entity.AccountId }),
@@ -219,6 +250,7 @@ namespace KATASystem_1_0_Data.Services
             await using var db = await _factory.CreateDbContextAsync(ct);
             var entity = await db.Suppliers.FirstOrDefaultAsync(s => s.Id == id, ct)
                 ?? throw new ValidationException("المورد غير موجود.");
+            await PartyAccountLinker.ThrowIfAccountActiveAsync(db, entity.AccountId, "المورد", ct);
             await DeleteGuard.ThrowIfReferencedAsync(db, typeof(Supplier), id, "لا يمكن حذف المورد لأنه مستخدم في {0}.", ct);
             db.Suppliers.Remove(entity);
             await db.SaveChangesAsync(ct);
@@ -261,7 +293,7 @@ namespace KATASystem_1_0_Data.Services
                 throw new ValidationException("ليست لديك صلاحية عرض الأطراف.");
             await using var db = await _factory.CreateDbContextAsync(ct);
             return await db.Accounts.AsNoTracking()
-                .Where(a => a.AccountType == AccountType.Sub && a.IsActive && !a.IsSuspended)
+                .Where(a => a.AccountType == AccountType.Sub && a.IsActive && !a.IsSuspended && a.Category == AccountCategory.Assets)
                 .OrderBy(a => a.AccountNumber).ToListAsync(ct);
         }
 
@@ -297,7 +329,7 @@ namespace KATASystem_1_0_Data.Services
 
                 if (accountId != null)
                 {
-                    await PartyAccountLinker.ValidateChosenAccountAsync(db, accountId.Value, typeof(Customer), input.Id, ct);
+                    await PartyAccountLinker.ValidateChosenAccountAsync(db, accountId.Value, typeof(Customer), input.Id, AccountCategory.Assets, ct);
                     accountNumber = await db.Accounts.AsNoTracking().Where(a => a.Id == accountId).Select(a => a.AccountNumber).FirstAsync(ct);
                 }
                 else if (isNew)
@@ -311,6 +343,7 @@ namespace KATASystem_1_0_Data.Services
 
                 Customer entity;
                 string? old = null;
+                string? oldName = null;
                 if (isNew)
                 {
                     entity = new Customer { CreatedAt = DateTime.Now };
@@ -320,6 +353,7 @@ namespace KATASystem_1_0_Data.Services
                 {
                     entity = await db.Customers.FirstOrDefaultAsync(c => c.Id == input.Id, ct)
                         ?? throw new ValidationException("العميل غير موجود.");
+                    oldName = entity.Name;
                     old = JsonSerializer.Serialize(new { entity.Name, entity.Phone, entity.Mobile, entity.Address, entity.CreditLimit, entity.AccountId, entity.IsActive });
                 }
 
@@ -333,7 +367,7 @@ namespace KATASystem_1_0_Data.Services
                 entity.AccountId = accountId;
                 await db.SaveChangesAsync(ct);
 
-                if (!isNew) await PartyAccountLinker.SyncAccountNameAsync(db, accountId, name, ct);
+                if (!isNew) await PartyAccountLinker.SyncAccountNameAsync(db, accountId, oldName, name, ct);
 
                 await _audit.LogAsync(isNew ? AuditAction.Create : AuditAction.Update, ScreenAdd, nameof(Customer), entity.Id.ToString(), old,
                     JsonSerializer.Serialize(new { entity.Name, entity.Phone, entity.AccountId }),
@@ -351,6 +385,7 @@ namespace KATASystem_1_0_Data.Services
             await using var db = await _factory.CreateDbContextAsync(ct);
             var entity = await db.Customers.FirstOrDefaultAsync(c => c.Id == id, ct)
                 ?? throw new ValidationException("العميل غير موجود.");
+            await PartyAccountLinker.ThrowIfAccountActiveAsync(db, entity.AccountId, "العميل", ct);
             await DeleteGuard.ThrowIfReferencedAsync(db, typeof(Customer), id, "لا يمكن حذف العميل لأنه مستخدم في {0}.", ct);
             db.Customers.Remove(entity);
             await db.SaveChangesAsync(ct);
