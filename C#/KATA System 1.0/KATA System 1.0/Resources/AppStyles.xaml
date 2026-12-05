@@ -1,0 +1,12 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Resources/Styles/Buttons.xaml"/>
+        <ResourceDictionary Source="/Resources/Styles/Inputs.xaml"/>
+        <ResourceDictionary Source="/Resources/Styles/DataGrids.xaml"/>
+        <ResourceDictionary Source="/Resources/Styles/CardsAndNav.xaml"/>
+        <ResourceDictionary Source="/Resources/Styles/Typography.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+</ResourceDictionary>

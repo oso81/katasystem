@@ -1,4 +1,5 @@
 ﻿using KATASystem_1_0.ViewModel;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -22,7 +23,7 @@ namespace KATASystem_1_0.Views
         public UC_supp_man()
         {
             InitializeComponent();
-            DataContext = new UC_supp_man_VM();
+            
         }
     }
 }

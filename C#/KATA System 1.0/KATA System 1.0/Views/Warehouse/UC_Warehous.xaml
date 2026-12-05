@@ -1,0 +1,155 @@
+﻿<UserControl x:Class="KATASystem_1_0.Views.Warehouse.UC_Warehous"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="660"
+             d:DesignWidth="1180"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource SurfaceBrush}"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+        <Style x:Key="CenterCellText" TargetType="{x:Type TextBlock}">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="BoldCenterCellText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource CenterCellText}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="12,10,12,10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 1. بطاقة بيانات المستودع -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource PageBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="14,12"
+                Margin="0,0,0,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="10"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="10"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="90"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="80"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="60"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- الصف 1: اسم المستودع | رقم الهاتف | الموقع -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="اسم المستودع"
+                           Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataTextBoxStyle}"
+                         Tag="أدخل اسم المستودع" Text="{Binding WarehouseName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Grid.Row="0" Grid.Column="3" Text="رقم الهاتف"
+                           Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataTextBoxStyle}"
+                         Tag="أدخل رقم الهاتف" Text="{Binding PhoneNumber, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Grid.Row="0" Grid.Column="6" Text="الموقع"
+                           Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="0" Grid.Column="7" Height="36" Style="{StaticResource KataTextBoxStyle}"
+                         Tag="أدخل الموقع أو العنوان" Text="{Binding Location, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!-- الصف 2: اسم المسؤول | الكود | المستودع الافتراضي -->
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="اسم المسؤول"
+                           Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataTextBoxStyle}"
+                         Tag="أدخل اسم أمين المستودع" Text="{Binding ManagerName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="3" Text="الكود"
+                           Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="2" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}"
+                          ItemsSource="{Binding WarehouseCodes}" SelectedItem="{Binding SelectedWarehouseCode}"
+                          Text="{Binding WarehouseCode, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <CheckBox Grid.Row="2" Grid.Column="7"
+                          Content="تعيين كمستودع افتراضي"
+                          IsChecked="{Binding IsDefaultWarehouse, Mode=TwoWay}"
+                          Foreground="{DynamicResource PrimaryBrush}"
+                          FontSize="13" FontWeight="SemiBold"
+                          HorizontalAlignment="Left" VerticalAlignment="Center" Cursor="Hand"/>
+
+                <!-- الصف 3: ملاحظة | زر + إضافة المستودع -->
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="ملاحظة"
+                           Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="4" Height="36" Style="{StaticResource KataTextBoxStyle}"
+                         Tag="أدخل ملاحظة حول المستودع..." Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <Button Grid.Row="4" Grid.Column="6" Grid.ColumnSpan="2"
+                        Content="+ إضافة المستودع"
+                        Height="36"
+                        Style="{StaticResource KataAccentButton}"
+                        Command="{Binding AddWarehouseCommand}"/>
+            </Grid>
+        </Border>
+
+        <!-- 2. جدول المستودعات -->
+        <Border Grid.Row="1" CornerRadius="8" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}">
+            <Grid>
+                <DataGrid x:Name="WarehousesGrid"
+                          Style="{StaticResource KataDataGridStyle}"
+                          BorderThickness="0"
+                          ItemsSource="{Binding Warehouses}"
+                          SelectedItem="{Binding SelectedWarehouse, Mode=TwoWay}"
+                          IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="46" CanUserSort="False">
+                            <DataGridTemplateColumn.Header>
+                                <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          IsChecked="{Binding DataContext.IsAllWarehousesSelected, RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
+                            </DataGridTemplateColumn.Header>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="#" Binding="{Binding RowNumber}" Width="55" ElementStyle="{StaticResource CenterCellText}"/>
+                        <DataGridTextColumn Header="اسم المستودع" Binding="{Binding WarehouseName}" Width="1.5*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                        <DataGridTextColumn Header="اسم المسؤول" Binding="{Binding ManagerName}" Width="1.4*" ElementStyle="{StaticResource CenterCellText}"/>
+                        <DataGridTextColumn Header="رقم الهاتف" Binding="{Binding PhoneNumber}" Width="1.2*" ElementStyle="{StaticResource CenterCellText}"/>
+                        <DataGridTextColumn Header="الموقع" Binding="{Binding Location}" Width="1.4*" ElementStyle="{StaticResource CenterCellText}"/>
+                        <DataGridTextColumn Header="الكود" Binding="{Binding WarehouseCode}" Width="105" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                        <DataGridTextColumn Header="ملاحظة" Binding="{Binding Notes}" Width="1.6*" ElementStyle="{StaticResource CenterCellText}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <TextBlock Text="لا توجد مستودعات مسجلة"
+                           Foreground="{DynamicResource MutedTextBrush}" FontSize="13.5"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasItems, ElementName=WarehousesGrid}" Value="False">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

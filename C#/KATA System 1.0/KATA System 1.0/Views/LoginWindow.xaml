@@ -1,0 +1,463 @@
+﻿<Window x:Class="KATASystem_1_0.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="تسجيل الدخول — KATA ERP"
+        Width="920"
+        Height="560"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        Background="{DynamicResource SurfaceBrush}"
+        FlowDirection="RightToLeft"
+        FontFamily="Segoe UI">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="44"
+                      ResizeBorderThickness="0"
+                      GlassFrameThickness="0"
+                      CornerRadius="10"/>
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- أزرار التحكم العلوية (تصغير / إغلاق) -->
+        <Style x:Key="LoginCaptionBtnStyle" TargetType="{x:Type Button}">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="LoginCloseBtnStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource LoginCaptionBtnStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource DangerBrush}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- تنسيق CheckBox الموحد -->
+        <Style x:Key="KataCheckBoxStyle" TargetType="{x:Type CheckBox}">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type CheckBox}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="BoxBorder"
+                                    Width="18" Height="18"
+                                    Background="{DynamicResource SurfaceBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="1.5"
+                                    CornerRadius="4"
+                                    SnapsToDevicePixels="True">
+                                <Path x:Name="CheckMark"
+                                      FlowDirection="LeftToRight"
+                                      Data="M 3.5 8.5 L 7 12 L 13.5 4.5"
+                                      Stroke="#FFFFFF"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Visibility="Collapsed"/>
+                            </Border>
+                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BoxBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="BoxBorder" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="BoxBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{DynamicResource SurfaceBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1.2">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <!-- 1. لوحة الهوية والتعريف بالنظام (يمين) -->
+                <ColumnDefinition Width="400"/>
+                <!-- 2. نموذج تسجيل الدخول (يسار) -->
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- =============================================================== -->
+            <!-- 1. لوحة الهوية الكحلية (Brand Panel)                            -->
+            <!-- =============================================================== -->
+            <Border Grid.Column="0"
+                    BorderBrush="{DynamicResource AccentBrush}"
+                    BorderThickness="0,0,1.5,0"
+                    Padding="32,28">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0.8,1">
+                        <GradientStop Color="#0A192F" Offset="0"/>
+                        <GradientStop Color="#0E294B" Offset="0.55"/>
+                        <GradientStop Color="#071324" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- شارة الإصدار في الأعلى -->
+                    <Border Grid.Row="0"
+                            HorizontalAlignment="Left"
+                            Background="#16385C"
+                            BorderBrush="#244E7A"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="12,4">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" Margin="0,0,7,0"/>
+                            <TextBlock Text="KATA ERP SYSTEM"
+                                       Foreground="#E2E8F0"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- الشعار والعنوان والمميزات في المنتصف -->
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                        <Border Width="115"
+                                Height="115"
+                                CornerRadius="22"
+                                Background="#102A4A"
+                                BorderBrush="{DynamicResource AccentBrush}"
+                                BorderThickness="1.5"
+                                Padding="16"
+                                HorizontalAlignment="Center"
+                                Margin="0,0,0,22">
+                            <Image Source="/IMG/KATA_IMG.png"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+
+                        <TextBlock Text="نظام كاتا  "
+                                   Foreground="#FFFFFF"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   HorizontalAlignment="Center"/>
+
+                        <TextBlock Text="منصة متكاملة لإدارة المبيعات، المشتريات، المستودعات، والحسابات المالية بدقة وموثوقية عالية."
+                                   Foreground="#94A3B8"
+                                   FontSize="12.5"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   LineHeight="21"
+                                   Margin="8,10,8,26"/>
+
+                        <!-- بطاقات مميزات مصغرة -->
+                        <Border Background="#112D4E"
+                                BorderBrush="#1E4675"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="14,10"
+                                Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource AccentBrush}" Margin="0,0,10,0"/>
+                                <TextBlock Text="إدارة شاملة للفواتير والمخزون والحسابات" Foreground="#E2E8F0" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#112D4E"
+                                BorderBrush="#1E4675"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="14,10">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="6" Height="6" CornerRadius="3" Background="{DynamicResource AccentBrush}" Margin="0,0,10,0"/>
+                                <TextBlock Text="صلاحيات مستخدمين متقدمة وسجل رقابة فوري" Foreground="#E2E8F0" FontSize="12"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- تذييل اللوحة -->
+                    <TextBlock Grid.Row="2"
+                               Text="© 2026 KATA Systems — جميع الحقوق محفوظة"
+                               Foreground="#64748B"
+                               FontSize="11"
+                               HorizontalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- =============================================================== -->
+            <!-- 2. نموذج تسجيل الدخول (Login Form Panel)                        -->
+            <!-- =============================================================== -->
+            <Grid Grid.Column="1" Background="{DynamicResource SurfaceBrush}">
+                <Grid.RowDefinitions>
+                    <!-- أزرار النافذة العلوية -->
+                    <RowDefinition Height="44"/>
+                    <!-- محتوى النموذج -->
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- أزرار التصغير والإغلاق -->
+                <StackPanel Grid.Row="0"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Margin="14,0">
+                    <Button Style="{StaticResource LoginCaptionBtnStyle}" Content="—" Command="{Binding MinimizeCommand}" ToolTip="تصغير"/>
+                    <Button Style="{StaticResource LoginCloseBtnStyle}" Content="✕" Command="{Binding CloseCommand}" ToolTip="إغلاق"/>
+                </StackPanel>
+
+                <!-- حقول الإدخال -->
+                <StackPanel Grid.Row="1"
+                            VerticalAlignment="Center"
+                            Margin="52,0,52,24">
+
+                    <!-- ترحيب -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <Border Width="4" Height="22" CornerRadius="2" Background="{DynamicResource AccentBrush}" Margin="0,0,10,0"/>
+                        <TextBlock Text="تسجيل الدخول"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- حقل اسم المستخدم -->
+                    <TextBlock Text="اسم المستخدم"
+                               Foreground="{DynamicResource TextBrush}"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,6"/>
+
+                    <Border Height="42"
+                            Background="{DynamicResource PageBackgroundBrush}"
+                            CornerRadius="8"
+                            Padding="12,0"
+                            Margin="0,0,0,16">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                <Setter Property="BorderThickness" Value="1"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                        <Setter Property="BorderThickness" Value="1.5"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="22"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Path Grid.Column="0"
+                                  FlowDirection="LeftToRight"
+                                  Data="M20,21 V19 A4,4 0 0,0 16,15 H8 A4,4 0 0,0 4,19 V21 M12,11 A4,4 0 1,0 12,3 A4,4 0 1,0 12,11 Z"
+                                  Stroke="{DynamicResource MutedTextBrush}"
+                                  StrokeThickness="1.7"
+                                  Width="15" Height="15"
+                                  Stretch="Uniform"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+
+                            <TextBlock Grid.Column="1"
+                                       Text="أدخل اسم المستخدم..."
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       FontSize="12.5"
+                                       VerticalAlignment="Center"
+                                       Margin="10,0"
+                                       IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=UsernameInput}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <TextBox x:Name="UsernameInput"
+                                     Grid.Column="1"
+                                     Text="{Binding Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Background="Transparent"
+                                     Foreground="{DynamicResource TextBrush}"
+                                     CaretBrush="{DynamicResource PrimaryBrush}"
+                                     BorderThickness="0"
+                                     FontSize="13.5"
+                                     Margin="8,0"
+                                     VerticalContentAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- حقل كلمة المرور -->
+                    <TextBlock Text="كلمة المرور"
+                               Foreground="{DynamicResource TextBrush}"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,6"/>
+
+                    <Border Height="42"
+                            Background="{DynamicResource PageBackgroundBrush}"
+                            CornerRadius="8"
+                            Padding="12,0"
+                            Margin="0,0,0,14">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                <Setter Property="BorderThickness" Value="1"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                        <Setter Property="BorderThickness" Value="1.5"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="22"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Path Grid.Column="0"
+                                  FlowDirection="LeftToRight"
+                                  Data="M19,11 H5 A2,2 0 0,0 3,13 V20 A2,2 0 0,0 5,22 H19 A2,2 0 0,0 21,20 V13 A2,2 0 0,0 19,11 Z M7,11 V7 A5,5 0 0,1 17,7 V11"
+                                  Stroke="{DynamicResource MutedTextBrush}"
+                                  StrokeThickness="1.7"
+                                  Width="15" Height="15"
+                                  Stretch="Uniform"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+
+                            <PasswordBox x:Name="PasswordInput"
+                                         Grid.Column="1"
+                                         Background="Transparent"
+                                         Foreground="{DynamicResource TextBrush}"
+                                         CaretBrush="{DynamicResource PrimaryBrush}"
+                                         BorderThickness="0"
+                                         FontSize="13.5"
+                                         Margin="8,0"
+                                         VerticalContentAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- خيار تذكر بيانات الدخول -->
+                    <Grid Margin="0,0,0,18"/>
+
+                    <!-- رسالة الخطأ -->
+                    <Border Visibility="{Binding HasError, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}"
+                            Background="{DynamicResource DangerLightBrush}"
+                            BorderBrush="{DynamicResource DangerBrush}"
+                            BorderThickness="1"
+                            CornerRadius="7"
+                            Padding="12,8"
+                            Margin="0,0,0,14">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⚠ " Foreground="{DynamicResource DangerBrush}" FontWeight="Bold" FontSize="13"/>
+                            <TextBlock Text="{Binding ErrorMessage}"
+                                       Foreground="{DynamicResource DangerBrush}"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- زر تسجيل الدخول الرئيسي -->
+                    <Button Height="44"
+                            IsDefault="True"
+                            Command="{Binding LoginCommand}"
+                            CommandParameter="{Binding ElementName=PasswordInput}"
+                            Cursor="Hand"
+                            FocusVisualStyle="{x:Null}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="{x:Type Button}">
+                                <Border x:Name="LoginBtnBorder"
+                                        Background="{DynamicResource PrimaryBrush}"
+                                        CornerRadius="8">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock Text="دخول إلى النظام"
+                                                   Foreground="#FFFFFF"
+                                                   FontSize="14"
+                                                   FontWeight="Bold"
+                                                   VerticalAlignment="Center"/>
+                                        <Path FlowDirection="LeftToRight"
+                                              Data="M15,3 H19 A2,2 0 0,1 21,5 V19 A2,2 0 0,1 19,21 H15 M10,17 L15,12 L10,7 M15,12 H3"
+                                              Stroke="#FFFFFF"
+                                              StrokeThickness="2"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              Width="16" Height="16"
+                                              Stretch="Uniform"
+                                              Margin="10,0,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="LoginBtnBorder" Property="Opacity" Value="0.92"/>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="LoginBtnBorder" Property="Opacity" Value="0.82"/>
+                                    </Trigger>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter TargetName="LoginBtnBorder" Property="Opacity" Value="0.55"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

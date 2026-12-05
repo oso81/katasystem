@@ -1,0 +1,357 @@
+﻿<UserControl x:Class="KATASystem_1_0.Views.Settings.UC_Accounting_Settings"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="720"
+             d:DesignWidth="1180"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource SurfaceBrush}"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+        <Style x:Key="VerticalNavTabItemStyle" TargetType="{x:Type TabItem}">
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabItem}">
+                        <Border x:Name="NavBorder" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="0,0,3,0" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="NavBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                <Setter TargetName="NavBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BentoSectionCard" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16,14"/>
+        </Style>
+
+        <Style x:Key="SettingRowBorder" TargetType="{x:Type Border}">
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="0,9"/>
+        </Style>
+
+        <Style x:Key="CenterCellText" TargetType="{x:Type TextBlock}">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="14,12,14,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- الترويسة التنفيذية -->
+        <Border Grid.Row="0" Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,12">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Border Width="42" Height="42" CornerRadius="10" Background="{DynamicResource PrimaryBrush}" Margin="0,0,12,0">
+                        <Path Data="M12,1 V23 M17,5 H9.5 A3.5,3.5 0 0,0 9.5,12 H14.5 A3.5,3.5 0 0,1 14.5,19 H6" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.9" Width="19" Height="19" Stretch="Uniform"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="إعدادات إدارة الحسابات" Style="{StaticResource KataPageTitleText}" FontSize="18.5"/>
+                        <TextBlock Text="ضبط سياسات القيود والترحيل، ربط الحسابات الافتراضية، وإدارة الفترات المالية" Style="{StaticResource KataMutedText}" FontSize="12"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <Button DockPanel.Dock="Right" Height="38" MinWidth="185" Style="{StaticResource KataAccentButton}" Command="{Binding SaveAccountingSettingsCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M20,6 L9,17 L4,12" Stroke="#FFFFFF" StrokeThickness="2" StrokeStartLineCap="Round" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0"/>
+                        <TextBlock Text="حفظ إعدادات الحسابات" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+        </Border>
+
+        <!-- Split-Rail Layout -->
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
+            <TabControl.Template>
+                <ControlTemplate TargetType="{x:Type TabControl}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="230"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10">
+                            <StackPanel IsItemsHost="True"/>
+                        </Border>
+
+                        <Border Grid.Column="2" Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+                            <ContentPresenter ContentSource="SelectedContent"/>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </TabControl.Template>
+
+            <!-- 1. سياسات القيود والترحيل -->
+            <TabItem Style="{StaticResource VerticalNavTabItemStyle}">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M14,2 H6 A2,2 0 0,0 4,4 V20 A2,2 0 0,0 6,22 H18 A2,2 0 0,0 20,20 V8 Z M14,2 V8 H20" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                        <TextBlock Text="سياسات القيود والترحيل" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <UniformGrid Columns="3">
+                        <Border Style="{StaticResource BentoSectionCard}" Margin="0,0,10,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="القيود اليومية" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,8"/>
+                                <Border Style="{StaticResource SettingRowBorder}">
+                                    <CheckBox Content="السماح بالقيود اليدوية" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AllowManualJournals, Mode=TwoWay}"/>
+                                </Border>
+                                <Border Style="{StaticResource SettingRowBorder}">
+                                    <CheckBox Content="تكرار الحساب داخل القيد" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AllowDuplicateAccountInJournal, Mode=TwoWay}"/>
+                                </Border>
+                                <Border Style="{StaticResource SettingRowBorder}">
+                                    <CheckBox Content="اشتراط وصف للقيد" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding RequireJournalDescription, Mode=TwoWay}"/>
+                                </Border>
+                                <Border Style="{StaticResource SettingRowBorder}">
+                                    <CheckBox Content="قيود متعددة العملات" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AllowMultiCurrencyJournals, Mode=TwoWay}"/>
+                                </Border>
+                                <Border Padding="0,9,0,0">
+                                    <CheckBox Content="السماح بالقيد العكسي" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AllowReversingEntries, Mode=TwoWay}"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource BentoSectionCard}" Margin="5,0,5,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="سياسات الترحيل" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,8"/>
+                                <Border Style="{StaticResource SettingRowBorder}">
+                                    <CheckBox Content="الترحيل التلقائي عند الحفظ" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AutoPostOnSave, Mode=TwoWay}"/>
+                                </Border>
+                                <Border Style="{StaticResource SettingRowBorder}">
+                                    <CheckBox Content="اشتراط الاعتماد قبل الترحيل" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding RequireApprovalBeforePost, Mode=TwoWay}"/>
+                                </Border>
+                                <Border Padding="0,9,0,0">
+                                    <CheckBox Content="السماح بإلغاء الترحيل" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AllowUnpost, Mode=TwoWay}"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource BentoSectionCard}" Margin="10,0,0,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="دليل الحسابات والسنة" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,8"/>
+                                <Border Style="{StaticResource SettingRowBorder}">
+                                    <CheckBox Content="الترقيم التلقائي للحساب الفرعي" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AutoNumberSubAccounts, Mode=TwoWay}"/>
+                                </Border>
+                                <Border Style="{StaticResource SettingRowBorder}">
+                                    <CheckBox Content="تفعيل إقفال السنة المالية" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding EnableFiscalYearClosing, Mode=TwoWay}"/>
+                                </Border>
+                                <Border Padding="0,9,0,0">
+                                    <CheckBox Content="المراجعة قبل الإقفال" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding RequireAuditBeforeClosing, Mode=TwoWay}"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 2. ربط الحسابات الافتراضية (مقسمة إلى 3 بطاقات محاسبية واضحة) -->
+            <TabItem Style="{StaticResource VerticalNavTabItemStyle}">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M10,13 A5,5 0 0,0 17.54,13.54 L20.54,10.54 A5,5 0 0,0 13.46,3.46 L11.75,5.18 M14,11 A5,5 0 0,0 6.46,10.46 L3.46,13.46 A5,5 0 0,0 10.54,20.54 L12.25,18.82" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                        <TextBlock Text="ربط الحسابات الافتراضية" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- المجموعة 1: النقدية والذمم -->
+                        <Border Style="{StaticResource BentoSectionCard}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="1. حسابات النقدية والذمم التجارية" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,12"/>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="10"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="135"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="135"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="حساب الصندوق" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding CashAccount}" DisplayMemberPath="DisplayName"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="حساب العملاء" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding CustomersAccount}" DisplayMemberPath="DisplayName"/>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="حساب البنك" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding BankAccount}" DisplayMemberPath="DisplayName"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="3" Text="حساب الموردين" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SuppliersAccount}" DisplayMemberPath="DisplayName"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- المجموعة 2: المبيعات والمشتريات والمخزون -->
+                        <Border Style="{StaticResource BentoSectionCard}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="2. حسابات المبيعات والمشتريات والمخزون" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,12"/>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="10"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="10"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="135"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="135"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="حساب المبيعات" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SalesAccount}" DisplayMemberPath="DisplayName"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="مردود المبيعات" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SalesReturnsAccount}" DisplayMemberPath="DisplayName"/>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="حساب المشتريات" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding PurchasesAccount}" DisplayMemberPath="DisplayName"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="3" Text="مردود المشتريات" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding PurchaseReturnsAccount}" DisplayMemberPath="DisplayName"/>
+
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="حساب المخزون" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="4" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding InventoryAccount}" DisplayMemberPath="DisplayName"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="3" Text="تكلفة البضاعة المباعة" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="4" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding CogsAccount}" DisplayMemberPath="DisplayName"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- المجموعة 3: الضريبة والخصومات والإقفال -->
+                        <Border Style="{StaticResource BentoSectionCard}">
+                            <StackPanel>
+                                <TextBlock Text="3. حسابات الضريبة والخصومات وفروق العملة" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,12"/>
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="10"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="10"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="135"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="20"/>
+                                        <ColumnDefinition Width="135"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="حساب فروق العملة" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding CurrencyDiffAccount}" DisplayMemberPath="DisplayName"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="ضريبة القيمة المضافة" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding VatAccount}" DisplayMemberPath="DisplayName"/>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="الأرباح والخسائر" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding ProfitLossAccount}" DisplayMemberPath="DisplayName"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="3" Text="الخصم الممنوح" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding AllowedDiscountAccount}" DisplayMemberPath="DisplayName"/>
+
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="الخصم المكتسب" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <ComboBox Grid.Row="4" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding EarnedDiscountAccount}" DisplayMemberPath="DisplayName"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 3. الفترات المالية -->
+            <TabItem Style="{StaticResource VerticalNavTabItemStyle}">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M6,2 V5 M18,2 V5 M3,9 H21 M5,4 H19 A2,2 0 0,1 21,6 V20 A2,2 0 0,1 19,22 H5 A2,2 0 0,1 3,20 V6 A2,2 0 0,1 5,4 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                        <TextBlock Text="الفترات المالية" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource BentoSectionCard}" Padding="14,10" Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="180"/>
+                                <ColumnDefinition Width="18"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="180"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="بداية السنة" Style="{StaticResource KataLabelText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <DatePicker Grid.Column="1" Height="36" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding FiscalYearStart}"/>
+
+                            <TextBlock Grid.Column="3" Text="نهاية السنة" Style="{StaticResource KataLabelText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <DatePicker Grid.Column="4" Height="36" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding FiscalYearEnd}"/>
+
+                            <Button Grid.Column="6" Content="توليد فترات السنة" Height="36" Style="{StaticResource KataPrimaryButton}" Command="{Binding GenerateFiscalPeriodsCommand}"/>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" CornerRadius="10" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}">
+                        <DataGrid Style="{StaticResource KataDataGridStyle}" BorderThickness="0" ItemsSource="{Binding FiscalPeriods}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="الشهر" Binding="{Binding MonthName}" Width="1.5*" IsReadOnly="True" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="السنة" Binding="{Binding Year}" Width="1*" IsReadOnly="True" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTemplateColumn Header="موقّف" Width="1*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Style="{StaticResource KataToggleSwitchStyle}" HorizontalAlignment="Center" IsChecked="{Binding IsPaused, UpdateSourceTrigger=PropertyChanged}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="مغلق" Width="1*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Style="{StaticResource KataToggleSwitchStyle}" HorizontalAlignment="Center" IsChecked="{Binding IsClosed, UpdateSourceTrigger=PropertyChanged}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

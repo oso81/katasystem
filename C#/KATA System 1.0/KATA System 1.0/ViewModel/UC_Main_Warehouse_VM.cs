@@ -1,35 +1,109 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using System.Windows.Input;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
-using KATASystem_1_0.ViewModel;
+using KATASystem_1_0.ViewModel.Warehouse_VM;
+using System.Windows.Input;
 
 namespace KATASystem_1_0.ViewModel
 {
-    public class UC_Main_Warehouse_VM :ObservableObject
+    public class UC_Main_Warehouse_VM : ObservableObject
     {
-        public ICommand Open_Add_Product_Command { get;  }
-        private object? _CurrentViewModel_wh;
-        public object? CurrentViewModel_Wh
-        {
-            get => _CurrentViewModel_wh;
-            set => SetProperty(ref _CurrentViewModel_wh, value);
+        // =====================================================================
+        // أوامر شاشات قسم المستودعات
+        // =====================================================================
+        public ICommand Open_WarehousesCommand { get; }
+        public ICommand Open_ItemCardCommand { get; }
+        public ICommand Open_ItemsManagementCommand { get; }
+        public ICommand Open_StockBalanceCommand { get; }
+        public ICommand Open_InventoryCountCommand { get; }
+        public ICommand Open_StockTransferCommand { get; }
+        public ICommand Open_WarehousReports { get; }
+        public ICommand BackToDashboardCommand { get; }
 
+        // =====================================================================
+        // الشاشة الفرعية الحالية داخل قسم المستودعات (null = عرض لوحة التحكم)
+        // =====================================================================
+        private object? _currentViewModelWh;
+        public object? CurrentViewModel_wh
+        {
+            get => _currentViewModelWh;
+            set
+            {
+                if (SetProperty(ref _currentViewModelWh, value))
+                {
+                    OnPropertyChanged(nameof(IsDashboardVisible));
+                    OnPropertyChanged(nameof(IsSubViewVisible));
+                }
+            }
         }
+
+        public bool IsDashboardVisible => CurrentViewModel_wh == null;
+        public bool IsSubViewVisible => CurrentViewModel_wh != null;
 
         public UC_Main_Warehouse_VM()
         {
-            Open_Add_Product_Command = new RelayCommand(Open_Add_Product);
+            Open_WarehousesCommand = new RelayCommand(Open_Warehouses);
+            Open_ItemCardCommand = new RelayCommand(Open_ItemCard);
+            Open_ItemsManagementCommand = new RelayCommand(Open_ItemsManagement);
+            Open_StockBalanceCommand = new RelayCommand(Open_StockBalance);
+            Open_InventoryCountCommand = new RelayCommand(Open_InventoryCount);
+            Open_StockTransferCommand = new RelayCommand(Open_StockTransfer);
+            Open_WarehousReports = new RelayCommand(Open_Warehous_Reports);
+            BackToDashboardCommand = new RelayCommand(BackToDashboard);
         }
 
-        public void Open_Add_Product()
+        // =====================================================================
+        // دالة موحدة لفتح كل شاشة في تبويب مستقل وضبط العنوان وشريط الإجراءات
+        // =====================================================================
+        private void NavigateTo(object viewModel, string title, bool showActionToolbar)
         {
-            CurrentViewModel_Wh = new UC_Add_Product_VM();
-            WeakReferenceMessenger.Default.Send(new ChangeTitleMessag("اضافة منتج"));
+            WeakReferenceMessenger.Default.Send(new ChangeTitleMessag(title));
+            WeakReferenceMessenger.Default.Send(new ToolbarMessage(showActionToolbar, viewModel));
         }
 
+        public void BackToDashboard()
+        {
+            CurrentViewModel_wh = null;
+            WeakReferenceMessenger.Default.Send(new ChangeTitleMessag("إدارة المخازن والمستودعات"));
+            WeakReferenceMessenger.Default.Send(new ToolbarMessage(false, null));
+        }
 
+        // =====================================================================
+        // دوال فتح شاشات المستودعات
+        // =====================================================================
+        public void Open_Warehouses()
+        {
+            NavigateTo(new UC_Warehous_VM(), "إدارة المستودعات", showActionToolbar: true);
+        }
+
+        public void Open_ItemCard()
+        {
+            NavigateTo(new UC_Item_Card_VM(), "بطاقة الصنف", showActionToolbar: true);
+        }
+
+        public void Open_ItemsManagement()
+        {
+            NavigateTo(new UC_Items_Management_VM(), "إدارة الأصناف", showActionToolbar: true);
+        }
+
+        public void Open_StockBalance()
+        {
+            NavigateTo(new UC_Stock_Balance_VM(), "أرصدة المخزون", showActionToolbar: true);
+        }
+
+        public void Open_InventoryCount()
+        {
+            NavigateTo(new UC_Inventory_Count_VM(), "الجرد المخزني", showActionToolbar: true);
+        }
+
+        public void Open_StockTransfer()
+        {
+            NavigateTo(new UC_Stock_Transfer_VM(), "التحويل المخزني", showActionToolbar: true);
+        }
+
+        public void Open_Warehous_Reports()
+        {
+            NavigateTo(new UC_Warehous_Reports_VM(), "تقارير المخزن", showActionToolbar: false);
+        }
     }
 }

@@ -1,0 +1,332 @@
+﻿<UserControl x:Class="KATASystem_1_0.Views.Warehouse.UC_Item_Card"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="680"
+             d:DesignWidth="1180"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource SurfaceBrush}"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+        <Style x:Key="KataItemTabStyle" TargetType="{x:Type TabItem}">
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource PageBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="22,9"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabItem}">
+                        <Border x:Name="TabBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1,1,1,0"
+                                CornerRadius="8,8,0,0"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="KataActiveToggleStyle" TargetType="{x:Type ToggleButton}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                        <Border x:Name="ContainerBorder"
+                                Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="12,0">
+                            <DockPanel LastChildFill="True">
+                                <Border x:Name="SwitchTrack"
+                                        DockPanel.Dock="Left"
+                                        Width="40" Height="20"
+                                        CornerRadius="10"
+                                        Background="{DynamicResource DisabledBrush}"
+                                        VerticalAlignment="Center"
+                                        Padding="2.5">
+                                    <Ellipse x:Name="SwitchThumb"
+                                             Width="15" Height="15"
+                                             Fill="{DynamicResource SurfaceBrush}"
+                                             HorizontalAlignment="Right"/>
+                                </Border>
+                                <TextBlock x:Name="StatusText"
+                                           Text="غير نشط"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           FontSize="13" FontWeight="SemiBold"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Center"
+                                           Margin="10,0,0,0"/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="SwitchTrack" Property="Background" Value="{DynamicResource SuccessBrush}"/>
+                                <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Left"/>
+                                <Setter TargetName="StatusText" Property="Text" Value="نشط"/>
+                                <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                <Setter TargetName="ContainerBorder" Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CenterCellText" TargetType="{x:Type TextBlock}">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="BoldCenterCellText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource CenterCellText}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel Margin="12,10,12,10" LastChildFill="True">
+
+        <!-- 1. بطاقة بيانات الصنف الأساسية (أعلى) -->
+        <Border DockPanel.Dock="Top"
+                Background="{DynamicResource PageBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="14,10"
+                Margin="0,0,0,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="82"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="82"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="105"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- الصف 1 -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="رقم الصنف" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataTextBoxStyle}" Background="{DynamicResource DisabledBrush}" IsReadOnly="True" IsTabStop="False" Text="{Binding ItemCode, Mode=OneWay}"/>
+
+                <TextBlock Grid.Row="0" Grid.Column="3" Text="التصنيف" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Name"/>
+
+                <TextBlock Grid.Row="0" Grid.Column="6" Text="حالة الصنف" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <ToggleButton Grid.Row="0" Grid.Column="7" Style="{StaticResource KataActiveToggleStyle}" IsChecked="{Binding IsActive, Mode=TwoWay}"/>
+
+                <!-- الصف 2 -->
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="اسم الصنف" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataTextBoxStyle}" Tag="أدخل اسم الصنف" Text="{Binding ItemName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="3" Text="الحد الأدنى" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="2" Grid.Column="4" Height="36" Style="{StaticResource KataTextBoxStyle}" Text="{Binding MinLimit, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="6" Text="الحد الأقصى" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="2" Grid.Column="7" Height="36" Style="{StaticResource KataTextBoxStyle}" Text="{Binding MaxLimit, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!-- الصف 3 -->
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="الوصف" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="4" Grid.Column="1" Height="36" Style="{StaticResource KataTextBoxStyle}" Tag="أدخل وصف الصنف" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="3" Text="المخزن" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="4" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Warehouses}" SelectedItem="{Binding SelectedWarehouse}" DisplayMemberPath="Name"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="6" Text="الضريبة الافتراضية" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="4" Grid.Column="7" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding TaxRates}" SelectedItem="{Binding SelectedTaxRate}"/>
+
+                <!-- الصف 4 -->
+                <TextBlock Grid.Row="6" Grid.Column="0" Text="ملاحظة" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="4" Height="56" Style="{StaticResource KataTextBoxStyle}" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Center" Tag="أدخل ملاحظات الصنف..." Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Grid.Row="6" Grid.Column="6" Text="صورة الصنف" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Button Grid.Row="6" Grid.Column="7" Height="56" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Cursor="Hand" Command="{Binding SelectImageCommand}" ToolTip="اضغط لاختيار صورة الصنف">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="ImgBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" ClipToBounds="True">
+                                <Grid>
+                                    <TextBlock Text="اضغط لإرفاق صورة" Foreground="{DynamicResource PrimaryBrush}" FontSize="12.5" FontWeight="Medium" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Image Source="{Binding ItemImage}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="ImgBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- 3. بطاقة تواريخ الصلاحية (أسفل - مثبتة) -->
+        <Border DockPanel.Dock="Bottom"
+                Background="{DynamicResource PageBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="14,8"
+                Margin="0,10,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="90"/>
+                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="28"/>
+                    <ColumnDefinition Width="90"/>
+                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="تاريخ الصلاحية" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <DatePicker Grid.Column="1" Height="34" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding ValidityDate}"/>
+
+                <TextBlock Grid.Column="3" Text="تاريخ الانتهاء" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <DatePicker Grid.Column="4" Height="34" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding ExpiryDate}"/>
+            </Grid>
+        </Border>
+
+        <!-- 2. التبويبات الثلاثة (وسط) -->
+        <TabControl Background="Transparent" BorderThickness="0" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+            <TabControl.Template>
+                <ControlTemplate TargetType="{x:Type TabControl}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" IsItemsHost="True"/>
+                        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="0,0,8,8">
+                            <ContentPresenter ContentSource="SelectedContent"/>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </TabControl.Template>
+
+            <TabItem Header="وحدات الصنف" Style="{StaticResource KataItemTabStyle}">
+                <DataGrid Style="{StaticResource KataDataGridStyle}" BorderThickness="0" ItemsSource="{Binding ItemUnits}" SelectedItem="{Binding SelectedItemUnit, Mode=TwoWay}">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="46" CanUserSort="False">
+                            <DataGridTemplateColumn.Header>
+                                <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </DataGridTemplateColumn.Header>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="الوحدة" Binding="{Binding UnitName}" Width="1.4*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                        <DataGridTextColumn Header="معامل التحويل" Binding="{Binding ConversionFactor}" Width="1.1*" ElementStyle="{StaticResource CenterCellText}"/>
+                        <DataGridTemplateColumn Header="هل هي الوحدة الافتراضية ؟" Width="1.4*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding IsDefaultUnit, UpdateSourceTrigger=PropertyChanged}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="وحدة البيع" Width="1*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding IsSaleUnit, UpdateSourceTrigger=PropertyChanged}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="وحدة الشراء" Width="1*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding IsPurchaseUnit, UpdateSourceTrigger=PropertyChanged}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="وحدة التخزين" Width="1*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding IsStorageUnit, UpdateSourceTrigger=PropertyChanged}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="تسعير الصنف" Style="{StaticResource KataItemTabStyle}">
+                <DataGrid Style="{StaticResource KataDataGridStyle}" BorderThickness="0" ItemsSource="{Binding ItemPrices}" SelectedItem="{Binding SelectedItemPrice, Mode=TwoWay}">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="46" CanUserSort="False">
+                            <DataGridTemplateColumn.Header>
+                                <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </DataGridTemplateColumn.Header>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="الوحدة" Binding="{Binding UnitName}" Width="1.4*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                        <DataGridTextColumn Header="سعر الشراء" Binding="{Binding PurchasePrice, StringFormat=N0, UpdateSourceTrigger=PropertyChanged}" Width="1.2*" ElementStyle="{StaticResource CenterCellText}"/>
+                        <DataGridTextColumn Header="سعر الجملة" Binding="{Binding WholesalePrice, StringFormat=N0, UpdateSourceTrigger=PropertyChanged}" Width="1.2*" ElementStyle="{StaticResource CenterCellText}"/>
+                        <DataGridTextColumn Header="سعر التجزئة" Binding="{Binding RetailPrice, StringFormat=N0, UpdateSourceTrigger=PropertyChanged}" Width="1.2*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                        <DataGridTextColumn Header="آخر سعر شراء" Binding="{Binding LastPurchasePrice, StringFormat=N0}" Width="1.2*" IsReadOnly="True" ElementStyle="{StaticResource CenterCellText}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="الباركود" Style="{StaticResource KataItemTabStyle}">
+                <DataGrid Style="{StaticResource KataDataGridStyle}" BorderThickness="0" ItemsSource="{Binding ItemBarcodes}" SelectedItem="{Binding SelectedItemBarcode, Mode=TwoWay}">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="46" CanUserSort="False">
+                            <DataGridTemplateColumn.Header>
+                                <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </DataGridTemplateColumn.Header>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="رقم الباركود" Binding="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}" Width="2*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                        <DataGridTextColumn Header="الوحدة" Binding="{Binding UnitName}" Width="1.4*" ElementStyle="{StaticResource CenterCellText}"/>
+                        <DataGridTemplateColumn Header="الباركود الأساسي" Width="1.2*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding IsPrimaryBarcode, UpdateSourceTrigger=PropertyChanged}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

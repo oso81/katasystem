@@ -8,25 +8,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
 	  <NuGetAudit>false</NuGetAudit>
+	  <ApplicationIcon>Resources\Icons\KATA.ico</ApplicationIcon>
   </PropertyGroup>
-
+	
   <ItemGroup>
     <None Remove="-6004431371952130912_120.jpg" />
     <None Remove="1dd4d6f7-a6e7-46c8-a4a4-472aaeb6d5a0_edit_66333569478183.jpg" />
-    <None Remove="IMG\ADUP_img\B_Add_img.png" />
-    <None Remove="IMG\ADUP_img\B_Cleac.png" />
-    <None Remove="IMG\ADUP_img\B_cleas_img.png" />
-    <None Remove="IMG\ADUP_img\B_Dll_img.png" />
-    <None Remove="IMG\ADUP_img\B_Excl_img.png" />
-    <None Remove="IMG\ADUP_img\B_First_img.png" />
-    <None Remove="IMG\ADUP_img\B_idet_img.png" />
-    <None Remove="IMG\ADUP_img\B_Last_record_img.png" />
-    <None Remove="IMG\ADUP_img\B_Next_img.png" />
-    <None Remove="IMG\ADUP_img\B_PDF_img.png" />
-    <None Remove="IMG\ADUP_img\B_Previous_img.png" />
-    <None Remove="IMG\ADUP_img\B_Print_img.png" />
-    <None Remove="IMG\ADUP_img\B_Print_img2.png" />
-    <None Remove="IMG\ADUP_img\B_Save_img.png" />
     <None Remove="IMG\atmad.png" />
     <None Remove="IMG\B_Add_img.png" />
     <None Remove="IMG\B_Cleac.png" />
@@ -56,44 +43,26 @@
     <None Remove="IMG\Purchase_invoice_img.png" />
     <None Remove="IMG\Reports_P_img.png" />
     <None Remove="IMG\Return_Purchase_img.png" />
-    <None Remove="IMG\sel\add_client.png" />
-    <None Remove="IMG\sel\in_sale.png" />
-    <None Remove="IMG\sel\m_client.png" />
-    <None Remove="IMG\sel\m_sals.png" />
-    <None Remove="IMG\sel\r_sals.png" />
-    <None Remove="IMG\sm\Accounts.png" />
-    <None Remove="IMG\sm\Backup.png" />
-    <None Remove="IMG\sm\Control_Panl.png" />
-    <None Remove="IMG\sm\databues.png" />
-    <None Remove="IMG\sm\Sales.png" />
-    <None Remove="IMG\sm\Settings.png" />
-    <None Remove="IMG\sm\Suppliers %282%29.png" />
-    <None Remove="IMG\sm\Suppliers.png" />
-    <None Remove="IMG\sm\Warehouse.png" />
     <None Remove="IMG\sus_man.png" />
-    <None Remove="IMG\S_img\add_Suppliers.png" />
-    <None Remove="IMG\S_img\Managennt_Purchase.png" />
-    <None Remove="IMG\S_img\Purchase_invoice_img.png" />
-    <None Remove="IMG\S_img\Reports_s.png" />
-    <None Remove="IMG\S_img\Return_Purchase_img.png" />
-    <None Remove="IMG\S_img\Suppliers %281%29.png" />
-    <None Remove="IMG\WH\Add_Product.png" />
-    <None Remove="IMG\WH\in_wh.png" />
-    <None Remove="IMG\WH\wh.png" />
+    <None Remove="IMG\suup_img.png" />
+    <None Remove="IMG\toolbar\Add_Plus_Circle.png" />
+    <None Remove="IMG\toolbar\Chevron_Left_Duo-1.png" />
+    <None Remove="IMG\toolbar\Chevron_Left_Duo.png" />
+    <None Remove="IMG\toolbar\Chevron_Left_MD-1.png" />
+    <None Remove="IMG\toolbar\Chevron_Left_MD.png" />
+    <None Remove="IMG\toolbar\Edit_Pencil_01.png" />
+    <None Remove="IMG\toolbar\File_Document.png" />
+    <None Remove="IMG\toolbar\Notebook.png" />
+    <None Remove="IMG\toolbar\Save.png" />
+    <None Remove="IMG\toolbar\Trash_Empty.png" />
+    <None Remove="IMG\toolbar\Union.png" />
+    <None Remove="IMG\toolbar\Vector.png" />
+    <None Remove="IMG\v_ssss.jpg" />
     <None Remove="KATA_IMG.png" />
     <None Remove="sting.png" />
     <None Remove="Suppliers.png" />
     <None Remove="WH2.png" />
     <None Remove="WH_png.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Resource Include="IMG\sel\add_client.png" />
-    <Resource Include="IMG\sel\in_sale.png" />
-    <Resource Include="IMG\sel\m_client.png" />
-    <Resource Include="IMG\sel\m_sals.png" />
-    <Resource Include="IMG\sel\r_sals.png" />
-    <Resource Include="IMG\sm\Suppliers (2).png" />
   </ItemGroup>
 
   <ItemGroup>
@@ -112,41 +81,25 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="IMG\ADUP_img\B_Add_img.png" />
-    <Resource Include="IMG\ADUP_img\B_Cleac.png" />
-    <Resource Include="IMG\ADUP_img\B_cleas_img.png" />
-    <Resource Include="IMG\ADUP_img\B_Dll_img.png" />
-    <Resource Include="IMG\ADUP_img\B_First_img.png" />
-    <Resource Include="IMG\ADUP_img\B_idet_img.png" />
-    <Resource Include="IMG\ADUP_img\B_Last_record_img.png" />
-    <Resource Include="IMG\ADUP_img\B_Next_img.png" />
-    <Resource Include="IMG\ADUP_img\B_PDF_img.png" />
-    <Resource Include="IMG\ADUP_img\B_Previous_img.png" />
-    <Resource Include="IMG\ADUP_img\B_Print_img.png" />
-    <Resource Include="IMG\ADUP_img\B_Print_img2.png" />
-    <Resource Include="IMG\ADUP_img\B_Save_img.png" />
     <Resource Include="IMG\atmad.png" />
     <Resource Include="IMG\KATA_IMG.png" />
-    <Resource Include="IMG\sm\Accounts.png" />
-    <Resource Include="IMG\sm\Backup.png" />
-    <Resource Include="IMG\sm\Control_Panl.png" />
-    <Resource Include="IMG\sm\databues.png" />
-    <Resource Include="IMG\sm\Sales.png" />
-    <Resource Include="IMG\sm\Settings.png" />
-    <Resource Include="IMG\sm\Warehouse.png" />
-    <Resource Include="IMG\S_img\add_Suppliers.png" />
-    <Resource Include="IMG\S_img\Managennt_Purchase.png" />
-    <Resource Include="IMG\S_img\Purchase_invoice_img.png" />
-    <Resource Include="IMG\S_img\Reports_s.png" />
-    <Resource Include="IMG\S_img\Return_Purchase_img.png" />
-    <Resource Include="IMG\S_img\Suppliers (1).png" />
+    <Resource Include="IMG\suup_img.png" />
+    <Resource Include="IMG\toolbar\Add_Plus_Circle.png" />
+    <Resource Include="IMG\toolbar\Chevron_Left_Duo-1.png" />
+    <Resource Include="IMG\toolbar\Chevron_Left_Duo.png" />
+    <Resource Include="IMG\toolbar\Chevron_Left_MD-1.png" />
+    <Resource Include="IMG\toolbar\Chevron_Left_MD.png" />
+    <Resource Include="IMG\toolbar\Edit_Pencil_01.png" />
+    <Resource Include="IMG\toolbar\File_Document.png" />
+    <Resource Include="IMG\toolbar\Notebook.png" />
+    <Resource Include="IMG\toolbar\Save.png" />
+    <Resource Include="IMG\toolbar\Trash_Empty.png" />
+    <Resource Include="IMG\toolbar\Union.png" />
+    <Resource Include="IMG\toolbar\Vector.png" />
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="IMG\ADUP_img\B_Excl_img.png" />
-    <Resource Include="IMG\WH\Add_Product.png" />
-    <Resource Include="IMG\WH\in_wh.png" />
-    <Resource Include="IMG\WH\wh.png" />
+    <Resource Include="IMG\v_ssss.jpg" />
   </ItemGroup>
 
 </Project>

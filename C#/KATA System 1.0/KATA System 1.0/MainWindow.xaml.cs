@@ -1,42 +1,66 @@
 ﻿using KATASystem_1_0.ViewModel;
-using System.Text;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using System.Globalization;
-using System.Threading;
 
 namespace KATASystem_1_0
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
+        private bool _isSidebarCollapsed = false;
+
         public MainWindow()
         {
             InitializeComponent();
-           DataContext=new MainViewModel();
-            Thread.CurrentThread.CurrentCulture=new CultureInfo("en-US");
-            Thread.CurrentThread.CurrentUICulture=new CultureInfo("en-US");
+            Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
+            Thread.CurrentThread.CurrentUICulture = new CultureInfo("en-US");
 
+
+            DataContext = new MainViewModel();
         }
 
-        
-
-        private void Button_Click(object sender, RoutedEventArgs e)
+        private void SidebarToggleButton_Click(object sender, RoutedEventArgs e)
         {
+            _isSidebarCollapsed = !_isSidebarCollapsed;
+
+            SidebarColumn.Width = _isSidebarCollapsed ? new GridLength(64) : new GridLength(205);
+            var textVisibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+
+            SidebarLogoPanel.Visibility = textVisibility;
+            MainMenuHeader.Visibility = textVisibility;
+            SystemMenuHeader.Visibility = textVisibility;
+            SidebarFooterText.Visibility = textVisibility;
+
+            foreach (var child in SidebarMenuStack.Children)
+            {
+                if (child is Button btn && btn.Content is StackPanel panel && panel.Children.Count > 1)
+                {
+                    panel.Children[1].Visibility = textVisibility;
+                }
+            }
         }
-
-        private void Button_Click_1(object sender, RoutedEventArgs e)
+        private void TabsScrollViewer_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
         {
-
+            if (sender is ScrollViewer scrollViewer)
+            {
+                scrollViewer.ScrollToHorizontalOffset(scrollViewer.HorizontalOffset - e.Delta);
+                e.Handled = true;
+            }
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

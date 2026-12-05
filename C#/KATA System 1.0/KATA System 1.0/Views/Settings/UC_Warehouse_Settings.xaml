@@ -1,0 +1,321 @@
+﻿<UserControl x:Class="KATASystem_1_0.Views.Settings.UC_Warehouse_Settings"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="720"
+             d:DesignWidth="1180"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource SurfaceBrush}"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+        <Style x:Key="VerticalNavTabItemStyle" TargetType="{x:Type TabItem}">
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabItem}">
+                        <Border x:Name="NavBorder" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="0,0,3,0" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="NavBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                <Setter TargetName="NavBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BentoSectionCard" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16,14"/>
+        </Style>
+
+        <Style x:Key="SettingRowBorder" TargetType="{x:Type Border}">
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="0,9"/>
+        </Style>
+
+        <Style x:Key="CenterCellText" TargetType="{x:Type TextBlock}">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="BoldCenterCellText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource CenterCellText}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="14,12,14,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- الترويسة التنفيذية -->
+        <Border Grid.Row="0" Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,12">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Border Width="42" Height="42" CornerRadius="10" Background="{DynamicResource PrimaryBrush}" Margin="0,0,12,0">
+                        <Path Data="M3,21 V7 L12,3 L21,7 V21 H14 V14 H10 V21 Z" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.9" Width="19" Height="19" Stretch="Uniform"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="إعدادات المستودعات والباركود" Style="{StaticResource KataPageTitleText}" FontSize="18.5"/>
+                        <TextBlock Text="ضبط تقييم المخزون، تنبيهات الصلاحية والكميات، وتوليد وطباعة ملصقات الباركود" Style="{StaticResource KataMutedText}" FontSize="12"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <Button DockPanel.Dock="Right" Height="38" MinWidth="195" Style="{StaticResource KataAccentButton}" Command="{Binding SaveWarehouseSettingsCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M20,6 L9,17 L4,12" Stroke="#FFFFFF" StrokeThickness="2" StrokeStartLineCap="Round" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0"/>
+                        <TextBlock Text="حفظ إعدادات المستودعات" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+        </Border>
+
+        <!-- Split-Rail Layout -->
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
+            <TabControl.Template>
+                <ControlTemplate TargetType="{x:Type TabControl}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="230"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10">
+                            <StackPanel IsItemsHost="True"/>
+                        </Border>
+
+                        <Border Grid.Column="2" Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+                            <ContentPresenter ContentSource="SelectedContent"/>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </TabControl.Template>
+
+            <!-- 1. المستودعات والكميات -->
+            <TabItem Style="{StaticResource VerticalNavTabItemStyle}">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M21,16 V8 L12,3 L3,8 V16 L12,21 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                        <TextBlock Text="المستودعات والكميات" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <UniformGrid Columns="2">
+                        <Border Style="{StaticResource BentoSectionCard}" Margin="0,0,8,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="إعدادات المستودعات والتقييم" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,10"/>
+
+                                <Border Style="{StaticResource SettingRowBorder}">
+                                    <CheckBox Content="السماح بأكثر من مستودع" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AllowMultipleWarehouses, Mode=TwoWay}"/>
+                                </Border>
+                                <Border Style="{StaticResource SettingRowBorder}" Margin="0,0,0,12">
+                                    <CheckBox Content="إلزام تحديد المستودع في الفواتير" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding RequireWarehouseOnDocs, Mode=TwoWay}"/>
+                                </Border>
+
+                                <TextBlock Text="المستودع الافتراضي" Style="{StaticResource KataLabelText}"/>
+                                <ComboBox Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Warehouses}" SelectedItem="{Binding DefaultWarehouse}" DisplayMemberPath="Name" Margin="0,0,0,12"/>
+
+                                <TextBlock Text="طريقة تقييم المخزون" Style="{StaticResource KataLabelText}"/>
+                                <ComboBox Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding ValuationMethods}" SelectedItem="{Binding SelectedValuationMethod}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource BentoSectionCard}" Margin="8,0,0,0" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="الكميات والوحدات والصلاحية" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,8"/>
+
+                                <Border Style="{StaticResource SettingRowBorder}">
+                                    <CheckBox Content="السماح بالرصيد المخزني السالب" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AllowNegativeStock, Mode=TwoWay}"/>
+                                </Border>
+                                <Border Style="{StaticResource SettingRowBorder}">
+                                    <CheckBox Content="السماح بالكسور في الكمية" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AllowFractionalQuantities, Mode=TwoWay}"/>
+                                </Border>
+                                <Border Style="{StaticResource SettingRowBorder}">
+                                    <CheckBox Content="السماح بوحدات قياس إضافية للصنف" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AllowMultiUnits, Mode=TwoWay}"/>
+                                </Border>
+                                <Border Style="{StaticResource SettingRowBorder}">
+                                    <CheckBox Content="تفعيل الحد الأدنى والأقصى للمخزون" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding EnableStockLimits, Mode=TwoWay}"/>
+                                </Border>
+                                <Border Style="{StaticResource SettingRowBorder}" Margin="0,0,0,12">
+                                    <CheckBox Content="تفعيل تنبيه انتهاء الصلاحية" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding EnableExpiryAlerts, Mode=TwoWay}"/>
+                                </Border>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="100"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="التنبيه قبل الانتهاء بـ (يوم):" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <TextBox Grid.Column="1" Style="{StaticResource KataTextBoxStyle}" Height="36" Text="{Binding ExpiryAlertDays, UpdateSourceTrigger=PropertyChanged}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 2. إعدادات الباركود -->
+            <TabItem Style="{StaticResource VerticalNavTabItemStyle}">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M3,5 V19 M7,5 V19 M10,5 V19 M14,5 V19 M17,5 V19 M21,5 V19" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                        <TextBlock Text="إعدادات الباركود" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <UniformGrid Columns="2">
+                    <Border Style="{StaticResource BentoSectionCard}" Margin="0,0,8,0" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="سياسات الباركود" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,8"/>
+
+                            <Border Style="{StaticResource SettingRowBorder}">
+                                <CheckBox Content="تفعيل نظام الباركود" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding EnableBarcodeSystem, Mode=TwoWay}"/>
+                            </Border>
+                            <Border Style="{StaticResource SettingRowBorder}">
+                                <CheckBox Content="إنشاء باركود تلقائي للأصناف الجديدة" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AutoGenerateBarcode, Mode=TwoWay}"/>
+                            </Border>
+                            <Border Style="{StaticResource SettingRowBorder}">
+                                <CheckBox Content="السماح بإدخال باركود يدوي" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AllowManualBarcode, Mode=TwoWay}"/>
+                            </Border>
+                            <Border Style="{StaticResource SettingRowBorder}">
+                                <CheckBox Content="السماح بأكثر من باركود للصنف" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AllowMultipleBarcodes, Mode=TwoWay}"/>
+                            </Border>
+                            <Border Padding="0,9,0,0">
+                                <CheckBox Content="منع تكرار الباركود" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding PreventDuplicateBarcode, Mode=TwoWay}"/>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource BentoSectionCard}" Margin="8,0,0,0" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="تنسيق الباركود" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,12"/>
+
+                            <TextBlock Text="نوع الباركود الداخلي" Style="{StaticResource KataLabelText}"/>
+                            <ComboBox Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding InternalBarcodeTypes}" SelectedItem="{Binding SelectedInternalBarcodeType}" Margin="0,0,0,12"/>
+
+                            <TextBlock Text="نوع الباركود التجاري" Style="{StaticResource KataLabelText}"/>
+                            <ComboBox Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding CommercialBarcodeTypes}" SelectedItem="{Binding SelectedCommercialBarcodeType}" Margin="0,0,0,12"/>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="البادئة" Style="{StaticResource KataLabelText}"/>
+                                    <TextBox Style="{StaticResource KataTextBoxStyle}" Height="36" Text="{Binding BarcodePrefix, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="رقم البداية" Style="{StaticResource KataLabelText}"/>
+                                    <TextBox Style="{StaticResource KataTextBoxStyle}" Height="36" Text="{Binding BarcodeStartNumber, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="عدد الخانات" Style="{StaticResource KataLabelText}"/>
+                                    <TextBox Style="{StaticResource KataTextBoxStyle}" Height="36" Text="{Binding BarcodeDigits, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+            </TabItem>
+
+            <!-- 3. طباعة ملصقات الباركود -->
+            <TabItem Style="{StaticResource VerticalNavTabItemStyle}">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M6,9 V2 H18 V9 M6,18 H4 A2,2 0 0,1 2,16 V11 A2,2 0 0,1 4,9 H20 A2,2 0 0,1 22,11 V16 A2,2 0 0,1 20,18 H18 M6,14 H18 V22 H6 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}" StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                        <TextBlock Text="طباعة ملصقات الباركود" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource BentoSectionCard}" Padding="14,10" Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="10"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="170"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="80"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0" Text="حجم الملصق" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <ComboBox Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding LabelSizes}" SelectedItem="{Binding SelectedLabelSize}"/>
+
+                                <TextBlock Grid.Column="3" Text="التصنيف" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <ComboBox Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Name"/>
+
+                                <TextBlock Grid.Column="6" Text="النسخ" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBox Grid.Column="7" Height="36" Style="{StaticResource KataTextBoxStyle}" Text="{Binding CopiesCount, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Button Grid.Column="9" Content="طباعة الملصقات" Height="36" Style="{StaticResource KataPrimaryButton}" Command="{Binding PrintBarcodeLabelsCommand}"/>
+                            </Grid>
+
+                            <StackPanel Grid.Row="2" Orientation="Horizontal">
+                                <CheckBox Content="إظهار اسم الصنف" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding ShowItemNameOnLabel, Mode=TwoWay}" Margin="0,0,22,0"/>
+                                <CheckBox Content="إظهار رقم الصنف" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding ShowItemCodeOnLabel, Mode=TwoWay}" Margin="0,0,22,0"/>
+                                <CheckBox Content="إظهار سعر البيع" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding ShowPriceOnLabel, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" CornerRadius="10" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}">
+                        <DataGrid Style="{StaticResource KataDataGridStyle}" BorderThickness="0" ItemsSource="{Binding BarcodePrintItems}" IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="رقم الباركود" Binding="{Binding BarcodeId}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                <DataGridTextColumn Header="الصنف" Binding="{Binding ItemName}" Width="1.8*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                <DataGridTextColumn Header="الوحدة" Binding="{Binding UnitName}" Width="0.9*" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="قيمة الباركود" Binding="{Binding BarcodeValue}" Width="1.4*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                <DataGridTextColumn Header="الحالة" Binding="{Binding Status}" Width="0.9*" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="ملاحظات" Binding="{Binding Notes}" Width="1.3*" ElementStyle="{StaticResource CenterCellText}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

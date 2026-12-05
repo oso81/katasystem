@@ -1,0 +1,225 @@
+﻿<UserControl x:Class="KATASystem_1_0.Views.Accounting.UC_Chart_Of_Accounts"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="680"
+             d:DesignWidth="1180"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource PageBackgroundBrush}"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+        <Style x:Key="CenterCellText" TargetType="{x:Type TextBlock}">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="BoldCenterCellText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource CenterCellText}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <!-- بيانات الحساب وجدول العملات (يمين في RTL) -->
+            <ColumnDefinition Width="1.9*"/>
+            <ColumnDefinition Width="14"/>
+            <!-- شجرة دليل الحسابات والبحث (يسار في RTL) -->
+            <ColumnDefinition Width="0.95*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- =============================================================== -->
+        <!-- 1. بطاقة بيانات الحساب + جدول العملات (يمين)                    -->
+        <!-- =============================================================== -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- بطاقة نموذج بيانات الحساب -->
+                <Border Grid.Row="0"
+                        Background="{DynamicResource PageBackgroundBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="14,12"
+                        Margin="0,0,0,14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="10"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="10"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="10"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="10"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="10"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- الصف 1: الحساب الرئيسي | رقم الحساب + توليد تلقائي -->
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="الحساب الرئيسي" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding ParentAccounts}" SelectedItem="{Binding SelectedParentAccount}" DisplayMemberPath="DisplayName"/>
+
+                        <TextBlock Grid.Row="0" Grid.Column="3" Text="رقم الحساب" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Grid Grid.Row="0" Grid.Column="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Height="36" Style="{StaticResource KataTextBoxStyle}" Text="{Binding AccountCode, UpdateSourceTrigger=PropertyChanged}"/>
+                            <Button Grid.Column="2" Content="توليد" Style="{StaticResource KataAccentButton}" Height="36" MinWidth="74" ToolTip="توليد رقم حساب تلقائي" Command="{Binding GenerateAccountCodeCommand}"/>
+                        </Grid>
+
+                        <!-- الصف 2: اسم الحساب (كامل العرض) -->
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="اسم الحساب" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" Height="36" Style="{StaticResource KataTextBoxStyle}" Tag="أدخل اسم الحساب..." Text="{Binding AccountName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <!-- الصف 3: الرتبة | نوع الحساب (رئيسي / فرعي) -->
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="الرتبة" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="4" Grid.Column="1" Height="36" Style="{StaticResource KataTextBoxStyle}" IsReadOnly="True" Text="{Binding AccountLevel, Mode=OneWay}"/>
+
+                        <TextBlock Grid.Row="4" Grid.Column="3" Text="نوع الحساب" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="4" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding AccountTypes}" SelectedItem="{Binding SelectedAccountType}"/>
+
+                        <!-- الصف 4: تصنيف الحساب | توقيف الحساب -->
+                        <TextBlock Grid.Row="6" Grid.Column="0" Text="تصنيف الحساب" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="6" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding AccountCategories}" SelectedItem="{Binding SelectedAccountCategory}"/>
+
+                        <TextBlock Grid.Row="6" Grid.Column="3" Text="حالة الحساب" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Border Grid.Row="6" Grid.Column="4" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Height="36" Padding="12,0">
+                            <CheckBox Content="توقيف الحساب" IsChecked="{Binding IsStopped, Mode=TwoWay}" Foreground="{DynamicResource DangerBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Cursor="Hand"/>
+                        </Border>
+
+                        <!-- الصف 5: التقرير الختامي | طبيعة الحساب (مدين / دائن) -->
+                        <TextBlock Grid.Row="8" Grid.Column="0" Text="التقرير الختامي" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="8" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding FinalReportTypes}" SelectedItem="{Binding SelectedFinalReportType}"/>
+
+                        <TextBlock Grid.Row="8" Grid.Column="3" Text="طبيعة الحساب" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Border Grid.Row="8" Grid.Column="4" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Height="36" Padding="12,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <RadioButton Content="مدين" GroupName="AccountNature" IsChecked="{Binding IsDebitNature, Mode=TwoWay}" Foreground="{DynamicResource PrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,22,0" Cursor="Hand"/>
+                                <RadioButton Content="دائن" GroupName="AccountNature" IsChecked="{Binding IsCreditNature, Mode=TwoWay}" Foreground="{DynamicResource AccentBrush}" FontSize="12.5" FontWeight="SemiBold" Cursor="Hand"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- الصف 6: الحساب مرتبط بـ | الرصيد الحالي -->
+                        <TextBlock Grid.Row="10" Grid.Column="0" Text="الحساب مرتبط" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="10" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding LinkedEntities}" SelectedItem="{Binding SelectedLinkedEntity}"/>
+
+                        <TextBlock Grid.Row="10" Grid.Column="3" Text="الرصيد الحالي" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Border Grid.Row="10" Grid.Column="4" Height="36" Background="{DynamicResource PrimaryLightBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,0">
+                            <TextBlock Text="{Binding CurrentBalance, StringFormat=N0, Mode=OneWay}" Foreground="{DynamicResource PrimaryBrush}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- جدول عملات الحساب -->
+                <Border Grid.Row="1" CornerRadius="8" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}">
+                    <DataGrid Style="{StaticResource KataDataGridStyle}"
+                              BorderThickness="0"
+                              ItemsSource="{Binding AccountCurrencies}">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="تفعيل" Width="62">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding IsEnabled, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="رمز العملة" Binding="{Binding CurrencyCode}" Width="90" IsReadOnly="True" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                            <DataGridTextColumn Header="اسم العملة" Binding="{Binding CurrencyName}" Width="1.4*" IsReadOnly="True" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                            <DataGridTextColumn Header="سعر الصرف" Binding="{Binding ExchangeRate, StringFormat=N2}" Width="95" ElementStyle="{StaticResource CenterCellText}"/>
+                            <DataGridTextColumn Header="الحد الأدنى" Binding="{Binding MinLimit, StringFormat=N0}" Width="105" ElementStyle="{StaticResource CenterCellText}"/>
+                            <DataGridTextColumn Header="الحد الأعلى" Binding="{Binding MaxLimit, StringFormat=N0}" Width="115" ElementStyle="{StaticResource CenterCellText}"/>
+                            <DataGridTextColumn Header="الرصيد الافتتاحي" Binding="{Binding OpeningBalance, StringFormat=N0}" Width="115" ElementStyle="{StaticResource BoldCenterCellText}"/>
+
+                            <DataGridTemplateColumn Header="توقيف" Width="62">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding IsStopped, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- =============================================================== -->
+        <!-- 2. شجرة دليل الحسابات والبحث (يسار)                             -->
+        <!-- =============================================================== -->
+        <Border Grid.Column="2"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="14">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="شجرة دليل الحسابات" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,10"/>
+
+                <TextBox Grid.Row="1"
+                         Height="36"
+                         Style="{StaticResource KataSearchTextBoxStyle}"
+                         Margin="0,0,0,10"
+                         Tag="بحث برقم أو اسم الحساب..."
+                         Text="{Binding TreeSearchText, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <!-- أزرار توسيع / طي الشجرة -->
+                <UniformGrid Grid.Row="2" Columns="2" Margin="0,0,0,10">
+                    <Button Content="توسيع الكل" Style="{StaticResource KataLightButton}" Height="32" FontSize="12" Margin="0,0,4,0" Command="{Binding ExpandAllCommand}"/>
+                    <Button Content="طي الكل" Style="{StaticResource KataSecondaryButton}" Height="32" FontSize="12" Margin="4,0,0,0" Command="{Binding CollapseAllCommand}"/>
+                </UniformGrid>
+
+                <!-- شجرة الحسابات -->
+                <Border Grid.Row="3" Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="8">
+                    <TreeView ItemsSource="{Binding AccountsTree}"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              Foreground="{DynamicResource TextBrush}">
+                        <TreeView.ItemTemplate>
+                            <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                <StackPanel Orientation="Horizontal" Margin="2,4">
+                                    <Path Data="M2,5 H9 L11,7 H20 V18 H2 Z"
+                                          Stroke="{DynamicResource AccentBrush}"
+                                          StrokeThickness="1.7"
+                                          Width="16" Height="14" Stretch="Uniform"
+                                          Margin="0,0,8,0"/>
+                                    <TextBlock Text="{Binding AccountCode}" Foreground="{DynamicResource PrimaryBrush}" FontSize="12.5" FontWeight="Bold" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding AccountName}" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </HierarchicalDataTemplate>
+                        </TreeView.ItemTemplate>
+                    </TreeView>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,134 @@
+﻿<UserControl x:Class="KATASystem_1_0.Views.Sales.UC_Add_Customer"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="640"
+             d:DesignWidth="1120"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource SurfaceBrush}"
+             FontFamily="Segoe UI">
+
+    <Grid Margin="14,12,14,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 1. ترويسة الشاشة وزر الإغلاق -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,14" LastChildFill="False">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource PrimaryLightBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,0,12,0">
+                    <Path Data="M16,21 V19 A4,4 0 0,0 12,15 H5 A4,4 0 0,0 1,19 V21 M8.5,11 A4,4 0 1,0 8.5,3 A4,4 0 1,0 8.5,11 M20,8 V14 M23,11 H17"
+                          Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" Width="18" Height="18" Stretch="Uniform"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="بيانات العميل" Style="{StaticResource KataPageTitleText}" FontSize="19"/>
+                    <TextBlock Text="إضافة وتعديل بيانات العملاء والحد الائتماني والحساب المرتبط" Style="{StaticResource KataMutedText}" FontSize="12"/>
+                </StackPanel>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- 2. محتوى الشاشة -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource PageBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.25*"/>
+                    <ColumnDefinition Width="24"/>
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- حقول بيانات العميل -->
+                <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="18">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="120"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="18"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- رقم العميل -->
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="رقم العميل" Foreground="{DynamicResource TextBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="0" Grid.Column="1" Height="38" Style="{StaticResource KataTextBoxStyle}" Text="{Binding SelectedCustomer.Customer_ID}" IsReadOnly="True" IsTabStop="False" Focusable="False" Background="{DynamicResource DisabledBrush}"/>
+
+                        <!-- اسم العميل -->
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="اسم العميل *" Foreground="{DynamicResource TextBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="2" Grid.Column="1" Height="38" Style="{StaticResource KataTextBoxStyle}" Tag="أدخل اسم العميل الكامل" Text="{Binding SelectedCustomer.Customer_Name, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <!-- الهاتف -->
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="الهاتف *" Foreground="{DynamicResource TextBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="4" Grid.Column="1" Height="38" Style="{StaticResource KataTextBoxStyle}" Tag="أدخل رقم الهاتف" Text="{Binding SelectedCustomer.Phone, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <!-- العنوان كامل -->
+                        <TextBlock Grid.Row="6" Grid.Column="0" Text="العنوان كامل *" Foreground="{DynamicResource TextBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="6" Grid.Column="1" Height="38" Style="{StaticResource KataTextBoxStyle}" Tag="أدخل العنوان الكامل للعميل" Text="{Binding SelectedCustomer.Address, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <!-- حساب العميل -->
+                        <TextBlock Grid.Row="8" Grid.Column="0" Text="حساب العميل" Foreground="{DynamicResource TextBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <ComboBox Grid.Row="8" Grid.Column="1" Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedCustomer.Account}"/>
+
+                        <!-- الحد الائتماني -->
+                        <TextBlock Grid.Row="10" Grid.Column="0" Text="الحد الائتماني" Foreground="{DynamicResource TextBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="10" Grid.Column="1" Height="38" Style="{StaticResource KataTextBoxStyle}" Tag="0" Text="{Binding SelectedCustomer.CreditLimit, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <!-- ملاحظة -->
+                        <TextBlock Grid.Row="12" Grid.Column="0" Text="ملاحظة" Foreground="{DynamicResource TextBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBox Grid.Row="12" Grid.Column="1" Height="38" Style="{StaticResource KataTextBoxStyle}" Tag="ملاحظات إضافية..." Text="{Binding SelectedCustomer.Notes, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <!-- زر الإضافة -->
+                        <Button Grid.Row="14" Grid.Column="0" Grid.ColumnSpan="2"
+                                Content="+ إضافة العميل"
+                                Style="{StaticResource KataAccentButton}"
+                                Command="{Binding AddCustomerCommand}"
+                                Height="44"/>
+                    </Grid>
+                </Border>
+
+                <!-- البطاقة التوضيحية والصورة -->
+                <Border Grid.Column="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="18">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Background="{DynamicResource PageBackgroundBrush}" CornerRadius="8" Padding="12" ClipToBounds="True">
+                            <Image Stretch="Uniform" Source="/IMG/v_ssss.jpg" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+
+                        <Border Grid.Row="1" Background="{DynamicResource PrimaryLightBrush}" CornerRadius="8" Padding="12,10" Margin="0,12,0,0">
+                            <TextBlock Text="الحقول المميزة بعلامة (*) إلزامية لحفظ ملف العميل وربطه بالدليل المحاسبي."
+                                       Foreground="{DynamicResource PrimaryBrush}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

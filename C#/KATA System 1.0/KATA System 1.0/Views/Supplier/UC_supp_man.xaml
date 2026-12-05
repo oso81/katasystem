@@ -1,609 +1,751 @@
-﻿<UserControl
+﻿<UserControl x:Class="KATASystem_1_0.Views.UC_supp_man"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:local="clr-namespace:KATASystem_1_0.Views"
-             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" x:Class="KATASystem_1_0.Views.UC_supp_man"
-             xmlns:vm="clr-namespace:KATASystem_1_0.ViewModel"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
-             xmlns:con="clr-namespace:KATASystem_1_0.Views.Control"
-    
-             d:DesignHeight="450" d:DesignWidth="800">
-    <UserControl.DataContext>
-        <vm:UC_supp_man_VM/>
-    </UserControl.DataContext>
-
-   
-
-    <Grid Background="#FFF8F9FA" FlowDirection="RightToLeft" VerticalAlignment="Top" >
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
-
-        <!-- شريط الأزرار العلوي الفاخر -->
-        <con:UC_Record_Toolbar 
-BorderThickness="1,1,1,1" 
-MinWidth="780" 
-MinHeight="50" VerticalAlignment="Top"
-   
-             />
-        <!-- منطقة عرض الجدول والترويسة الثابتة -->
-        <Grid Grid.Row="1" Margin="10,8,10,10">
-
-            <Grid.RowDefinitions>
-                <!-- الترويسة -->
-                <RowDefinition Height="42"/>
-
-                <!-- البيانات -->
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-
-
-            <!-- ========================================================= -->
-            <!-- 1. الترويسة الثابتة -->
-            <!-- ========================================================= -->
-
-            <Border
-        Grid.Row="0"
-        Background="#FF052659"
-        CornerRadius="8,8,0,0"
-        Padding="0"
-        HorizontalAlignment="Left"
-        Width="{Binding ElementName=svSuppliers, Path=ViewportWidth}">
-
-                <Grid>
-
-                    <Grid.ColumnDefinitions>
-
-                        <ColumnDefinition Width="70*" />
-                        <!-- ID -->
-
-                        <ColumnDefinition Width="160*" />
-                        <!-- اسم المورد -->
-
-                        <ColumnDefinition Width="105*" />
-                        <!-- الهاتف -->
-
-                        <ColumnDefinition Width="105*" />
-                        <!-- العنوان -->
-
-                        <ColumnDefinition Width="105*" />
-                        <!-- الملاحظات -->
-
-                        <ColumnDefinition Width="70*" />
-                        <!-- عدد الفواتير -->
-
-                        <ColumnDefinition Width="87*" />
-                        <!-- الإجمالي -->
-
-                        <ColumnDefinition Width="105*" />
-                        <!-- تاريخ الإضافة -->
-
-                    </Grid.ColumnDefinitions>
-
-
-                    <!-- رقم المورد -->
-                    <TextBlock
-                Text="المعرف"
-                Foreground="White"
-                FontWeight="Bold"
-                FontSize="14"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center"/>
-
-
-                    <!-- اسم المورد -->
-                    <TextBlock
-                Grid.Column="1"
-                Text="اسم المورد"
-                Foreground="White"
-                FontWeight="Bold"
-                FontSize="14"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center"/>
-
-
-                    <!-- الهاتف -->
-
-                    <TextBlock
-                Grid.Column="2"
-                Text="الهاتف / الجوال"
-                Foreground="White"
-                FontWeight="Bold"
-                FontSize="14"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center"/>
-
-
-                    <!-- العنوان -->
-                    <TextBlock
-                Grid.Column="3"
-                Text="العنوان"
-                Foreground="White"
-                FontWeight="Bold"
-                FontSize="14"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center"/>
-
-
-                    <!-- الملاحظات -->
-                    <TextBlock
-                Grid.Column="4"
-                Text="الملاحظات"
-                Foreground="White"
-                FontWeight="Bold"
-                FontSize="14"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center"/>
-
-
-                    <!-- عدد الفواتير -->
-                    <TextBlock
-                Grid.Column="5"
-                Text="عدد الفواتير"
-                Foreground="White"
-                FontWeight="Bold"
-                FontSize="14"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center"/>
-
-
-                    <!-- الإجمالي -->
-                    <TextBlock
-                Grid.Column="6"
-                Text="الإجمالي"
-                Foreground="White"
-                FontWeight="Bold"
-                FontSize="14"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center"/>
-
-
-                    <!-- تاريخ الإضافة -->
-                    <TextBlock
-                Grid.Column="7"
-                Text="تاريخ الإضافة"
-                Foreground="White"
-                FontWeight="Bold"
-                FontSize="14"
-                VerticalAlignment="Center"
-                HorizontalAlignment="Center"/>
-
-                </Grid>
-            </Border>
-
-
-            <!-- ========================================================= -->
-            <!-- 2. منطقة البيانات -->
-            <!-- ========================================================= -->
-
-            <Border
-        Grid.Row="1"
-        Style="{StaticResource BR}"
-        CornerRadius="0,0,8,8"
-        Background="White"
-        BorderBrush="#E0E0E0"
-        BorderThickness="1,0,1,1">
-
-
-                <!-- مهم جدًا:
-             جعل الـ ScrollBar ظاهرًا دائمًا يمنع تغير عرض المحتوى
-             عند ظهوره واختفائه -->
-                <ScrollViewer
-            x:Name="svSuppliers"
-            VerticalScrollBarVisibility="Visible"
-            HorizontalScrollBarVisibility="Disabled">
-
-
-                    <ItemsControl
-                ItemsSource="{Binding Suppliers}"
-                Margin="6"
-                HorizontalContentAlignment="Stretch">
-
-
-                        <ItemsControl.ItemTemplate>
-
-                            <DataTemplate>
-
-                                <!-- صف المورد -->
-                                <Border
-                            Margin="0,4"
-                            Padding="4"
-                            BorderThickness="1"
-                            BorderBrush="#E5E5E5"
-                            CornerRadius="6"
-                            HorizontalAlignment="Stretch">
-
-
-                                    <Border.Style>
-
-                                        <Style TargetType="Border">
-
-                                            <Setter
-                                        Property="Background"
-                                        Value="#FAFAFA"/>
-
-                                            <Style.Triggers>
-
-                                                <!-- Hover -->
-                                                <Trigger
-                                            Property="IsMouseOver"
-                                            Value="True">
-
-                                                    <Setter
-                                                Property="Background"
-                                                Value="#F1F5F9"/>
-
-                                                    <Setter
-                                                Property="BorderBrush"
-                                                Value="#CBD5E1"/>
-
-                                                </Trigger>
-
-                                            </Style.Triggers>
-
-                                        </Style>
-
-                                    </Border.Style>
-
-
-                                    <!-- ================================================= -->
-                                    <!-- Expander -->
-                                    <!-- ================================================= -->
-
-                                    <Expander
-    IsExpanded="{Binding IsExpanded}"
-    HorizontalContentAlignment="Stretch"
-    VerticalContentAlignment="Top">
-
-                                        <Expander.Template>
-
-                                            <ControlTemplate TargetType="{x:Type Expander}">
-
-                                                <Grid>
-
-                                                    <!-- ================================================= -->
-                                                    <!-- Header -->
-                                                    <!-- ================================================= -->
-
-                                                    <Grid>
-
-                                                        <!-- محتوى الصف -->
-                                                        <ContentPresenter
-                        x:Name="HeaderContent"
-                        Content="{TemplateBinding Header}"
-                        ContentTemplate="{TemplateBinding HeaderTemplate}"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"/>
-
-
-                                                        <!-- السهم فقط - بدون زر -->
-                                                        <Path
-                        x:Name="Arrow"
-                        Width="8"
-                        Height="5"
-                        Margin="4,0,6,0"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Fill="#475569"
-                        Data="M 0 0 L 4 4 L 8 0 Z"
-                        IsHitTestVisible="False"/>
-
-
-                                                        <!-- منطقة الضغط كاملة -->
-                                                        <ToggleButton
-                        x:Name="HeaderToggle"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Stretch"
-                        Opacity="0"
-                        IsChecked="{Binding IsExpanded,
-                            RelativeSource={RelativeSource TemplatedParent},
-                            Mode=TwoWay}"/>
-
-                                                    </Grid>
-
-
-                                                    <!-- ================================================= -->
-                                                    <!-- المحتوى عند الفتح -->
-                                                    <!-- ================================================= -->
-
-                                                    <ContentPresenter
-                    x:Name="ExpandContent"
-                    Content="{TemplateBinding Content}"
-                    ContentTemplate="{TemplateBinding ContentTemplate}"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Top"
-                    Margin="0,30,0,0"
-                    Visibility="Collapsed"/>
-
-                                                </Grid>
-
-
-                                                <ControlTemplate.Triggers>
-
-                                                    <!-- عند الفتح -->
-                                                    <Trigger Property="IsExpanded" Value="True">
-
-                                                        <Setter
-                        TargetName="ExpandContent"
-                        Property="Visibility"
-                        Value="Visible"/>
-
-                                                        <Setter
-                        TargetName="Arrow"
-                        Property="RenderTransform">
-                                                            <Setter.Value>
-                                                                <RotateTransform Angle="180"/>
-                                                            </Setter.Value>
-                                                        </Setter>
-
-                                                    </Trigger>
-
-                                                </ControlTemplate.Triggers>
-
-                                            </ControlTemplate>
-
-                                        </Expander.Template>
-
-
-                                        <!-- ================================================= -->
-                                        <!-- Header -->
-                                        <!-- ================================================= -->
-
-                                        <Expander.Header>
-
-                                            <Grid
-            HorizontalAlignment="Stretch">
-
+             d:DesignHeight="680"
+             d:DesignWidth="1180"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource SurfaceBrush}"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+        <!-- =============================================================== -->
+        <!-- 1. تنسيق CheckBox متوافق مع ثيم KATA                            -->
+        <!-- =============================================================== -->
+        <Style x:Key="KataCheckBoxStyle" TargetType="{x:Type CheckBox}">
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type CheckBox}">
+                        <Border x:Name="BoxBorder"
+                                Width="18" Height="18"
+                                Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1.5"
+                                CornerRadius="4"
+                                SnapsToDevicePixels="True">
+                            <Path x:Name="CheckMark"
+                                  FlowDirection="LeftToRight"
+                                  Data="M 3.5 8.5 L 7 12 L 13.5 4.5"
+                                  Stroke="#FFFFFF"
+                                  StrokeThickness="2"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  Visibility="Collapsed"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BoxBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="BoxBorder" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="BoxBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- =============================================================== -->
+        <!-- 2. تنسيق ComboBox المودرن للفرز والتصفية                        -->
+        <!-- =============================================================== -->
+        <Style x:Key="KataFilterComboBoxStyle" TargetType="{x:Type ComboBox}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="{x:Type ComboBoxItem}">
+                        <Setter Property="Padding" Value="10,7"/>
+                        <Setter Property="Margin" Value="2"/>
+                        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                                    <Border x:Name="ItemBorder"
+                                            Background="{TemplateBinding Background}"
+                                            CornerRadius="5"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ComboBox}">
+                        <Grid>
+                            <ToggleButton x:Name="DropDownToggle"
+                                          Focusable="False"
+                                          ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                                        <Border x:Name="MainBorder"
+                                                Background="{DynamicResource SurfaceBrush}"
+                                                BorderBrush="{DynamicResource BorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="7"
+                                                SnapsToDevicePixels="True">
+                                            <Grid>
                                                 <Grid.ColumnDefinitions>
-
-                                                    <ColumnDefinition Width="70*" />
-                                                    <ColumnDefinition Width="160*" />
-                                                    <ColumnDefinition Width="105*" />
-                                                    <ColumnDefinition Width="105*" />
-                                                    <ColumnDefinition Width="105*" />
-                                                    <ColumnDefinition Width="70*" />
-                                                    <ColumnDefinition Width="87*" />
-                                                    <ColumnDefinition Width="105*" />
-
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="30"/>
                                                 </Grid.ColumnDefinitions>
 
-
-                                                <!-- 1. ID -->
-                                                <TextBlock
-                Text="{Binding Supplier_ID}"
-                FontSize="15"
-                FontWeight="Bold"
-                Foreground="#FF0069FF"
-                VerticalAlignment="Top"
-                HorizontalAlignment="Center"/>
-
-
-                                                <!-- 2. اسم المورد -->
-                                                <TextBlock
-                Grid.Column="1"
-                Text="{Binding Supplier_Name}"
-                FontSize="16"
-                FontWeight="SemiBold"
-                Foreground="#0F172A"
-                Margin="5,0"
-                VerticalAlignment="Top"
-                HorizontalAlignment="Center"
-                TextTrimming="CharacterEllipsis"/>
-
-                          
-                                                <!-- 3. الهاتف -->
-
-                                                <Grid Grid.Column="2" >
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock
-Grid.Column="0"
-Text="{Binding Phone}"
-FontSize="16"
-FontWeight="SemiBold"
-Foreground="#FF23A105"
-Margin="5,0"
-VerticalAlignment="Top"
-HorizontalAlignment="Center"
-TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock
-Grid.Column="1"
-Text="{Binding Mobile}"
-FontSize="16"
-FontWeight="SemiBold"
-Foreground="#FF004CFF"
-Margin="5,0"
-VerticalAlignment="Top"
-HorizontalAlignment="Center"
-TextTrimming="CharacterEllipsis"/>
-                                                </Grid>
-
-                                                <!-- 4. العنوان -->
-                                                <TextBlock
-                Grid.Column="3"
-                Text="{Binding Addresd}"
-                FontSize="15"
-                Foreground="#334155"
-                Margin="5,0"
-                VerticalAlignment="Top"
-                HorizontalAlignment="Center"
-                TextTrimming="CharacterEllipsis"/>
-
-
-                                                <!-- 5. الملاحظات -->
-                                                <TextBlock
-                Grid.Column="4"
-                Text="{Binding Notes}"
-                FontSize="14"
-                Foreground="#64748B"
-                Margin="5,0"
-                VerticalAlignment="Top"
-                HorizontalAlignment="Center"
-                TextTrimming="CharacterEllipsis"/>
-
-
-                                                <!-- 6. عدد الفواتير -->
-                                                <Border
-                Grid.Column="5"
-                Background="#E2E8F0"
-                CornerRadius="10"
-                Padding="6,2"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Top"
-                Width="49">
-
-                                                    <TextBlock
-                    Text="{Binding InvoiceCount}"
-                    FontSize="14"
-                    FontWeight="Bold"
-                    Foreground="#0F172A"
-                    HorizontalAlignment="Center"/>
-
-                                                </Border>
-
-
-                                                <!-- 7. الإجمالي -->
-                                                <TextBlock
-                Grid.Column="6"
-                Text="{Binding TotalPur}"
-                FontSize="15"
-                FontWeight="Bold"
-                Foreground="#16A34A"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"/>
-
-
-                                                <!-- 8. التاريخ -->
-                                                <TextBlock
-                Grid.Column="7"
-                Text="{Binding AddDate, StringFormat={}{0:yyyy-MM-dd}}"
-                FontSize="14"
-                Foreground="#475569"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"/>
-
+                                                <Path x:Name="Arrow"
+                                                      Grid.Column="1"
+                                                      Data="M 2 2 L 6 6 L 10 2"
+                                                      Stroke="{DynamicResource MutedTextBrush}"
+                                                      StrokeThickness="1.7"
+                                                      StrokeStartLineCap="Round"
+                                                      StrokeEndLineCap="Round"
+                                                      Width="10" Height="6"
+                                                      Stretch="Uniform"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"/>
                                             </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="MainBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                                <Setter TargetName="Arrow" Property="Stroke" Value="{DynamicResource PrimaryBrush}"/>
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="MainBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                                <Setter TargetName="MainBorder" Property="BorderThickness" Value="1.5"/>
+                                                <Setter TargetName="Arrow" Property="Stroke" Value="{DynamicResource PrimaryBrush}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
 
-                                        </Expander.Header>
+                            <ContentPresenter IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              Margin="12,0,32,0"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"/>
 
-
-                                        <!-- ================================================= -->
-                                        <!-- جدول الفواتير -->
-                                        <!-- ================================================= -->
-
-                                        <DataGrid
-        ItemsSource="{Binding Invoices}"
-        AutoGenerateColumns="False"
-        CanUserAddRows="False"
-        IsReadOnly="True"
-        BorderThickness="0"
-        Background="Transparent"
-        GridLinesVisibility="Horizontal"
-        HorizontalGridLinesBrush="#E2E8F0"
-        RowHeaderWidth="0"
-        Margin="10,8,10,4">
-
-                                            <DataGrid.RowStyle>
-
-                                                <Style TargetType="DataGridRow">
-
-                                                    <Setter
-                    Property="FontSize"
-                    Value="14"/>
-
-                                                    <Setter
-                    Property="Background"
-                    Value="White"/>
-
-                                                </Style>
-
-                                            </DataGrid.RowStyle>
-
-
-                                            <DataGrid.ColumnHeaderStyle>
-
-                                                <Style TargetType="DataGridColumnHeader">
-
-                                                    <Setter
-                    Property="FontSize"
-                    Value="14"/>
-
-                                                    <Setter
-                    Property="FontWeight"
-                    Value="Bold"/>
-
-                                                    <Setter
-                    Property="Background"
-                    Value="#E2E8F0"/>
-
-                                                    <Setter
-                    Property="Foreground"
-                    Value="#1E293B"/>
-
-                                                    <Setter
-                    Property="Padding"
-                    Value="8,5"/>
-
-                                                </Style>
-
-                                            </DataGrid.ColumnHeaderStyle>
-
-
-                                            <DataGrid.Columns>
-
-                                                <DataGridTextColumn
-                Header="رقم الفاتورة"
-                Binding="{Binding Id}"
-                Width="2*"/>
-
-                                                <DataGridTextColumn
-                Header="التاريخ"
-                Binding="{Binding DateTime}"
-                Width="3*"/>
-
-                                                <DataGridTextColumn
-                Header="الاجمالي"
-                Binding="{Binding Total}"
-                Width="2*"/>
-
-                                                <DataGridTextColumn
-                Header="المبلغ المدفوع"
-                Binding="{Binding Paid}"
-                Width="2*"/>
-
-                                                <DataGridTextColumn
-                Header="المبلغ المتبقي"
-                Binding="{Binding Remaining}"
-                Width="2*"/>
-
-                                            </DataGrid.Columns>
-
-                                        </DataGrid>
-
-                                    </Expander>
-
+                            <Popup x:Name="PART_Popup"
+                                   AllowsTransparency="True"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   Placement="Bottom"
+                                   PopupAnimation="Slide">
+                                <Border MinWidth="{TemplateBinding ActualWidth}"
+                                        MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                        Margin="0,4,0,0"
+                                        Padding="3"
+                                        Background="{DynamicResource SurfaceBrush}"
+                                        BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="8">
+                                    <ScrollViewer SnapsToDevicePixels="True" VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
                                 </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
+        <!-- =============================================================== -->
+        <!-- 3. نمط زر توسيع فواتير المورد مع دوران السهم                    -->
+        <!-- =============================================================== -->
+        <Style x:Key="SupplierExpandToggleStyle" TargetType="{x:Type ToggleButton}">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                        <Border x:Name="ToggleBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6">
+                            <Path x:Name="ArrowPath"
+                                  Data="M 2 2 L 7 7 L 12 2"
+                                  Stroke="{DynamicResource PrimaryBrush}"
+                                  StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  Width="11"
+                                  Height="6"
+                                  Stretch="Uniform"
+                                  RenderTransformOrigin="0.5,0.5">
+                                <Path.RenderTransform>
+                                    <RotateTransform Angle="0"/>
+                                </Path.RenderTransform>
+                            </Path>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ToggleBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="ToggleBorder" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="ArrowPath" Property="Stroke" Value="#FFFFFF"/>
+                                <Setter TargetName="ArrowPath" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <RotateTransform Angle="180"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- =============================================================== -->
+        <!-- 4. نمط عناوين الأعمدة القابلة للفرز عند النقر                   -->
+        <!-- =============================================================== -->
+        <Style x:Key="HeaderSortButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="HdrBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <ContentPresenter/>
+                                <TextBlock Text=" ⇅"
+                                           FontSize="11"
+                                           Opacity="0.65"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HdrBorder" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- =============================================================== -->
+        <!-- 5. نمط زر إعادة الضبط                                           -->
+        <!-- =============================================================== -->
+        <Style x:Key="FilterResetButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                <Setter TargetName="BtnBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CenterCellText" TargetType="{x:Type TextBlock}">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="BoldCenterCellText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource CenterCellText}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="10,10,10,10">
+        <Grid.RowDefinitions>
+            <!-- 1. شريط البحث والفرز والتصفية -->
+            <RowDefinition Height="Auto"/>
+            <!-- 2. رأس جدول الموردين -->
+            <RowDefinition Height="44"/>
+            <!-- 3. قائمة الموردين وفواتيرهم القابلة للتوسيع -->
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- =============================================================== -->
+        <!-- 1. شريط البحث والفرز                                           -->
+        <!-- =============================================================== -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource PageBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="10,8"
+                Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" MinWidth="240"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- مربع البحث السريع مع إطار يتفاعل عند التركيز -->
+                <Border Grid.Column="0"
+                        Height="36"
+                        Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="7"
+                        Padding="10,0">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                            <Setter Property="BorderThickness" Value="1"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                    <Setter Property="BorderThickness" Value="1.5"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Path Grid.Column="0"
+                              Data="M11,3 A8,8 0 1,0 11,19 A8,8 0 1,0 11,3 M17,17 L21,21"
+                              Stroke="{DynamicResource MutedTextBrush}"
+                              StrokeThickness="1.7"
+                              Width="14"
+                              Height="14"
+                              Stretch="Uniform"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"/>
+
+                        <TextBlock Grid.Column="1"
+                                   Text="بحث برقم المورد، الاسم، الهاتف، الجوال، أو العنوان..."
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   FontSize="12.5"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0"
+                                   IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=SupplierSearchBox}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <TextBox x:Name="SupplierSearchBox"
+                                 Grid.Column="1"
+                                 Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="Transparent"
+                                 Foreground="{DynamicResource TextBrush}"
+                                 CaretBrush="{DynamicResource PrimaryBrush}"
+                                 BorderThickness="0"
+                                 FontSize="13"
+                                 Margin="6,0"
+                                 VerticalContentAlignment="Center"/>
+
+                        <Button Grid.Column="2"
+                                Command="{Binding ClearSearchCommand}"
+                                Content="✕"
+                                Width="22" Height="22"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Foreground="{DynamicResource MutedTextBrush}"
+                                FontSize="11"
+                                Cursor="Hand"
+                                ToolTip="مسح البحث">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=SupplierSearchBox}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- تصفية حسب الحالة -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="الحالة:"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,6,0"/>
+                    <ComboBox Width="130"
+                              Style="{StaticResource KataFilterComboBoxStyle}"
+                              SelectedValuePath="Tag"
+                              SelectedValue="{Binding SelectedStatusFilter, Mode=TwoWay}">
+                        <ComboBoxItem Content="الكل" Tag="All" IsSelected="True"/>
+                        <ComboBoxItem Content="نشط" Tag="نشط"/>
+                        <ComboBoxItem Content="متوقف" Tag="متوقف"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- الفرز والترتيب -->
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="فرز حسب:"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,6,0"/>
+                    <ComboBox Width="185"
+                              Style="{StaticResource KataFilterComboBoxStyle}"
+                              SelectedValuePath="Tag"
+                              SelectedValue="{Binding SelectedSortOption, Mode=TwoWay}">
+                        <ComboBoxItem Content="الترتيب الافتراضي" Tag="Default" IsSelected="True"/>
+                        <ComboBoxItem Content="رقم المورد (تصاعدي)" Tag="IdAsc"/>
+                        <ComboBoxItem Content="رقم المورد (تنازلي)" Tag="IdDesc"/>
+                        <ComboBoxItem Content="اسم المورد (أ - ي)" Tag="NameAsc"/>
+                        <ComboBoxItem Content="اسم المورد (ي - أ)" Tag="NameDesc"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- زر إعادة ضبط البحث والفرز -->
+                <Button Grid.Column="6"
+                        Style="{StaticResource FilterResetButtonStyle}"
+                        Command="{Binding ResetFiltersCommand}"
+                        Content="إعادة ضبط"
+                        ToolTip="مسح البحث وإعادة الترتيب الافتراضي"/>
+
+                <!-- شارة عدد الموردين المعروضين -->
+                <Border Grid.Column="7"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Background="{DynamicResource PrimaryLightBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="7"
+                        Padding="12,6">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="الموردون: "
+                                   Foreground="{DynamicResource PrimaryBrush}"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Items.Count, ElementName=SuppliersListBox}"
+                                   Foreground="{DynamicResource PrimaryBrush}"
+                                   FontSize="12.5"
+                                   FontWeight="Bold"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- =============================================================== -->
+        <!-- 2. رأس جدول الموردين الرئيسي                                    -->
+        <!-- =============================================================== -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource PrimaryLightBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8,8,0,0"
+                Padding="6,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="44"/>
+                    <ColumnDefinition Width="0.9*"/>
+                    <ColumnDefinition Width="1.5*"/>
+                    <ColumnDefinition Width="1.05*"/>
+                    <ColumnDefinition Width="1.05*"/>
+                    <ColumnDefinition Width="0.95*"/>
+                    <ColumnDefinition Width="1.1*"/>
+                    <ColumnDefinition Width="0.95*"/>
+                    <ColumnDefinition Width="1.2*"/>
+                    <ColumnDefinition Width="44"/>
+                </Grid.ColumnDefinitions>
+
+                <CheckBox Grid.Column="0"
+                          Style="{StaticResource KataCheckBoxStyle}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          IsChecked="{Binding IsAllSuppliersSelected}"/>
+
+                <Button Grid.Column="1" Style="{StaticResource HeaderSortButtonStyle}" Content="رقم المورد" Command="{Binding SortByColumnCommand}" CommandParameter="Supplier_ID"/>
+                <Button Grid.Column="2" Style="{StaticResource HeaderSortButtonStyle}" Content="اسم المورد" Command="{Binding SortByColumnCommand}" CommandParameter="Supplier_Name"/>
+                <TextBlock Grid.Column="3" Text="رقم الهاتف" Foreground="{DynamicResource PrimaryBrush}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="4" Text="الجوال" Foreground="{DynamicResource PrimaryBrush}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="5" Text="رقم الحساب" Foreground="{DynamicResource PrimaryBrush}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="6" Text="العنوان" Foreground="{DynamicResource PrimaryBrush}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="7" Text="الحالة" Foreground="{DynamicResource PrimaryBrush}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="8" Text="ملاحظة" Foreground="{DynamicResource PrimaryBrush}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- =============================================================== -->
+        <!-- 3. محتوى قائمة الموردين وتفاصيل فواتير كل مورد                  -->
+        <!-- =============================================================== -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1,0,1,1"
+                CornerRadius="0,0,8,8">
+            <Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ListBox x:Name="SuppliersListBox"
+                             ItemsSource="{Binding Suppliers}"
+                             SelectedItem="{Binding SelectedSuppliers, Mode=TwoWay}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Padding="0"
+                             HorizontalContentAlignment="Stretch"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled">
+
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Margin" Value="0"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="RowBorder" Background="{TemplateBinding Background}" Padding="6,0">
+                                                <ContentPresenter/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <!-- صف المورد الرئيسي -->
+                                    <Grid MinHeight="50" Background="Transparent">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44"/>
+                                            <ColumnDefinition Width="0.9*"/>
+                                            <ColumnDefinition Width="1.5*"/>
+                                            <ColumnDefinition Width="1.05*"/>
+                                            <ColumnDefinition Width="1.05*"/>
+                                            <ColumnDefinition Width="0.95*"/>
+                                            <ColumnDefinition Width="1.1*"/>
+                                            <ColumnDefinition Width="0.95*"/>
+                                            <ColumnDefinition Width="1.2*"/>
+                                            <ColumnDefinition Width="44"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <CheckBox Grid.Column="0"
+                                                  Style="{StaticResource KataCheckBoxStyle}"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                        <!-- رقم المورد داخل شارة كحلية خفيفة -->
+                                        <Border Grid.Column="1"
+                                                Background="{DynamicResource PageBackgroundBrush}"
+                                                BorderBrush="{DynamicResource BorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Padding="10,3"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Supplier_ID}" Foreground="{DynamicResource PrimaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                                        </Border>
+
+                                        <TextBlock Grid.Column="2" Text="{Binding Supplier_Name}" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding Phone}" Foreground="{DynamicResource TextBrush}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding Mobile}" Foreground="{DynamicResource TextBrush}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="5" Foreground="{DynamicResource MutedTextBrush}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="6" Text="{Binding Addresd}" Foreground="{DynamicResource MutedTextBrush}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+
+                                        <!-- شارة الحالة -->
+                                        <Border Grid.Column="7"
+                                                Background="{DynamicResource SuccessLightBrush}"
+                                                CornerRadius="12"
+                                                Padding="12,3"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="نشط" Foreground="{DynamicResource SuccessBrush}" FontSize="12" FontWeight="SemiBold"/>
+                                        </Border>
+
+                                        <TextBlock Grid.Column="8" Text="{Binding Notes}" Foreground="{DynamicResource MutedTextBrush}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+
+                                        <!-- سهم توسيع فواتير المورد -->
+                                        <ToggleButton Grid.Column="9"
+                                                      Style="{StaticResource SupplierExpandToggleStyle}"
+                                                      IsChecked="{Binding IsExpanded, Mode=TwoWay}"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      ToolTip="عرض فواتير المورد"/>
+                                    </Grid>
+
+                                    <!-- جدول فواتير المورد الفرعي (يظهر عند التوسيع) -->
+                                    <Border Margin="22,2,22,12"
+                                            Background="{DynamicResource PageBackgroundBrush}"
+                                            BorderBrush="{DynamicResource BorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="4">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsExpanded}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+
+                                        <DataGrid Style="{StaticResource KataDataGridStyle}"
+                                                  BorderThickness="0"
+                                                  RowHeight="40"
+                                                  ColumnHeaderHeight="40"
+                                                  ItemsSource="{Binding Invoices}"
+                                                  IsReadOnly="True">
+                                            <DataGrid.Columns>
+                                                <DataGridTemplateColumn Width="44" CanUserSort="False">
+                                                    <DataGridTemplateColumn.Header>
+                                                        <CheckBox Style="{StaticResource KataCheckBoxStyle}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </DataGridTemplateColumn.Header>
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <CheckBox Style="{StaticResource KataCheckBoxStyle}"
+                                                                      HorizontalAlignment="Center"
+                                                                      VerticalAlignment="Center"
+                                                                      IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"/>
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+
+                                                <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding Id}" Width="1.4*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                                <DataGridTextColumn Header="التاريخ" Binding="{Binding DateTime, StringFormat={}{0:yyyy/MM/dd}}" Width="1.1*" ElementStyle="{StaticResource CenterCellText}"/>
+                                                <DataGridTextColumn Header="الإجمالي" Binding="{Binding Total, StringFormat=N0}" Width="1.1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                                <DataGridTextColumn Header="المبلغ المدفوع" Binding="{Binding Paid, StringFormat=N0}" Width="1.1*" ElementStyle="{StaticResource CenterCellText}"/>
+                                                <DataGridTextColumn Header="المبلغ المتبقي" Binding="{Binding Remaining, StringFormat=N0}" Width="1.1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+
+                                                <DataGridTemplateColumn Header="حالة الفاتورة" Width="1.1*">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <Border Background="{DynamicResource SuccessLightBrush}"
+                                                                    CornerRadius="12"
+                                                                    Padding="12,3"
+                                                                    HorizontalAlignment="Center"
+                                                                    VerticalAlignment="Center">
+                                                                <TextBlock Text="معتمدة"
+                                                                           Foreground="{DynamicResource SuccessBrush}"
+                                                                           FontSize="12"
+                                                                           FontWeight="SemiBold"/>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </Border>
+
+                                    <Border Height="1" Background="{DynamicResource BorderBrush}"/>
+                                </StackPanel>
                             </DataTemplate>
-
-                        </ItemsControl.ItemTemplate>
-
-                    </ItemsControl>
-
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                 </ScrollViewer>
 
-            </Border>
-
-        </Grid>
+                <!-- رسالة عند عدم وجود موردين -->
+                <TextBlock Text="لا يوجد موردون مطابقون للبحث"
+                           Foreground="{DynamicResource MutedTextBrush}"
+                           FontSize="13.5"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Items.Count, ElementName=SuppliersListBox}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>

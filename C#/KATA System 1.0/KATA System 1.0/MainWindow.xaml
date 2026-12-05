@@ -4,80 +4,747 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:blur="clr-namespace:BlurredBackground.WPF;assembly=BlurredBackground.WPF"
-        xmlns:local="clr-namespace:KATASystem_1_0"
-        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" 
-        mc:Ignorable="d" Height="800" Width="1495" WindowStartupLocation="CenterScreen" Background="#FFC3C3C3" Title="KATA_HOME" WindowState="Maximized">
+        xmlns:viewmodel="clr-namespace:KATASystem_1_0.ViewModel"
+        xmlns:controls="clr-namespace:KATASystem_1_0.Views.Control"
+        mc:Ignorable="d"
+       Title="{Binding Title, FallbackValue='KATA System'}"
+        Width="1495"
+        Height="850"
+        MinWidth="1100"
+        MinHeight="650"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Background="{DynamicResource PageBackgroundBrush}"
+        FlowDirection="RightToLeft"
+        FontFamily="Segoe UI">
 
-    <Grid Background="#FFF7F7F7" >
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+
+        <!-- نمط أزرار القائمة الجانبية -->
+        <Style x:Key="KataSidebarMenuButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Margin" Value="8,2.5"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="ItemBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Border x:Name="GoldIndicator"
+                                        Width="3"
+                                        Height="18"
+                                        CornerRadius="1.5"
+                                        Background="{DynamicResource AccentBrush}"
+                                        HorizontalAlignment="Left"
+                                        Visibility="Collapsed"/>
+                                <ContentPresenter VerticalAlignment="Center"
+                                                  HorizontalAlignment="Left"
+                                                  Margin="6,0,0,0"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource ShellItemHoverBrush}"/>
+                                <Setter TargetName="GoldIndicator" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource ShellItemActiveBrush}"/>
+                                <Setter TargetName="GoldIndicator" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- نمط أزرار شريط الأقسام العلوي (AdministrationActions) -->
+        <Style x:Key="KataSubNavButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="MinWidth" Value="100"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,2.5"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="TabBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- نمط أزرار الشريط العلوي التفاعلية -->
+        <Style x:Key="KataTopbarIconButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Background" Value="#16385C"/>
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="BorderBrush" Value="#244E7A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#1E4976"/>
+                                <Setter TargetName="BtnBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- ====================================== -->
+    <!-- الهيكل الرئيسي (Sidebar + Content Shell) -->
+    <!-- ====================================== -->
+    <Grid Background="{DynamicResource PageBackgroundBrush}">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="36*"/>
-            <ColumnDefinition Width="1459*"/>
+            <ColumnDefinition x:Name="SidebarColumn" Width="205"/>
+            <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        <DockPanel LastChildFill="True" Grid.ColumnSpan="2">
-            <WrapPanel DockPanel.Dock="Top" Height="68" VerticalAlignment="Center">
-                <WrapPanel.Background>
-                    <LinearGradientBrush EndPoint="1,0.5" StartPoint="0,0.5">
-                        <GradientStop Color="#FF052659" Offset="0.767"/>
-                        <GradientStop Color="#FF7DA0C4" Offset="0.312"/>
-                        <GradientStop Color="#FF021024" Offset="0.931"/>
-                        <GradientStop Color="#FF5483B3" Offset="0.517"/>
-                        <GradientStop Color="#FFC1E8FF" Offset="0.156"/>
-                        <GradientStop Color="#FFF7F7F7" Offset="0.056"/>
-                    </LinearGradientBrush>
-                </WrapPanel.Background>
-                <Image Height="120" Width="275" HorizontalAlignment="Left" Source="/IMG/KATA_IMG.png" VerticalAlignment="Center"/>
 
-                <!-- <Image Height="68" Width="93" Source="/KATA_NEW.png" StretchDirection="DownOnly"/>-->
-                <Label x:Name="L_1" Content="{Binding Title}" FontSize="36" FontWeight="Bold" Foreground="#FFFAF2F2" Margin="400,0,0,0"/>
+        <!-- ====================================== -->
+        <!-- 1. SIDEBAR (القائمة الجانبية الداكنة) -->
+        <!-- ====================================== -->
+        <Border Grid.Column="0"
+                Background="{DynamicResource ShellBackgroundBrush}"
+                BorderBrush="#1A3A5C"
+                BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="64"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="38"/>
+                </Grid.RowDefinitions>
 
+                <!-- رأس القائمة: الشعار + زر التصغير -->
+                <Border Grid.Row="0"
+                        BorderBrush="#1A3A5C"
+                        BorderThickness="0,0,0,1"
+                        Padding="12,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-            </WrapPanel>
-            <WrapPanel DockPanel.Dock="Right" Width="70" Margin="0,0,0,-3" Style="{StaticResource WP}" HorizontalAlignment="Center" >
+                        <Border x:Name="SidebarLogoPanel"
+                                Grid.Column="0"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Padding="2">
+                            <Image Source="/IMG/KATA_IMG.png"
+                                   Height="36"
+                                   MaxWidth="115"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
 
-                <ui:Button x:Name="B_Home1"  Style="{StaticResource AnimatedButtonStyle}" ToolTip="لوحة التحكم"  Command="{Binding OpenHomeCommand}" VerticalAlignment="Center" Height="59" Margin="0,120,0,10">
-                    <Image Source="/IMG/sm/Control_Panl.png"/>
-                </ui:Button>
-                <ui:Button x:Name="B_Suppliers"  Style="{StaticResource AnimatedButtonStyle}"  ToolTip="المشتريات" Command="{Binding OpenSuppliersCommand}" Height="62" Margin="0,0,0,10" >
+                        <Button x:Name="SidebarToggleButton"
+                                Grid.Column="1"
+                                Content="☰"
+                                Foreground="#CBD5E1"
+                                FontSize="17"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Width="34"
+                                Height="34"
+                                Cursor="Hand"
+                                Click="SidebarToggleButton_Click"
+                                ToolTip="تصغير / توسيع القائمة الجانبية">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="ToggleBg" Background="Transparent" CornerRadius="7">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="ToggleBg" Property="Background" Value="{DynamicResource ShellItemHoverBrush}"/>
+                                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+                </Border>
 
-                    <Image Source="/IMG/sm/Suppliers (2).png" RenderOptions.BitmapScalingMode="HighQuality" />
+                <!-- عناصر القائمة الرئيسية -->
+                <ScrollViewer Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Margin="0,8">
+                    <StackPanel x:Name="SidebarMenuStack">
 
-                </ui:Button>
-                <ui:Button Style="{StaticResource AnimatedButtonStyle}" ToolTip="المخزن" Command="{Binding OpenWarhouseCommand}" Height="64" Margin="0,0,0,10">
-                    <Image Source="/IMG/sm/Warehouse.png" Width="60"  />
+                        <TextBlock x:Name="MainMenuHeader"
+                                   Text="القائمة الرئيسية"
+                                   Foreground="#64748B"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Margin="18,6,18,6"/>
 
-                </ui:Button>
-                <ui:Button Style="{StaticResource AnimatedButtonStyle}" Height="61" Margin="0,0,0,10" Command="{Binding OpenSaleCommand}">
-                    <Image Source="/IMG/sm/Sales.png"  />
+                        <Button Style="{StaticResource KataSidebarMenuButtonStyle}"
+                                Command="{Binding OpenHomeCommand}"
+                                ToolTip="لوحة التحكم">
+                            <StackPanel Orientation="Horizontal">
+                                <Path FlowDirection="LeftToRight"
+                                      Data="M3,3 H10 V10 H3 Z M14,3 H21 V10 H14 Z M3,14 H10 V21 H3 Z M14,14 H21 V21 H14 Z"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" Margin="0,0,11,0"/>
+                                <TextBlock Text="لوحة التحكم" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
 
-                </ui:Button>
-                <ui:Button Style="{StaticResource AnimatedButtonStyle}" Height="61" Margin="0,0,0,50">
-                    <Image Source="/IMG/sm/Accounts.png"  />
+                        <Button Style="{StaticResource KataSidebarMenuButtonStyle}"
+                                Command="{Binding OpenSuppliersCommand}"
+                                ToolTip="المشتريات">
+                            <StackPanel Orientation="Horizontal">
+                                <Path FlowDirection="LeftToRight"
+                                      Data="M6,2 L3,6 V20 A2,2 0 0,0 5,22 H19 A2,2 0 0,0 21,20 V6 L18,2 Z M3,6 H21 M16,10 A4,4 0 0,1 8,10"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" Margin="0,0,11,0"/>
+                                <TextBlock Text="المشتريات" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
 
-                </ui:Button>
-                <ui:Button Style="{StaticResource AnimatedButtonStyle}" Height="61" Margin="0,0,0,5">
-                    <Image Source="/IMG/sm/Settings.png"  />
+                        <Button Style="{StaticResource KataSidebarMenuButtonStyle}"
+                                Command="{Binding OpenWarhouseCommand}"
+                                ToolTip="المستودعات">
+                            <StackPanel Orientation="Horizontal">
+                                <Path FlowDirection="LeftToRight"
+                                      Data="M21,16 V8 A2,2 0 0,0 20,6.27 L13,2.27 A2,2 0 0,0 11,2.27 L4,6.27 A2,2 0 0,0 3,8 V16 A2,2 0 0,0 4,17.73 L11,21.73 A2,2 0 0,0 13,21.73 L20,17.73 A2,2 0 0,0 21,16 Z M3.27,6.96 L12,12.01 L20.73,6.96 M12,22.08 V12"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" Margin="0,0,11,0"/>
+                                <TextBlock Text="المستودعات" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
 
-                </ui:Button>
-                <ui:Button Style="{StaticResource AnimatedButtonStyle}" Height="61" Margin="0,0,0,5">
-                    <Image Source="/IMG/sm/databues.png"  />
+                        <Button Style="{StaticResource KataSidebarMenuButtonStyle}"
+                                Command="{Binding OpenSaleCommand}"
+                                ToolTip="المبيعات">
+                            <StackPanel Orientation="Horizontal">
+                                <Path FlowDirection="LeftToRight"
+                                      Data="M12,1 V23 M17,5 H9.5 A3.5,3.5 0 0,0 9.5,12 H14.5 A3.5,3.5 0 0,1 14.5,19 H6"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" Margin="0,0,11,0"/>
+                                <TextBlock Text="المبيعات" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
 
-                </ui:Button>
-                <ui:Button Style="{StaticResource AnimatedButtonStyle}" Height="61">
-                    <Image Source="/IMG/sm/Backup.png"  />
+                        <Button Style="{StaticResource KataSidebarMenuButtonStyle}"
+                                Command="{Binding OpenAccountingCommand}"
+                                ToolTip="الحسابات">
+                            <StackPanel Orientation="Horizontal">
+                                <Path FlowDirection="LeftToRight"
+                                      Data="M18,20 V10 M12,20 V4 M6,20 V14"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.9" StrokeStartLineCap="Round" Width="16" Height="16" Stretch="Uniform" Margin="0,0,11,0"/>
+                                <TextBlock Text="الحسابات" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
 
-                </ui:Button>
+                        <Border Height="1" Background="#1A3A5C" Margin="14,10"/>
 
+                        <TextBlock x:Name="SystemMenuHeader"
+                                   Text="النظام والصيانة"
+                                   Foreground="#64748B"
+                                   FontSize="10.5"
+                                   FontWeight="SemiBold"
+                                   Margin="18,4,18,6"/>
 
-            </WrapPanel>
-            <ContentControl x:Name="c_c" Padding="10,10,10,10" Background="#FFF7F7F7">
-                <ContentControl.Content>
-                    <Binding Path="CurrentViewModel" UpdateSourceTrigger="PropertyChanged">
+                        <Button Style="{StaticResource KataSidebarMenuButtonStyle}"
+                                Command="{Binding OpenSettingsCommand}"
+                                ToolTip="الإعدادات">
+                            <StackPanel Orientation="Horizontal">
+                                <Path FlowDirection="LeftToRight"
+                                      Data="M12,15 A3,3 0 1,0 12,9 A3,3 0 1,0 12,15 Z M19.4,15 A1.65,1.65 0 0,0 19.73,16.82 L19.79,16.88 A2,2 0 1,1 16.96,19.71 L16.9,19.65 A1.65,1.65 0 0,0 15,19.4 A1.65,1.65 0 0,0 14,20.91 V21 A2,2 0 1,1 10,21 V20.91 A1.65,1.65 0 0,0 9,19.4 A1.65,1.65 0 0,0 7.18,19.73 L7.12,19.79 A2,2 0 1,1 4.29,16.96 L4.35,16.9 A1.65,1.65 0 0,0 4.6,15 A1.65,1.65 0 0,0 3.09,14 H3 A2,2 0 1,1 3,10 H3.09 A1.65,1.65 0 0,0 4.6,9 A1.65,1.65 0 0,0 4.27,7.18 L4.21,7.12 A2,2 0 1,1 7.04,4.29 L7.1,4.35 A1.65,1.65 0 0,0 9,4.6 V4.5 A2,2 0 1,1 13,4.5 V4.6 A1.65,1.65 0 0,0 14.82,4.27 L14.88,4.21 A2,2 0 1,1 17.71,7.04 L17.65,7.1 A1.65,1.65 0 0,0 17.4,9 H17.5 A2,2 0 1,1 17.5,13 H17.4 A1.65,1.65 0 0,0 19.4,15 Z"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.6" Width="16" Height="16" Stretch="Uniform" Margin="0,0,11,0"/>
+                                <TextBlock Text="الإعدادات" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
 
-                    </Binding>
-                </ContentControl.Content>
-            </ContentControl>
-        </DockPanel>
+                        <Button Style="{StaticResource KataSidebarMenuButtonStyle}"
+                                Command="{Binding OpenDatabaseCommand}"
+                                ToolTip="قاعدة البيانات">
+                            <StackPanel Orientation="Horizontal">
+                                <Path FlowDirection="LeftToRight"
+                                      Data="M12,2 C7,2 3,3.79 3,6 V18 C3,20.21 7,22 12,22 C17,22 21,20.21 21,18 V6 C21,3.79 17,2 12,2 Z M3,6 C3,8.21 7,10 12,10 C17,10 21,8.21 21,6 M3,12 C3,14.21 7,16 12,16 C17,16 21,14.21 21,12"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" Margin="0,0,11,0"/>
+                                <TextBlock Text="قاعدة البيانات" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
 
+                        <Button Style="{StaticResource KataSidebarMenuButtonStyle}"
+                                Command="{Binding OpenBackupCommand}"
+                                ToolTip="النسخ الاحتياطي">
+                            <StackPanel Orientation="Horizontal">
+                                <Path FlowDirection="LeftToRight"
+                                      Data="M21,15 V19 A2,2 0 0,1 19,21 H5 A2,2 0 0,1 3,19 V15 M17,8 L12,3 L7,8 M12,3 V15"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.7" Width="16" Height="16" Stretch="Uniform" Margin="0,0,11,0"/>
+                                <TextBlock Text="النسخ الاحتياطي" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Grid.Row="2"
+                        BorderBrush="#1A3A5C"
+                        BorderThickness="0,1,0,0">
+                    <TextBlock x:Name="SidebarFooterText"
+                               Text="KATA 1.0"
+                               Foreground="#64748B"
+                               FontSize="10.5"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ====================================== -->
+        <!-- 2. RIGHT WORKSPACE (الرأس + المحتوى)   -->
+        <!-- ====================================== -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <!-- الشريط العلوي الكحلي -->
+                <RowDefinition Height="64"/>
+                <!-- شريط أقسام الإدارة الفرعية -->
+                <RowDefinition Height="44"/>
+                <!-- شريط مسار التنقل (Breadcrumb) -->
+                <RowDefinition Height="38"/>
+                <!-- مساحة عمل الشاشات -->
+                <RowDefinition Height="*"/>
+                <!-- شريط الحالة السفلي -->
+                <RowDefinition Height="34"/>
+            </Grid.RowDefinitions>
+
+            <!-- ====================================== -->
+            <!-- TOPBAR (الشريط العلوي الكحلي)          -->
+            <!-- ====================================== -->
+            <Border Grid.Row="0"
+                    Background="{DynamicResource ShellBackgroundBrush}"
+                    Padding="20,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="340"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- عنوان القسم النشط -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,24,0">
+                        <Border Width="4" Height="20" CornerRadius="2" Background="{DynamicResource AccentBrush}" Margin="0,0,10,0"/>
+                        <TextBlock Text="{Binding Title}"
+                                   Foreground="#FFFFFF"
+                                   FontSize="17"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- مربع البحث السريع في الشريط العلوي -->
+                    <Border Grid.Column="1"
+                            Background="#16385C"
+                            BorderBrush="#244E7A"
+                            BorderThickness="1"
+                            CornerRadius="9"
+                            Height="38"
+                            VerticalAlignment="Center">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="36"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Path Grid.Column="0"
+                                  FlowDirection="LeftToRight"
+                                  Data="M11,3 A8,8 0 1,0 11,19 A8,8 0 1,0 11,3 M17,17 L21,21"
+                                  Stroke="#94A3B8"
+                                  StrokeThickness="1.7"
+                                  Width="15"
+                                  Height="15"
+                                  Stretch="Uniform"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1"
+                                       Text="بحث سريع في النظام..."
+                                       Foreground="#94A3B8"
+                                       FontSize="12"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=TopbarSearchBox}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBox x:Name="TopbarSearchBox"
+                                     Grid.Column="1"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Foreground="#FFFFFF"
+                                     CaretBrush="#FFFFFF"
+                                     FontSize="12.5"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="البحث السريع في النظام"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- أدوات المستخدم والثيم والإشعارات -->
+                    <StackPanel Grid.Column="3"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center">
+
+                        <Button FontSize="18"
+                                Margin="0,0,8,0"
+                                Command="{Binding ToggleThemeCommand}"
+                                ToolTip="تبديل الوضع الفاتح / الليلي">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource KataTopbarIconButtonStyle}">
+                                    <Setter Property="Content" Value="☾"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDarkMode}" Value="True">
+                                            <Setter Property="Content" Value="☀"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <Button Style="{StaticResource KataTopbarIconButtonStyle}"
+                                Margin="0,0,14,0"
+                                ToolTip="الإشعارات">
+                            <Grid>
+                                <Path FlowDirection="LeftToRight"
+                                      Data="M18,8 A6,6 0 0,0 6,8 C6,15 3,17 3,17 H21 C21,17 18,15 18,8 M13.73,21 A2,2 0 0,1 10.27,21"
+                                      Stroke="#E2E8F0"
+                                      StrokeThickness="1.7"
+                                      Width="17"
+                                      Height="17"
+                                      Stretch="Uniform"/>
+                                <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}"
+                                         HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,1,0"/>
+                            </Grid>
+                        </Button>
+
+                        <Border Width="1" Height="24" Background="#244E7A" Margin="0,0,14,0"/>
+
+                        <Border Background="#16385C"
+                                BorderBrush="#244E7A"
+                                BorderThickness="1"
+                                CornerRadius="20"
+                                Padding="6,4,14,4">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="30"
+                                        Height="30"
+                                        CornerRadius="15"
+                                        Background="{DynamicResource AccentBrush}"
+                                        Margin="0,0,9,0">
+                                    <TextBlock Text="U"
+                                               Foreground="#FFFFFF"
+                                               FontSize="13"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="المستخدم"
+                                               Foreground="#FFFFFF"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"/>
+                                    <TextBlock Text="مدير النظام"
+                                               Foreground="#94A3B8"
+                                               FontSize="10"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ====================================== -->
+            <!-- ADMINISTRATION NAVIGATION (أقسام الوحدة)-->
+            <!-- ====================================== -->
+            <Border Grid.Row="1"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="16,0">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding AdministrationActions}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding Title}"
+            Command="{Binding DataContext.ExecuteSubNavActionCommand, Source={x:Reference KATA_HOME}}"
+            CommandParameter="{Binding}"
+            IsEnabled="{Binding IsEnabled}"
+            ToolTip="{Binding ToolTip}"
+            Style="{StaticResource KataSubNavButtonStyle}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+
+            <!-- ========================================================== -->
+            <!-- BREADCRUMB BAR (مسار التنقل: الرئيسية | الإدارة › الشاشة) -->
+            <!-- ========================================================== -->
+            <Border Grid.Row="2"
+                    Margin="20,4,20,2"
+                    Padding="12,0"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+
+                    <!-- 1. أيقونة الرئيسية -->
+                    <Button Command="{Binding OpenHomeCommand}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="4,3"
+                            Cursor="Hand"
+                            FocusVisualStyle="{x:Null}"
+                            ToolTip="العودة إلى الرئيسية">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="HomeBg" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                                    <Path x:Name="HomeIcon"
+                                          FlowDirection="LeftToRight"
+                                          Data="M3,9 L12,2 L21,9 V20 A2,2 0 0,1 19,22 H5 A2,2 0 0,1 3,20 Z M9,22 V12 H15 V22"
+                                          Stroke="{DynamicResource PrimaryBrush}"
+                                          StrokeThickness="1.8"
+                                          Width="14" Height="14"
+                                          Stretch="Uniform"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="HomeBg" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                        <Setter TargetName="HomeIcon" Property="Stroke" Value="{DynamicResource AccentBrush}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- فاصل | -->
+                    <TextBlock Text="|"
+                               Foreground="{DynamicResource BorderBrush}"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               Margin="8,0"
+                               VerticalAlignment="Center"/>
+
+                    <!-- 2. الإدارة الحالية (إعادة فتح الإدارة من البداية عند النقر) -->
+                    <Button Command="{Binding ReturnToModuleRootCommand}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="6,2"
+                            Cursor="Hand"
+                            FocusVisualStyle="{x:Null}"
+                            ToolTip="العودة إلى بداية القسم">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="ModuleBg" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                                    <TextBlock x:Name="ModuleText"
+                                               Text="{Binding CurrentModuleTitle}"
+                                               Foreground="{DynamicResource PrimaryBrush}"
+                                               FontSize="12.5"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="ModuleBg" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                    </Trigger>
+                                    <DataTrigger Binding="{Binding HasSubScreen}" Value="False">
+                                        <Setter TargetName="ModuleText" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                    </DataTrigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- 3. السهم (›) واسم الشاشة الفرعية الحالية -->
+                    <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Visibility="{Binding HasSubScreen, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <TextBlock Text="›"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Margin="6,0"
+                                   VerticalAlignment="Center"/>
+
+                        <TextBlock Text="{Binding CurrentSubScreenTitle}"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   FontSize="12.5"
+                                   FontWeight="Bold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                </StackPanel>
+            </Border>
+
+            <!-- ====================================== -->
+            <!-- MAIN WORKSPACE (شريط السجلات + الشاشة) -->
+            <!-- ====================================== -->
+            <Grid Grid.Row="3" Margin="20,4,20,10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- شريط الإجراءات الموحد -->
+                <Border Grid.Row="0"
+                        x:Name="ActionToolbar"
+                        Visibility="{Binding IsActionToolbarVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <controls:UC_Record_Toolbar
+                        DataContext="{Binding ActiveToolbarVM}"
+                        NewCommand="{Binding NewCommand}"
+                        SaveCommand="{Binding SaveCommand}"
+                        EditCommand="{Binding EditCommand}"
+                        DeleteCommand="{Binding DeleteCommand}"
+                        PrintCommand="{Binding PrintCommand}"
+                        SearchText="{Binding SearchText}"
+                        SearchCommand="{Binding SearchCommand}"
+                        FirstCommand="{Binding FirstCommand}"
+                        PreviousCommand="{Binding PreviousCommand}"
+                        NextCommand="{Binding NextCommand}"
+                        LastCommand="{Binding LastCommand}"
+                        ExportCommand="{Binding ExportCommand}"
+                        ListCommand="{Binding ListCommand}"/>
+                </Border>
+
+                <!-- مساحة عرض الشاشة النشطة -->
+                <Border Grid.Row="1"
+                        x:Name="ContentArea"
+                        Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="10"/>
+                            <Setter Property="BorderThickness" Value="1"/>
+                            <Setter Property="Padding" Value="12"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsActionToolbarVisible}" Value="True">
+                                    <Setter Property="CornerRadius" Value="0,0,10,10"/>
+                                    <Setter Property="BorderThickness" Value="1,0,1,1"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+
+                    <ContentControl x:Name="c_c"
+                                    Content="{Binding CurrentViewModel}"
+                                    HorizontalContentAlignment="Stretch"
+                                    VerticalContentAlignment="Stretch"/>
+                </Border>
+            </Grid>
+
+            <!-- ====================================== -->
+            <!-- STATUS BAR (شريط الحالة السفلي)        -->
+            <!-- ====================================== -->
+            <Border Grid.Row="4"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="20,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" Margin="0,0,8,0"/>
+                        <TextBlock Text="KATA ERP System — جاهز للعمل"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   FontSize="11"/>
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="1"
+                               Text="الإصدار 1.0"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               FontSize="11"
+                               VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+        </Grid>
     </Grid>
 </Window>

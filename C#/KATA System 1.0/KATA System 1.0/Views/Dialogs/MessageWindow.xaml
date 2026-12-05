@@ -1,0 +1,321 @@
+﻿<Window x:Class="KATASystem_1_0.Views.Dialogs.MessageWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:KATASystem_1_0.Coer.Models;assembly=KATASystem_1_0.Coer"
+        Title="{Binding Model.Title}"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStartupLocation="CenterOwner"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        FlowDirection="RightToLeft"
+        FontFamily="Segoe UI">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- نمط الزر الأساسي (يتلون تلقائياً بلون نوع الرسالة) -->
+        <Style x:Key="KataDialogPrimaryButtonStyle" TargetType="Button">
+            <Setter Property="MinWidth" Value="104"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="18,0"/>
+            <Setter Property="Background" Value="{Binding ToneBrush}"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- نمط الأزرار الثانوية (متوافق مع الثيم الفاتح والداكن) -->
+        <Style x:Key="KataDialogSecondaryButtonStyle" TargetType="Button">
+            <Setter Property="MinWidth" Value="96"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Background" Value="{DynamicResource PageBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="SecBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SecBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                <Setter TargetName="SecBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="SecBorder" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- اختصارات لوحة المفاتيح عبر MVVM -->
+    <Window.InputBindings>
+        <KeyBinding Key="Return" Command="{Binding EnterCommand}"/>
+        <KeyBinding Key="Escape" Command="{Binding DismissCommand}"/>
+    </Window.InputBindings>
+
+    <!-- إطار النافذة الرئيسي مع ظل ناعم -->
+    <Border Margin="18"
+            MinWidth="390"
+            MaxWidth="540"
+            Background="{DynamicResource SurfaceBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1.2"
+            CornerRadius="12">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="22"
+                              ShadowDepth="5"
+                              Direction="270"
+                              Opacity="0.22"
+                              Color="#000000"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <!-- شريط العنوان -->
+                <RowDefinition Height="52"/>
+                <!-- جسم الرسالة -->
+                <RowDefinition Height="Auto"/>
+                <!-- شريط الأزرار -->
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- ====================================== -->
+            <!-- 1. رأس النافذة (Header)                -->
+            <!-- ====================================== -->
+            <Border Grid.Row="0"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="18,0,12,0"
+                    Background="Transparent"
+                    MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- مؤشر لوني جانبي يطابق هوية KATA -->
+                    <Border Grid.Column="0"
+                            Width="4"
+                            Height="18"
+                            CornerRadius="2"
+                            Background="{Binding ToneBrush}"
+                            Margin="0,0,10,0"
+                            VerticalAlignment="Center"/>
+
+                    <!-- عنوان الرسالة الديناميكي -->
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding Model.Title}"
+                               Foreground="{DynamicResource TextBrush}"
+                               FontSize="15"
+                               FontWeight="Bold"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center"/>
+
+                    <!-- زر الإغلاق (X) -->
+                    <Button Grid.Column="2"
+                            Command="{Binding DismissCommand}"
+                            ToolTip="{Binding Model.CloseButtonToolTip}"
+                            Width="30"
+                            Height="30"
+                            Cursor="Hand"
+                            FocusVisualStyle="{x:Null}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="CloseBg"
+                                        Background="Transparent"
+                                        CornerRadius="7">
+                                    <Path x:Name="CloseIcon"
+                                          FlowDirection="LeftToRight"
+                                          Data="M18,6 L6,18 M6,6 L18,18"
+                                          Stroke="{DynamicResource MutedTextBrush}"
+                                          StrokeThickness="1.8"
+                                          StrokeStartLineCap="Round"
+                                          Width="10"
+                                          Height="10"
+                                          Stretch="Uniform"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="CloseBg" Property="Background" Value="{DynamicResource DangerLightBrush}"/>
+                                        <Setter TargetName="CloseIcon" Property="Stroke" Value="{DynamicResource DangerBrush}"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- ====================================== -->
+            <!-- 2. محتوى الرسالة والأيقونة (Body)       -->
+            <!-- ====================================== -->
+            <Grid Grid.Row="1" Margin="20,20,20,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- شارة الأيقونة المتجهة حسب نوع الرسالة -->
+                <Grid Grid.Column="0"
+                      Width="46"
+                      Height="46"
+                      Margin="0,0,16,0"
+                      VerticalAlignment="Top">
+                    <Border Background="{Binding ToneBrush}"
+                            Opacity="0.14"
+                            CornerRadius="12"/>
+                    <Border BorderBrush="{Binding ToneBrush}"
+                            BorderThickness="1"
+                            Opacity="0.35"
+                            CornerRadius="12"/>
+
+                    <Path Width="22"
+                          Height="22"
+                          FlowDirection="LeftToRight"
+                          Stroke="{Binding ToneBrush}"
+                          StrokeThickness="2"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          StrokeLineJoin="Round"
+                          Stretch="Uniform"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center">
+                        <Path.Style>
+                            <Style TargetType="Path">
+                                <!-- Information (Default) -->
+                                <Setter Property="Data" Value="M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 M12,16 V12 M12,8 H12.01"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Model.Type}" Value="{x:Static models:MessageType.Success}">
+                                        <Setter Property="Data" Value="M20,6 L9,17 L4,12"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Model.Type}" Value="{x:Static models:MessageType.Warning}">
+                                        <Setter Property="Data" Value="M10.29,3.86 L1.82,18 A2,2 0 0,0 3.53,21 H20.47 A2,2 0 0,0 22.18,18 L13.71,3.86 A2,2 0 0,0 10.29,3.86 Z M12,9 V13 M12,17 H12.01"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Model.Type}" Value="{x:Static models:MessageType.Error}">
+                                        <Setter Property="Data" Value="M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 M15,9 L9,15 M9,9 L15,15"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Model.Type}" Value="{x:Static models:MessageType.Question}">
+                                        <Setter Property="Data" Value="M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 M9.09,9 A3,3 0 0,1 14.92,10 C14.92,12 12,13 12,13 M12,17 H12.01"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Path.Style>
+                    </Path>
+                </Grid>
+
+                <!-- النصوص والتفاصيل الإضافية -->
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <ScrollViewer MaxHeight="260"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <TextBlock Text="{Binding Model.Message}"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   FontSize="13.5"
+                                   LineHeight="22"
+                                   TextWrapping="Wrap"/>
+                    </ScrollViewer>
+
+                    <!-- شريط التفاصيل الإضافية (رقم فاتورة / مبلغ / كود خطأ - يظهر فقط عند تمريره) -->
+                    <Grid Margin="0,12,0,0"
+                          Visibility="{Binding HasDetails, Converter={StaticResource BoolToVis}}">
+                        <Border Background="{Binding ToneBrush}"
+                                Opacity="0.10"
+                                CornerRadius="8"/>
+                        <Border BorderBrush="{Binding ToneBrush}"
+                                BorderThickness="1"
+                                Opacity="0.28"
+                                CornerRadius="8"/>
+                        <TextBlock Text="{Binding Model.Details}"
+                                   Foreground="{Binding ToneBrush}"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   Padding="12,8"/>
+                    </Grid>
+                </StackPanel>
+            </Grid>
+
+            <!-- ====================================== -->
+            <!-- 3. شريط الأزرار الديناميكي (Footer)     -->
+            <!-- ====================================== -->
+            <Border Grid.Row="2"
+                    Background="{DynamicResource PageBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,1,0,0"
+                    CornerRadius="0,0,11,11"
+                    Padding="20,12">
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right">
+
+                    <!-- الزر الأساسي (موافق / نعم / إعادة المحاولة / إحباط) -->
+                    <Button x:Name="PrimaryActionButton"
+                            Content="{Binding PrimaryButtonText}"
+                            Command="{Binding PrimaryCommand}"
+                            Visibility="{Binding HasPrimaryButton, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource KataDialogPrimaryButtonStyle}"/>
+
+                    <!-- الزر الثانوي (إلغاء / لا / إعادة المحاولة) -->
+                    <Button Content="{Binding SecondaryButtonText}"
+                            Command="{Binding SecondaryCommand}"
+                            Visibility="{Binding HasSecondaryButton, Converter={StaticResource BoolToVis}}"
+                            Margin="10,0,0,0"
+                            Style="{StaticResource KataDialogSecondaryButtonStyle}"/>
+
+                    <!-- الزر الثالث (إلغاء / تجاهل) -->
+                    <Button Content="{Binding TertiaryButtonText}"
+                            Command="{Binding TertiaryCommand}"
+                            Visibility="{Binding HasTertiaryButton, Converter={StaticResource BoolToVis}}"
+                            Margin="10,0,0,0"
+                            Style="{StaticResource KataDialogSecondaryButtonStyle}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

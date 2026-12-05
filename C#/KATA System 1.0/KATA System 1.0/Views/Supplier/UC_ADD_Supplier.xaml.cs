@@ -1,4 +1,5 @@
 ﻿using KATASystem_1_0.ViewModel;
+
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -23,8 +24,8 @@ namespace KATASystem_1_0.Views
         public UC_ADD_Supplier()
         {
             InitializeComponent();
-            tex_name.Focus();//نقل المواشر الية
-            DataContext = new UC_ADD_Supplier_VM();
+          
+         
         }
 
         private void Button_Click(object sender, RoutedEventArgs e)

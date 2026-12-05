@@ -1,0 +1,285 @@
+﻿<UserControl x:Class="KATASystem_1_0.Views.Settings.UC_Audit_Log"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="720"
+             d:DesignWidth="1180"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource SurfaceBrush}"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+        <Style x:Key="AuditKpiCardStyle" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource PageBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16,12"/>
+        </Style>
+
+        <Style x:Key="CenterCellText" TargetType="{x:Type TextBlock}">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="BoldCenterCellText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource CenterCellText}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="14,12,14,14">
+        <Grid.RowDefinitions>
+            <!-- 1. الترويسة التنفيذية -->
+            <RowDefinition Height="Auto"/>
+            <!-- 2. بطاقات المؤشرات الثلاث -->
+            <RowDefinition Height="Auto"/>
+            <!-- 3. بطاقة الفلاتر والبحث -->
+            <RowDefinition Height="Auto"/>
+            <!-- 4. جدول سجل العمليات -->
+            <RowDefinition Height="*"/>
+            <!-- 5. التذييل والترقيم -->
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- =============================================================== -->
+        <!-- 1. الترويسة التنفيذية                                           -->
+        <!-- =============================================================== -->
+        <Border Grid.Row="0" Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,0,0,12">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Border Width="42" Height="42" CornerRadius="10" Background="{DynamicResource PrimaryBrush}" Margin="0,0,12,0">
+                        <Path Data="M12,22 S20,18 20,12 V5 L12,2 L4,5 V12 C4,18 12,22 12,22 Z M9,12 L11,14 L15,10"
+                              Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8" Width="20" Height="20" Stretch="Uniform"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="سجل العمليات والرقابة (Audit Log)" Style="{StaticResource KataPageTitleText}" FontSize="18.5"/>
+                        <TextBlock Text="تتبع كافة حركات الإضافة، التعديل، الحذف، ومحاولات الدخول على النظام" Style="{StaticResource KataMutedText}" FontSize="12"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <Button DockPanel.Dock="Right" Height="38" MinWidth="135" Style="{StaticResource KataAccentButton}" Command="{Binding ExportAuditLogCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M21,15 V19 A2,2 0 0,1 19,21 H5 A2,2 0 0,1 3,19 V15 M7,10 L12,15 L17,10 M12,15 V3"
+                              Stroke="#FFFFFF" StrokeThickness="1.8" StrokeStartLineCap="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,8,0"/>
+                        <TextBlock Text="تصدير السجل" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+        </Border>
+
+        <!-- =============================================================== -->
+        <!-- 2. بطاقات المؤشرات الإحصائية                                    -->
+        <!-- =============================================================== -->
+        <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,12">
+            <!-- المؤشر 1: إجمالي العمليات -->
+            <Border Style="{StaticResource AuditKpiCardStyle}" Margin="0,0,10,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="إجمالي العمليات المسجلة" Foreground="{DynamicResource MutedTextBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding TotalEventsCount}" Foreground="{DynamicResource PrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Width="38" Height="38" CornerRadius="8" Background="{DynamicResource PrimaryLightBrush}" VerticalAlignment="Top">
+                        <Path Data="M9,5 H7 A2,2 0 0,0 5,7 V19 A2,2 0 0,0 7,21 H17 A2,2 0 0,0 19,19 V7 A2,2 0 0,0 17,5 H15 M9,5 A2,2 0 0,1 11,3 H13 A2,2 0 0,1 15,5 V7 H9 Z"
+                              Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8" Width="17" Height="17" Stretch="Uniform"/>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- المؤشر 2: عمليات التعديل والحذف -->
+            <Border Style="{StaticResource AuditKpiCardStyle}" Margin="5,0,5,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="عمليات التعديل والحذف" Foreground="{DynamicResource MutedTextBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding SensitiveActionsCount}" Foreground="{DynamicResource WarningBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Width="38" Height="38" CornerRadius="8" Background="{DynamicResource WarningLightBrush}" VerticalAlignment="Top">
+                        <Path Data="M11,4 H4 A2,2 0 0,0 2,6 V20 A2,2 0 0,0 4,22 H18 A2,2 0 0,0 20,20 V13 M18.5,2.5 A2.12,2.12 0 0,1 21.5,5.5 L12,15 L8,16 L9,12 Z"
+                              Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.8" Width="17" Height="17" Stretch="Uniform"/>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- المؤشر 3: محاولات الدخول الفاشلة -->
+            <Border Style="{StaticResource AuditKpiCardStyle}" Margin="10,0,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="محاولات الدخول الفاشلة" Foreground="{DynamicResource MutedTextBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding FailedLoginsCount}" Foreground="{DynamicResource DangerBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Width="38" Height="38" CornerRadius="8" Background="{DynamicResource DangerLightBrush}" VerticalAlignment="Top">
+                        <Path Data="M12,8 V12 M12,16 H12.01 M10.29,3.86 L1.82,18 A2,2 0 0,0 3.53,21 H20.47 A2,2 0 0,0 22.18,18 L13.71,3.86 A2,2 0 0,0 10.29,3.86 Z"
+                              Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" Width="17" Height="17" Stretch="Uniform"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </UniformGrid>
+
+        <!-- =============================================================== -->
+        <!-- 3. بطاقة الفلاتر والبحث (مرتبة بدون تداخل أعمدة)                -->
+        <!-- =============================================================== -->
+        <Border Grid.Row="2" Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="10"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="75"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="88"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="75"/>
+                    <ColumnDefinition Width="1.25*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- الصف 1: المستخدم | القسم / الشاشة | نوع العملية -->
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="المستخدم" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}" DisplayMemberPath="FullName"/>
+
+                <TextBlock Grid.Row="0" Grid.Column="3" Text="القسم / الشاشة" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Modules}" SelectedItem="{Binding SelectedModule}"/>
+
+                <TextBlock Grid.Row="0" Grid.Column="6" Text="نوع العملية" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="0" Grid.Column="7" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding ActionTypes}" SelectedItem="{Binding SelectedActionType}"/>
+
+                <!-- الصف 2: من تاريخ | إلى تاريخ | بحث سريع + زر عرض السجل -->
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="من تاريخ" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <DatePicker Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding FromDate}"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="3" Text="إلى تاريخ" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <DatePicker Grid.Row="2" Grid.Column="4" Height="36" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding ToDate}"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="6" Text="بحث سريع" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Grid Grid.Row="2" Grid.Column="7">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="8"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" Height="36" Style="{StaticResource KataSearchTextBoxStyle}" Tag="رقم مستند أو كلمة..." Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button Grid.Column="2" Content="عرض السجل" Height="36" Style="{StaticResource KataPrimaryButton}" Command="{Binding LoadAuditLogCommand}"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- =============================================================== -->
+        <!-- 4. جدول سجل العمليات                                            -->
+        <!-- =============================================================== -->
+        <Border Grid.Row="3" CornerRadius="10" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}">
+            <Grid>
+                <DataGrid x:Name="AuditLogGrid"
+                          Style="{StaticResource KataDataGridStyle}"
+                          BorderThickness="0"
+                          ItemsSource="{Binding AuditLogs}"
+                          SelectedItem="{Binding SelectedAuditLog, Mode=TwoWay}"
+                          IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="#" Binding="{Binding RowNumber}" Width="50" ElementStyle="{StaticResource CenterCellText}"/>
+                        <DataGridTextColumn Header="التاريخ والوقت" Binding="{Binding Timestamp, StringFormat={}{0:yyyy/MM/dd HH:mm}}" Width="1.2*" ElementStyle="{StaticResource CenterCellText}"/>
+                        <DataGridTextColumn Header="المستخدم" Binding="{Binding Username}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                        <DataGridTextColumn Header="القسم / الشاشة" Binding="{Binding ScreenName}" Width="1.2*" ElementStyle="{StaticResource CenterCellText}"/>
+
+                        <DataGridTemplateColumn Header="نوع العملية" Width="110">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="12" Padding="10,3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ActionType}" Value="إضافة">
+                                                        <Setter Property="Background" Value="{DynamicResource SuccessLightBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding ActionType}" Value="حذف">
+                                                        <Setter Property="Background" Value="{DynamicResource DangerLightBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding ActionType}" Value="دخول فاشل">
+                                                        <Setter Property="Background" Value="{DynamicResource DangerLightBrush}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding ActionType}" Value="تعديل">
+                                                        <Setter Property="Background" Value="{DynamicResource WarningLightBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding ActionType}" FontSize="11.5" FontWeight="SemiBold">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ActionType}" Value="إضافة">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding ActionType}" Value="حذف">
+                                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding ActionType}" Value="دخول فاشل">
+                                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding ActionType}" Value="تعديل">
+                                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="رقم المستند" Binding="{Binding DocumentNumber}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                        <DataGridTextColumn Header="التفاصيل" Binding="{Binding Details}" Width="2*" ElementStyle="{StaticResource CenterCellText}"/>
+                        <DataGridTextColumn Header="الجهاز" Binding="{Binding MachineName}" Width="0.9*" ElementStyle="{StaticResource CenterCellText}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <TextBlock Text="لا توجد سجلات مطابقة لمعايير البحث"
+                           Foreground="{DynamicResource MutedTextBrush}" FontSize="13.5"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Items.Count, ElementName=AuditLogGrid}" Value="0">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Border>
+
+        <!-- =============================================================== -->
+        <!-- 5. التذييل والترقيم                                             -->
+        <!-- =============================================================== -->
+        <DockPanel Grid.Row="4" Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                <TextBlock Text="إجمالي السجلات: " Foreground="{DynamicResource MutedTextBrush}" FontSize="13"/>
+                <TextBlock Text="{Binding TotalEventsCount}" Foreground="{DynamicResource PrimaryBrush}" FontSize="13.5" FontWeight="Bold"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <Button Content="السابق" Style="{StaticResource KataSecondaryButton}" Height="34" MinWidth="75" Margin="0,0,6,0" Command="{Binding PreviousPageCommand}"/>
+                <Button Content="التالي" Style="{StaticResource KataPrimaryButton}" Height="34" MinWidth="75" Command="{Binding NextPageCommand}"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</UserControl>

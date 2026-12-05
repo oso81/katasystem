@@ -1,0 +1,294 @@
+﻿<UserControl x:Class="KATASystem_1_0.Views.Backup.UC_Backup_Restore"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="720"
+             d:DesignWidth="1180"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource SurfaceBrush}"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+        <Style x:Key="BentoSectionCard" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16,14"/>
+        </Style>
+
+        <!-- زر إجراء خطير (استعادة قاعدة البيانات) -->
+        <Style x:Key="KataRestoreDangerButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.8"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource DisabledBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CenterCellText" TargetType="{x:Type TextBlock}">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="BoldCenterCellText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource CenterCellText}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="14,12,14,14">
+        <Grid.RowDefinitions>
+            <!-- 1. الترويسة التنفيذية -->
+            <RowDefinition Height="Auto"/>
+            <!-- 2. حاوية العمل الرئيسية -->
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- =============================================================== -->
+        <!-- 1. الترويسة التنفيذية                                           -->
+        <!-- =============================================================== -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource PageBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="16,12"
+                Margin="0,0,0,12">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Border Width="42" Height="42" CornerRadius="10" Background="{DynamicResource PrimaryBrush}" Margin="0,0,12,0">
+                        <Path Data="M12,2 C7,2 3,3.79 3,6 V18 C3,20.21 7,22 12,22 C17,22 21,20.21 21,18 V6 C21,3.79 17,2 12,2 Z M3,6 C3,8.21 7,10 12,10 C17,10 21,8.21 21,6 M3,12 C3,14.21 7,16 12,16 C17,16 21,14.21 21,12"
+                              Stroke="{DynamicResource AccentBrush}"
+                              StrokeThickness="1.9"
+                              Width="19"
+                              Height="19"
+                              Stretch="Uniform"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="النسخ الاحتياطي والاستعادة" Style="{StaticResource KataPageTitleText}" FontSize="18.5"/>
+                        <TextBlock Text="إنشاء نسخ احتياطية فورية لقاعدة البيانات واستعادة النسخ المحفوظة بأمان" Style="{StaticResource KataMutedText}" FontSize="12"/>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- =============================================================== -->
+        <!-- 2. حاوية العمل الرئيسية (Bento Grid + History Table)             -->
+        <!-- =============================================================== -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource PageBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="14">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- بطاقتا النسخ اليدوي والاستعادة -->
+                <UniformGrid Grid.Row="0" Columns="2" Margin="0,0,0,14">
+                    <!-- البطاقة 1: إنشاء نسخة احتياطية فورية -->
+                    <Border Style="{StaticResource BentoSectionCard}" Margin="0,0,8,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource PrimaryLightBrush}" Margin="0,0,10,0">
+                                    <Path Data="M21,15 V19 A2,2 0 0,1 19,21 H5 A2,2 0 0,1 3,19 V15 M17,8 L12,3 L7,8 M12,3 V15"
+                                          Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" Width="15" Height="15" Stretch="Uniform"/>
+                                </Border>
+                                <TextBlock Text="إنشاء نسخة احتياطية يدوية" Style="{StaticResource KataSectionTitleText}" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Margin="0,0,0,10">
+                                <TextBlock Text="مجلد حفظ النسخة الاحتياطية" Style="{StaticResource KataLabelText}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" Height="36" Style="{StaticResource KataTextBoxStyle}" IsReadOnly="True" Text="{Binding BackupFolderPath, Mode=OneWay}"/>
+                                    <Button Grid.Column="2" Content="استعراض" Style="{StaticResource KataSecondaryButton}" Height="36" Command="{Binding BrowseBackupFolderCommand}"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Margin="0,0,0,12">
+                                <TextBlock Text="ملاحظة للنسخة (اختياري)" Style="{StaticResource KataLabelText}"/>
+                                <TextBox Height="36" Style="{StaticResource KataTextBoxStyle}" Tag="مثل: نسخة قبل إقفال الشهر..." Text="{Binding BackupNote, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+
+                            <Button Grid.Row="4" Height="38" Style="{StaticResource KataAccentButton}" Command="{Binding CreateBackupNowCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M19,21 H5 A2,2 0 0,1 3,19 V5 A2,2 0 0,1 5,3 H16 L21,8 V19 A2,2 0 0,1 19,21 Z"
+                                          Stroke="#FFFFFF" StrokeThickness="1.8" Width="14" Height="14" Stretch="Uniform" Margin="0,0,8,0"/>
+                                    <TextBlock Text="إنشاء نسخة احتياطية الآن" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- البطاقة 2: استعادة نسخة احتياطية -->
+                    <Border Style="{StaticResource BentoSectionCard}" Margin="8,0,0,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource DangerLightBrush}" Margin="0,0,10,0">
+                                    <Path Data="M3,12 A9,9 0 1,0 9,3.3 L3,9 M3,3 V9 H9"
+                                          Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" Width="15" Height="15" Stretch="Uniform"/>
+                                </Border>
+                                <TextBlock Text="استعادة نسخة احتياطية" Foreground="{DynamicResource DangerBrush}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Margin="0,0,0,10">
+                                <TextBlock Text="اختر ملف النسخة الاحتياطية (.bak)" Style="{StaticResource KataLabelText}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" Height="36" Style="{StaticResource KataTextBoxStyle}" IsReadOnly="True" Text="{Binding RestoreFilePath, Mode=OneWay}"/>
+                                    <Button Grid.Column="2" Content="اختيار ملف" Style="{StaticResource KataSecondaryButton}" Height="36" Command="{Binding BrowseRestoreFileCommand}"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <Border Grid.Row="2"
+                                    Background="{DynamicResource WarningLightBrush}"
+                                    BorderBrush="{DynamicResource WarningBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    Padding="10,8"
+                                    Margin="0,0,0,12">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M12,8 V12 M12,16 H12.01 M10.29,3.86 L1.82,18 A2,2 0 0,0 3.53,21 H20.47 A2,2 0 0,0 22.18,18 L13.71,3.86 A2,2 0 0,0 10.29,3.86 Z"
+                                          Stroke="{DynamicResource WarningBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" Width="16" Height="16" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="تنبيه: الاستعادة ستستبدل البيانات الحالية بمحتوى النسخة المختارة؛ يُنصح بأخذ نسخة احتياطية أولاً."
+                                               Foreground="{DynamicResource WarningBrush}"
+                                               FontSize="11.5"
+                                               FontWeight="SemiBold"
+                                               TextWrapping="Wrap"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Button Grid.Row="4"
+                                    Content="استعادة قاعدة البيانات"
+                                    Style="{StaticResource KataRestoreDangerButtonStyle}"
+                                    Command="{Binding RestoreBackupCommand}"/>
+                        </Grid>
+                    </Border>
+                </UniformGrid>
+
+                <!-- بطاقة سجل النسخ الاحتياطية السابقة -->
+                <Border Grid.Row="1"
+                        Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" Margin="14,10" LastChildFill="False">
+                            <TextBlock DockPanel.Dock="Left" Text="سجل النسخ الاحتياطية السابقة" Style="{StaticResource KataSectionTitleText}" VerticalAlignment="Center"/>
+                            <Button DockPanel.Dock="Right" Content="تحديث السجل" Style="{StaticResource KataSecondaryButton}" Height="32" FontSize="12" Command="{Binding RefreshHistoryCommand}"/>
+                        </DockPanel>
+
+                        <DataGrid Grid.Row="1"
+                                  Style="{StaticResource KataDataGridStyle}"
+                                  BorderThickness="0,1,0,0"
+                                  ItemsSource="{Binding BackupHistory}"
+                                  SelectedItem="{Binding SelectedBackupRecord, Mode=TwoWay}"
+                                  IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="التاريخ والوقت" Binding="{Binding CreatedAt, StringFormat={}{0:yyyy/MM/dd HH:mm}}" Width="1.2*" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="اسم الملف" Binding="{Binding FileName}" Width="2*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                <DataGridTextColumn Header="الحجم" Binding="{Binding FileSize}" Width="0.85*" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="النوع" Binding="{Binding BackupType}" Width="0.85*" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="المستخدم" Binding="{Binding CreatedBy}" Width="1*" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="ملاحظة" Binding="{Binding Note}" Width="1.4*" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTemplateColumn Header="الحالة" Width="0.95*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="12" Padding="10,3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{DynamicResource SuccessLightBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Status}" Value="فشل">
+                                                                <Setter Property="Background" Value="{DynamicResource DangerLightBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding Status}" FontSize="11.5" FontWeight="SemiBold">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Status}" Value="فشل">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -3,320 +3,303 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:KATASystem_1_0"
              xmlns:vm="clr-namespace:KATASystem_1_0.ViewModel"
+             xmlns:vma="clr-namespace:KATASystem_1_0.ViewModel.Accounting_VM"
+             xmlns:vms="clr-namespace:KATASystem_1_0.ViewModel.Sales_VM"
+             xmlns:vmset="clr-namespace:KATASystem_1_0.ViewModel.Settings_VM"
+             xmlns:vmdb="clr-namespace:KATASystem_1_0.ViewModel.Database_VM"
              xmlns:views="clr-namespace:KATASystem_1_0.Views"
              xmlns:get="clr-namespace:KATASystem_1_0.Views.Supplier"
-             xmlns:get2="clr-namespace:KATASystem_1_0.Views.Warehouse"
              xmlns:get3="clr-namespace:KATASystem_1_0.Views.Sales"
              xmlns:ul="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vmm="clr-namespace:KATASystem_1_0.ViewModel.Warehouse_VM"
+             xmlns:vmb="clr-namespace:KATASystem_1_0.ViewModel.Backup_VM"
+             xmlns:vvvv="clr-namespace:KATASystem_1_0.Views.Warehouse"
+             xmlns:acc="clr-namespace:KATASystem_1_0.Views.Accounting"
+             xmlns:set="clr-namespace:KATASystem_1_0.Views.Settings"
+             xmlns:db="clr-namespace:KATASystem_1_0.Views.Database"
+             xmlns:bu="clr-namespace:KATASystem_1_0.Views.Backup"
              StartupUri="MainWindow.xaml">
+
     <Application.Resources>
-       
-        <DataTemplate DataType="{x:Type vm:SupplierViewModel}">
-            <views:main_Supplier></views:main_Supplier>
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:UC_ADD_Supplier_VM}">
-            <views:UC_ADD_Supplier></views:UC_ADD_Supplier>
-        </DataTemplate>
-       
-        <DataTemplate DataType="{x:Type vm:UC_supp_man_VM}">
-            <views:UC_supp_man></views:UC_supp_man>
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:UC_Purchase_Invoice_VM}">
-            <views:UC_Purchase_Invoice></views:UC_Purchase_Invoice>
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:UC_Rerurns_VM}">
-            <get:UC_Rerurns></get:UC_Rerurns>
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:UC_Procurement_Management_VM}">
-            <get:UC_Procurement_Management></get:UC_Procurement_Management>
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:UC_Add_Product_VM}">
-            <get2:UC_Add_Product></get2:UC_Add_Product>
-            
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:UC_Main_Warehouse_VM}">
-            <get2:UC_Main_Warehouse></get2:UC_Main_Warehouse>
-            
-        </DataTemplate>
 
-        <DataTemplate DataType="{x:Type vm:UC_Main_Sales_VM}">
-            <get3:UC_Main_Sales></get3:UC_Main_Sales>
-        </DataTemplate>
-        
-        <!--تنسيقات الزر
-        ul:Button
-        -->
-        <Style x:Key="AnimatedButtonStyle" TargetType="ul:Button">
-            <Setter Property="Width" Value="70"/>
-            <Setter Property="Height" Value="53"/>
-            <Setter Property="Margin" Value="0,0,0,20"/>
-            <Setter Property="Background" Value="Transparent"/>
+        <ResourceDictionary>
 
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type ul:Button}">
-                        <Grid x:Name="Root" Background="{TemplateBinding Background}" RenderTransformOrigin="0.5,0.5">
+            <!-- ===================================== -->
+            <!-- 1. ملفات التصميم والألوان الموحدة     -->
+            <!-- ===================================== -->
 
-                            <VisualStateManager.VisualStateGroups>
-                                <VisualStateGroup x:Name="CommonStates">
+            <ResourceDictionary.MergedDictionaries>
 
-                                    <VisualState x:Name="Normal"/>
+                <!-- الثيم النشط (الألوان الأساسية) -->
+                <ResourceDictionary Source="/Resources/Themes/LightTheme.xaml"/>
 
-                                    <VisualState x:Name="MouseOver">
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="Root"
-                                                     Storyboard.TargetProperty="Opacity"
-                                                     To="0.9"
-                                                     Duration="0:0:0.15"/>
-                                        </Storyboard>
-                                    </VisualState>
+                <!-- ملف التجميع لكافة الأنماط (Buttons, Inputs, DataGrids, CardsAndNav, Typography) -->
+                <ResourceDictionary Source="/Resources/AppStyles.xaml"/>
 
-                                    <VisualState x:Name="Pressed">
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetName="scale"
-                                                     Storyboard.TargetProperty="ScaleX"
-                                                     To="0.85"
-                                                     Duration="0:0:0.1"/>
-                                            <DoubleAnimation Storyboard.TargetName="scale"
-                                                     Storyboard.TargetProperty="ScaleY"
-                                                     To="0.85"
-                                                     Duration="0:0:0.1"/>
-                                        </Storyboard>
-                                    </VisualState>
-
-                                    <VisualState x:Name="Disabled"/>
-
-                                </VisualStateGroup>
-                            </VisualStateManager.VisualStateGroups>
-
-                            <Grid.RenderTransform>
-                                <ScaleTransform x:Name="scale" ScaleX="1" ScaleY="1"/>
-                            </Grid.RenderTransform>
-
-                            <ContentPresenter HorizontalAlignment="Center"
-                                      VerticalAlignment="Center"/>
-
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+            </ResourceDictionary.MergedDictionaries>
 
 
-        <!--تنسيقات مربعات النصوص
-          TextBox
-         -->
-        <Style x:Key="txs" TargetType="TextBox">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="border" 
-                        CornerRadius="8" 
-                        BorderThickness="1.5" 
-                        Background="White">
+            <!-- ===================================== -->
+            <!-- 2. الخطوط العامة -->
+            <!-- ===================================== -->
 
-                            <Border.BorderBrush>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#FF052659" Offset="0.58"/>
-                                    <GradientStop Color="#FF021024" Offset="0.875"/>
-                                    <GradientStop Color="#FF5483B3" Offset="0.372"/>
-                                </LinearGradientBrush>
-                            </Border.BorderBrush>
+            <FontFamily x:Key="ApplicationFont">
+                Segoe UI
+            </FontFamily>
 
-                            <ScrollViewer x:Name="PART_ContentHost" 
-                                  Margin="5,2" 
-                                  VerticalAlignment="Center"/>
-                        </Border>
+            <!-- =================================================================== -->
+            <!-- KATA System 1.0 - Toggle Switch Style (بديل CheckBox العصري)        -->
+            <!-- =================================================================== -->
 
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="BorderThickness" Value="2"/>
-                            </Trigger>
+            <Style x:Key="KataToggleSwitchStyle" TargetType="{x:Type CheckBox}">
+                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                <Setter Property="FontFamily" Value="Segoe UI"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="{x:Type CheckBox}">
+                            <DockPanel LastChildFill="True" Background="Transparent">
+                                <!-- كبسولة التبديل -->
+                                <Border x:Name="SwitchTrack"
+                                        DockPanel.Dock="Left"
+                                        Width="48"
+                                        Height="24"
+                                        CornerRadius="12"
+                                        Background="{DynamicResource DisabledBrush}"
+                                        Padding="3"
+                                        VerticalAlignment="Center"
+                                        SnapsToDevicePixels="True">
+                                    <Ellipse x:Name="SwitchThumb"
+                                             Width="18"
+                                             Height="18"
+                                             Fill="{DynamicResource HeaderTextBrush}"
+                                             HorizontalAlignment="Right"
+                                             VerticalAlignment="Center"/>
+                                </Border>
 
-                            <Trigger Property="IsFocused" Value="True">
-                                <Setter TargetName="border" Property="BorderThickness" Value="2"/>
-                                <Setter TargetName="border" Property="BorderBrush">
-                                    <Setter.Value>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#FF5483B3" Offset="0.0"/>
-                                            <GradientStop Color="#FF052659" Offset="0.5"/>
-                                            <GradientStop Color="#FF7DA2C8" Offset="1.0"/>
-                                        </LinearGradientBrush>
-                                    </Setter.Value>
-                                </Setter>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-        <!--تنسيقات الاطارات
-        Border
-        -->
-        <Style x:Key="BR" TargetType="Border" >
-            <Setter Property="BorderBrush" >
-                <Setter.Value>
-                    <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
-                        <GradientStop Color="#FF052659" Offset="0.58"/>
-                        <GradientStop Color="#FF021024" Offset="0.875"/>
-                        <GradientStop Color="#FF5483B3" Offset="0.372"/>
-                    </LinearGradientBrush>
-                </Setter.Value>
-            </Setter>
+                                <!-- نص الإعداد -->
+                                <ContentPresenter x:Name="ContentSite"
+                                                  Margin="12,0,0,0"
+                                                  VerticalAlignment="Center"
+                                                  HorizontalAlignment="Left"
+                                                  RecognizesAccessKey="True"/>
+                            </DockPanel>
 
-            <Setter Property="BorderThickness" Value="5,0,5,0"/>
-            <Setter Property="Background" Value="#FFF7F7F7"/>
-            <Setter Property="Margin" Value="5,4.2,5,5"/>
-            <Setter Property="CornerRadius" Value="20"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="BorderBrush">
-                        <Setter.Value>
-                            <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
-                                <GradientStop Color="#FF5483B3" Offset="0.0"/>
-                                <GradientStop Color="#FF052659" Offset="0.5"/>
-                                <GradientStop Color="#FF7DA2C8" Offset="1.0"/>
-                            </LinearGradientBrush>
-                        </Setter.Value>
-                    </Setter>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <!--تنسيقات البنل
-        WrapPanel
-        -->
-        <Style x:Key="WP" TargetType="WrapPanel">
-            <Setter Property="Background">
-                <Setter.Value>
-                    
-                        <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
-                            <GradientStop Color="#FF7DA0C4" Offset="0.684"/>
-                            <GradientStop Color="#FF052659" Offset="0.33"/>
-                            <GradientStop Color="#FF5483B3" Offset="0.521"/>
-                            <GradientStop Color="#FFC1E8FF" Offset="0.931"/>
-                            <GradientStop Color="#FF021024" Offset="0.056"/>
-                        </LinearGradientBrush>
-
-                    
-                </Setter.Value>
-            </Setter>
-                <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background">
-                        <Setter.Value>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                             
-                                <GradientStop Color="#FF5483B3" Offset="0.219"/>
-                                <GradientStop Color="#FFC1E8FF" Offset="0.315"/>
-                                <GradientStop Color="#FF052659" Offset="0.152"/>
-                                <GradientStop Color="#FF7DA0C4" Offset="0.672"/>
-                                <GradientStop Color="#FF021024" Offset="1"/>
-                                <GradientStop Color="#FF021024" Offset="0"/>
-                                <GradientStop Color="#FF052659" Offset="0.893"/>
-                                <GradientStop Color="#FF5483B3" Offset="0.755"/>
-                            </LinearGradientBrush>
-                        </Setter.Value>
-                    </Setter>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="SwitchTrack" Property="Background" Value="{DynamicResource SuccessBrush}"/>
+                                    <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Left"/>
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="SwitchTrack" Property="Opacity" Value="0.9"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Opacity" Value="0.45"/>
+                                    <Setter Property="Cursor" Value="Arrow"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
 
 
+            <!-- ===================================== -->
+            <!-- 3. قوالب ربط الشاشات (DataTemplates)  -->
+            <!-- ===================================== -->
 
+            <!-- المشتريات والموردون -->
+            <DataTemplate DataType="{x:Type vm:SupplierViewModel}">
+                <views:main_Supplier/>
+            </DataTemplate>
 
-        <!--تنسيقات القوائم المنسدلة
-        ComboBox
-        -->
-        <Style x:Key="cbs" TargetType="ComboBox">
-            <Setter Property="Padding" Value="5,2"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBox">
-                        <Grid>
-                            <ToggleButton x:Name="ToggleButton" 
-                                  ClickMode="Press" 
-                                  Focusable="false" 
-                                  IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
-                                <ToggleButton.Template>
-                                    <ControlTemplate TargetType="ToggleButton">
-                                        <Border x:Name="border" 
-                                        CornerRadius="8" 
-                                        BorderThickness="1.5" 
-                                        Background="White">
-                                            <Border.BorderBrush>
-                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                    <GradientStop Color="#FF052659" Offset="0.58"/>
-                                                    <GradientStop Color="#FF021024" Offset="0.875"/>
-                                                    <GradientStop Color="#FF5483B3" Offset="0.372"/>
-                                                </LinearGradientBrush>
-                                            </Border.BorderBrush>
+            <DataTemplate DataType="{x:Type vm:UC_ADD_Supplier_VM}">
+                <views:UC_ADD_Supplier/>
+            </DataTemplate>
 
-                                            <Grid HorizontalAlignment="Right" Width="30">
-                                                <Path x:Name="Arrow" 
-                                              Fill="#FF052659" 
-                                              Data="M 0 0 L 4 4 L 8 0 Z" 
-                                              HorizontalAlignment="Center" 
-                                              VerticalAlignment="Center"/>
-                                            </Grid>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="border" Property="BorderThickness" Value="2"/>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </ToggleButton.Template>
-                            </ToggleButton>
+            <DataTemplate DataType="{x:Type vm:UC_supp_man_VM}">
+                <views:UC_supp_man/>
+            </DataTemplate>
 
-                            <ContentPresenter x:Name="ContentSite" 
-                                      IsHitTestVisible="False" 
-                                      Content="{TemplateBinding SelectionBoxItem}"
-                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                      ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
-                                      Margin="10,3,30,3" 
-                                      VerticalAlignment="Center"/>
+            <DataTemplate DataType="{x:Type vm:UC_Purchase_Invoice_VM}">
+                <views:UC_Purchase_Invoice/>
+            </DataTemplate>
 
-                            <Popup x:Name="Popup" 
-                           Placement="Bottom" 
-                           IsOpen="{TemplateBinding IsDropDownOpen}" 
-                           AllowsTransparency="True" 
-                           Focusable="False" 
-                           PopupAnimation="Slide">
-                                <Grid x:Name="DropDown" 
-                              SnapsToDevicePixels="True" 
-                              MinWidth="{TemplateBinding ActualWidth}" 
-                              MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                                    <Border x:Name="DropDownBorder" 
-                                    Background="White" 
-                                    CornerRadius="0,0,8,8" BorderThickness="1" 
-                                    BorderBrush="#FF5483B3"/>
-                                    <ScrollViewer Margin="4,6,4,6" SnapsToDevicePixels="True">
-                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
-                                    </ScrollViewer>
-                                </Grid>
-                            </Popup>
-                        </Grid>
+            <DataTemplate DataType="{x:Type vm:UC_Procurement_Reports_VM}">
+                <get:UC_Procurement_Reports/>
+            </DataTemplate>
 
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsFocused" Value="True">
-                                <Setter Property="BorderBrush" TargetName="ToggleButton">
-                                    <Setter.Value>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                            <GradientStop Color="#FF5483B3" Offset="0.0"/>
-                                            <GradientStop Color="#FF052659" Offset="0.5"/>
-                                            <GradientStop Color="#FF7DA2C8" Offset="1.0"/>
-                                        </LinearGradientBrush>
-                                    </Setter.Value>
-                                </Setter>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+            <DataTemplate DataType="{x:Type vm:UC_Rerurns_VM}">
+                <get:UC_Rerurns/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:UC_Procurement_Management_VM}">
+                <get:UC_Procurement_Management/>
+            </DataTemplate>
+
+            <!-- المستودعات -->
+            <DataTemplate DataType="{x:Type vm:UC_Main_Warehouse_VM}">
+                <vvvv:UC_Main_Warehouse/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmm:UC_Warehous_VM}">
+                <vvvv:UC_Warehous/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmm:UC_Item_Card_VM}">
+                <vvvv:UC_Item_Card/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmm:UC_Items_Management_VM}">
+                <vvvv:UC_Items_Management/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmm:UC_Stock_Balance_VM}">
+                <vvvv:UC_Stock_Balance/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmm:UC_Inventory_Count_VM}">
+                <vvvv:UC_Inventory_Count/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmm:UC_Stock_Transfer_VM}">
+                <vvvv:UC_Stock_Transfer/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmm:UC_Warehous_Reports_VM}">
+                <vvvv:UC_Warehous_Reports/>
+            </DataTemplate>
+
+            <!-- المبيعات والعملاء -->
+            <DataTemplate DataType="{x:Type vm:UC_Main_Sales_VM}">
+                <get3:UC_Main_Sales/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vms:UC_Add_Customer_VM}">
+                <get3:UC_Add_Customer/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vms:UC_Customers_Management_VM}">
+                <get3:UC_Customers_Management/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vms:UC_Sales_Invoice_VM}">
+                <get3:UC_Sales_Invoice/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vms:UC_Quick_Sale_VM}">
+                <get3:UC_Quick_Sale/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vms:UC_Sales_Return_VM}">
+                <get3:UC_Sales_Return/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vms:UC_Sales_Management_VM}">
+                <get3:UC_Sales_Management/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vms:UC_Sales_Reports_VM}">
+                <get3:UC_Sales_Reports/>
+            </DataTemplate>
+
+            <!-- الحسابات والمالية -->
+            <DataTemplate DataType="{x:Type vm:UC_Main_Accounting_VM}">
+                <acc:UC_Main_Accounting/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vma:UC_Chart_Of_Accounts_VM}">
+                <acc:UC_Chart_Of_Accounts/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vma:UC_Journal_Entry_VM}">
+                <acc:UC_Journal_Entry/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vma:UC_Payment_Voucher_VM}">
+                <acc:UC_Payment_Voucher/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vma:UC_Journal_Posting_VM}">
+                <acc:UC_Journal_Posting/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vma:UC_Documents_Posting_VM}">
+                <acc:UC_Documents_Posting/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vma:UC_Stock_Movements_Posting_VM}">
+                <acc:UC_Stock_Movements_Posting/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vma:UC_Financial_Reports_VM}">
+                <acc:UC_Financial_Reports/>
+            </DataTemplate>
+
+            <!-- الإعدادات -->
+            <DataTemplate DataType="{x:Type vm:UC_Main_Settings_VM}">
+                <set:UC_Main_Settings/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmset:UC_General_Settings_VM}">
+                <set:UC_General_Settings/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmset:UC_Initialization_Management_VM}">
+                <set:UC_Initialization_Management/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmset:UC_Accounting_Settings_VM}">
+                <set:UC_Accounting_Settings/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmset:UC_Warehouse_Settings_VM}">
+                <set:UC_Warehouse_Settings/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmset:UC_Sales_Purchases_Settings_VM}">
+                <set:UC_Sales_Purchases_Settings/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmset:UC_Users_Permissions_VM}">
+                <set:UC_Users_Permissions/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmset:UC_Audit_Log_VM}">
+                <set:UC_Audit_Log/>
+            </DataTemplate>
+
+            <!-- قاعدة البيانات والنسخ الاحتياطي -->
+            <DataTemplate DataType="{x:Type vm:UC_Main_Database_VM}">
+                <db:UC_Main_Database/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmdb:UC_Database_Settings_VM}">
+                <db:UC_Database_Settings/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmdb:UC_Database_Maintenance_VM}">
+                <db:UC_Database_Maintenance/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmb:UC_Main_Backup_VM}">
+                <bu:UC_Main_Backup/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmb:UC_Backup_Restore_VM}">
+                <bu:UC_Backup_Restore/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vmb:UC_Backup_Settings_VM}">
+                <bu:UC_Backup_Settings/>
+            </DataTemplate>
+
+        </ResourceDictionary>
 
     </Application.Resources>
-    
+
 </Application>

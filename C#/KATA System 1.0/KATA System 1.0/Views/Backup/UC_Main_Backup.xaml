@@ -1,0 +1,24 @@
+﻿<UserControl x:Class="KATASystem_1_0.Views.Backup.UC_Main_Backup"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="720"
+             d:DesignWidth="1160"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource PageBackgroundBrush}"
+             FontFamily="Segoe UI">
+
+    <Grid>
+      
+
+        
+
+        <!-- محتوى الواجهة النشطة -->
+        <ContentControl 
+                        Content="{Binding CurrentViewModel_backup}"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch"/>
+    </Grid>
+</UserControl>

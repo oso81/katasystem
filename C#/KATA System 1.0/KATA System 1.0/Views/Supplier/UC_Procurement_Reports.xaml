@@ -1,0 +1,881 @@
+﻿<UserControl x:Class="KATASystem_1_0.Views.Supplier.UC_Procurement_Reports"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="760"
+             d:DesignWidth="1200"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource SurfaceBrush}"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+        <!-- نمط التبويبات الموحد -->
+        <Style x:Key="KataReportTabItemStyle" TargetType="{x:Type TabItem}">
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource PageBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,9"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabItem}">
+                        <Border x:Name="TabBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- بطاقة مؤشر KPI مطابقة للتصميم المرجعي -->
+        <Style x:Key="KataKpiCardBorderStyle" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Color="#0E2A47" BlurRadius="10" ShadowDepth="1" Opacity="0.03"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- نمط موحد لتوسيط الخلايا في الجداول -->
+        <Style x:Key="CenterCellTextStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="BoldCenterCellTextStyle" TargetType="{x:Type TextBlock}">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="14,12,14,14">
+        <Grid.RowDefinitions>
+            <!-- عنوان الشاشة وزر الإغلاق -->
+            <RowDefinition Height="Auto"/>
+            <!-- التبويبات الستة للتقارير -->
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- =============================================================== -->
+        <!-- رأس شاشة التقارير مع زر الإغلاق                                 -->
+        <!-- =============================================================== -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,14" LastChildFill="False">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                <Border Width="40" Height="40"
+                        CornerRadius="10"
+                        Background="{DynamicResource PrimaryLightBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        Margin="0,0,12,0">
+                    <Path Data="M4,18 H20 M6,14 V10 M11,14 V6 M16,14 V8"
+                          Stroke="{DynamicResource PrimaryBrush}"
+                          StrokeThickness="2"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          Width="19" Height="19"
+                          Stretch="Uniform"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="تقارير إدارة المشتريات"
+                               Style="{StaticResource KataPageTitleText}"
+                               FontSize="19"/>
+                    <TextBlock Text="تحليل المشتريات، كشوفات الموردين، والفواتير المستحقة والمرتجعات"
+                               Style="{StaticResource KataMutedText}"
+                               FontSize="12"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- زر الإغلاق -->
+            <Button DockPanel.Dock="Right"
+                    Command="{Binding CloseCommand}"
+                    Width="38"
+                    Height="38"
+                    MinWidth="38"
+                    Padding="0"
+                    Background="{DynamicResource DangerLightBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    Cursor="Hand"
+                    ToolTip="إغلاق التقرير">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="CloseBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <Path x:Name="CloseIcon"
+                                  Data="M18,6 L6,18 M6,6 L18,18"
+                                  Stroke="{DynamicResource DangerBrush}"
+                                  StrokeThickness="2"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  Width="14"
+                                  Height="14"
+                                  Stretch="Uniform"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CloseBorder" Property="Background" Value="{DynamicResource DangerBrush}"/>
+                                <Setter TargetName="CloseIcon" Property="Stroke" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </DockPanel>
+
+        <!-- =============================================================== -->
+        <!-- حاوية التبويبات الستة في شاشة واحدة                             -->
+        <!-- =============================================================== -->
+        <TabControl Grid.Row="1"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    SelectedIndex="{Binding SelectedReportTabIndex, Mode=TwoWay}">
+            <TabControl.Template>
+                <ControlTemplate TargetType="{x:Type TabControl}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <ScrollViewer Grid.Row="0"
+                                      HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled"
+                                      Margin="0,0,0,12">
+                            <StackPanel Orientation="Horizontal" IsItemsHost="True"/>
+                        </ScrollViewer>
+                        <Border Grid.Row="1"
+                                Background="{DynamicResource PageBackgroundBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="16">
+                            <ContentPresenter ContentSource="SelectedContent"/>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </TabControl.Template>
+
+            <!-- =========================================================== -->
+            <!-- 1. تقرير فواتير المشتريات                                   -->
+            <!-- =========================================================== -->
+            <TabItem Header="1. فواتير المشتريات" Style="{StaticResource KataReportTabItemStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- بطاقة الفلاتر -->
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,10"
+                            Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="1.2*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="المورد" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}" DisplayMemberPath="Name"/>
+
+                            <TextBlock Grid.Column="3" Text="من تاريخ" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <DatePicker Grid.Column="4" Height="36" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding FromDate}"/>
+
+                            <TextBlock Grid.Column="6" Text="إلى تاريخ" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <DatePicker Grid.Column="7" Height="36" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding ToDate}"/>
+
+                            <Button Grid.Column="9" Content="عرض التقرير" Height="36" Style="{StaticResource KataAccentButton}" Command="{Binding LoadPurchaseInvoicesReportCommand}"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- بطاقات الملخص (4 KPIs) -->
+                    <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,14">
+                        <!-- KPI 1: إجمالي المشتريات -->
+                        <Border Style="{StaticResource KataKpiCardBorderStyle}" Margin="0,0,12,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="إجمالي المشتريات" Foreground="{DynamicResource MutedTextBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding TotalPurchasesAmount, StringFormat=N0}" Foreground="{DynamicResource PrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" Width="38" Height="38" CornerRadius="8" Background="{DynamicResource PrimaryLightBrush}" VerticalAlignment="Top">
+                                    <Path Data="M12,1 V23 M17,5 H9.5 A3.5,3.5 0 0,0 9.5,12 H14.5 A3.5,3.5 0 0,1 14.5,19 H6"
+                                          Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8" Width="17" Height="17" Stretch="Uniform"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- KPI 2: عدد الفواتير -->
+                        <Border Style="{StaticResource KataKpiCardBorderStyle}" Margin="0,0,12,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="عدد الفواتير" Foreground="{DynamicResource MutedTextBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding TotalInvoicesCount}" Foreground="{DynamicResource TextBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" Width="38" Height="38" CornerRadius="8" Background="{DynamicResource PrimaryLightBrush}" VerticalAlignment="Top">
+                                    <Path Data="M14,2 H6 A2,2 0 0,0 4,4 V20 A2,2 0 0,0 6,22 H18 A2,2 0 0,0 20,20 V8 Z M14,2 V8 H20"
+                                          Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="1.8" Width="17" Height="17" Stretch="Uniform"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- KPI 3: المسددة -->
+                        <Border Style="{StaticResource KataKpiCardBorderStyle}" Margin="0,0,12,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="المسددة" Foreground="{DynamicResource MutedTextBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                                        <Border Background="{DynamicResource SuccessLightBrush}" CornerRadius="6" Padding="6,1" Margin="8,0,0,0">
+                                            <TextBlock Text="{Binding PaidInvoicesCount}" Foreground="{DynamicResource SuccessBrush}" FontSize="11.5" FontWeight="Bold"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding PaidInvoicesAmount, StringFormat=N0}" Foreground="{DynamicResource SuccessBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" Width="38" Height="38" CornerRadius="8" Background="{DynamicResource SuccessLightBrush}" VerticalAlignment="Top">
+                                    <Path Data="M20,6 L9,17 L4,12"
+                                          Stroke="{DynamicResource SuccessBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="17" Height="17" Stretch="Uniform"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- KPI 4: غير المسددة -->
+                        <Border Style="{StaticResource KataKpiCardBorderStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="غير المسددة" Foreground="{DynamicResource MutedTextBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                                        <Border Background="{DynamicResource DangerLightBrush}" CornerRadius="6" Padding="6,1" Margin="8,0,0,0">
+                                            <TextBlock Text="{Binding UnpaidInvoicesCount}" Foreground="{DynamicResource DangerBrush}" FontSize="11.5" FontWeight="Bold"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding UnpaidInvoicesAmount, StringFormat=N0}" Foreground="{DynamicResource DangerBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" Width="38" Height="38" CornerRadius="8" Background="{DynamicResource DangerLightBrush}" VerticalAlignment="Top">
+                                    <Path Data="M12,8 V12 M12,16 H12.01 M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 Z"
+                                          Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" Width="17" Height="17" Stretch="Uniform"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </UniformGrid>
+
+                    <!-- جدول فواتير المشتريات -->
+                    <Border Grid.Row="2" CornerRadius="8" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}">
+                        <DataGrid Style="{StaticResource KataDataGridStyle}"
+                                  BorderThickness="0"
+                                  ItemsSource="{Binding PurchaseInvoicesReport}"
+                                  IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#" Binding="{Binding RowNumber}" Width="55" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber}" Width="1.2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="المورد" Binding="{Binding SupplierName}" Width="2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="الإجمالي" Binding="{Binding TotalAmount, StringFormat=N0}" Width="1.1*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="المدفوع" Binding="{Binding PaidAmount, StringFormat=N0}" Width="1.1*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingAmount, StringFormat=N0}" Width="1.1*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTemplateColumn Header="الحالة" Width="120">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource PrimaryLightBrush}"
+                                                    BorderBrush="{DynamicResource BorderBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="12"
+                                                    Padding="12,3"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Status}"
+                                                           Foreground="{DynamicResource PrimaryBrush}"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+
+                    <!-- تذييل الجدول -->
+                    <DockPanel Grid.Row="3" Margin="0,12,0,0">
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                            <TextBlock Text="إجمالي السجلات: " Foreground="{DynamicResource MutedTextBrush}" FontSize="13"/>
+                            <TextBlock Text="{Binding TotalInvoicesCount}" Foreground="{DynamicResource PrimaryBrush}" FontSize="13.5" FontWeight="Bold"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <Button Content="السابق" Style="{StaticResource KataSecondaryButton}" Height="34" MinWidth="75" Margin="0,0,6,0" Command="{Binding PreviousPageCommand}"/>
+                            <Button Content="التالي" Style="{StaticResource KataPrimaryButton}" Height="34" MinWidth="75" Command="{Binding NextPageCommand}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- =========================================================== -->
+            <!-- 2. تقرير المشتريات حسب المورد                               -->
+            <!-- =========================================================== -->
+            <TabItem Header="2. حسب المورد" Style="{StaticResource KataReportTabItemStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- الفلاتر -->
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,10"
+                            Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="1.2*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="المورد" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}" DisplayMemberPath="Name"/>
+
+                            <TextBlock Grid.Column="3" Text="من تاريخ" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <DatePicker Grid.Column="4" Height="36" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding FromDate}"/>
+
+                            <TextBlock Grid.Column="6" Text="إلى تاريخ" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <DatePicker Grid.Column="7" Height="36" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding ToDate}"/>
+
+                            <Button Grid.Column="9" Content="عرض التقرير" Height="36" Style="{StaticResource KataAccentButton}" Command="{Binding LoadBySupplierReportCommand}"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- الجدول + الرسم البياني -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.1*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="1.2*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- جدول المشتريات حسب المورد -->
+                        <Border Grid.Column="0" CornerRadius="8" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <DataGrid Grid.Row="0"
+                                          Style="{StaticResource KataDataGridStyle}"
+                                          BorderThickness="0"
+                                          ItemsSource="{Binding PurchasesBySupplierReport}"
+                                          IsReadOnly="True">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="المورد" Binding="{Binding SupplierName}" Width="2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                        <DataGridTextColumn Header="عدد الفواتير" Binding="{Binding InvoicesCount}" Width="*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                        <DataGridTextColumn Header="إجمالي المشتريات" Binding="{Binding TotalPurchases, StringFormat=N0}" Width="1.3*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <!-- صف الإجمالي -->
+                                <Border Grid.Row="1"
+                                        Background="{DynamicResource PrimaryBrush}"
+                                        CornerRadius="0,0,8,8"
+                                        Padding="12,11">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="1.3*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="الإجمالي الكلي" Foreground="#FFFFFF" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding TotalSupplierInvoicesCount}" Foreground="#FFFFFF" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding TotalSupplierPurchasesAmount, StringFormat=N0}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- الرسم البياني: حجم المشتريات لكل مورد -->
+                        <Border Grid.Column="2" Style="{StaticResource KataKpiCardBorderStyle}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                                    <TextBlock Text="حجم المشتريات لكل مورد"
+                                               Style="{StaticResource KataSectionTitleText}"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="مقارنة بصرية لإجمالي قيمة فواتير كل مورد"
+                                               Style="{StaticResource KataMutedText}"
+                                               FontSize="11.5"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+
+                                <ItemsControl Grid.Row="1"
+                                              ItemsSource="{Binding PurchasesBySupplierReport}"
+                                              VerticalAlignment="Bottom">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Rows="1"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Bottom" Margin="8,0">
+                                                <TextBlock Text="{Binding TotalPurchasesLabel}"
+                                                           Foreground="{DynamicResource PrimaryBrush}"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           HorizontalAlignment="Center"
+                                                           Margin="0,0,0,6"/>
+                                                <Border Background="{DynamicResource PrimaryBrush}"
+                                                        BorderBrush="{DynamicResource AccentBrush}"
+                                                        BorderThickness="0,3,0,0"
+                                                        CornerRadius="6,6,0,0"
+                                                        Width="40"
+                                                        Height="{Binding BarHeight}"
+                                                        HorizontalAlignment="Center"/>
+                                                <TextBlock Text="{Binding SupplierName}"
+                                                           Foreground="{DynamicResource MutedTextBrush}"
+                                                           FontSize="11.5"
+                                                           FontWeight="Medium"
+                                                           TextAlignment="Center"
+                                                           TextWrapping="Wrap"
+                                                           Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- =========================================================== -->
+            <!-- 3. تقرير المشتريات حسب الفترة                               -->
+            <!-- =========================================================== -->
+            <TabItem Header="3. حسب الفترة" Style="{StaticResource KataReportTabItemStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- أزرار اختيار الفترة -->
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,8"
+                            Margin="0,0,0,14">
+                        <DockPanel>
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                                <Button Content="اليوم" Style="{StaticResource KataSecondaryButton}" Height="36" Margin="0,0,8,0" Command="{Binding SelectPeriodCommand}" CommandParameter="Day"/>
+                                <Button Content="الأسبوع" Style="{StaticResource KataSecondaryButton}" Height="36" Margin="0,0,8,0" Command="{Binding SelectPeriodCommand}" CommandParameter="Week"/>
+                                <Button Content="الشهر" Style="{StaticResource KataLightButton}" Height="36" Margin="0,0,8,0" Command="{Binding SelectPeriodCommand}" CommandParameter="Month"/>
+                                <Button Content="السنة" Style="{StaticResource KataSecondaryButton}" Height="36" Margin="0,0,8,0" Command="{Binding SelectPeriodCommand}" CommandParameter="Year"/>
+                                <Button Content="فترة مخصصة" Style="{StaticResource KataSecondaryButton}" Height="36" Command="{Binding SelectPeriodCommand}" CommandParameter="Custom"/>
+                            </StackPanel>
+                            <Button Content="عرض التقرير" Height="36" DockPanel.Dock="Right" Style="{StaticResource KataAccentButton}" Command="{Binding LoadByPeriodReportCommand}" HorizontalAlignment="Right"/>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- ملخص الفترة + تطور المشتريات -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="270"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- بطاقتا الملخص -->
+                        <StackPanel Grid.Column="0">
+                            <Border Style="{StaticResource KataKpiCardBorderStyle}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="إجمالي مشتريات الفترة" Foreground="{DynamicResource MutedTextBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding PeriodTotalPurchases, StringFormat=N0}" Foreground="{DynamicResource PrimaryBrush}" FontSize="26" FontWeight="Bold" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource KataKpiCardBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="عدد فواتير الفترة" Foreground="{DynamicResource MutedTextBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding PeriodInvoicesCount}" Foreground="{DynamicResource TextBrush}" FontSize="26" FontWeight="Bold" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- مخطط تطور المشتريات خلال الفترة -->
+                        <Border Grid.Column="2" Style="{StaticResource KataKpiCardBorderStyle}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                                    <TextBlock Text="تطور المشتريات خلال الفترة"
+                                               Style="{StaticResource KataSectionTitleText}"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="توزيع الإنفاق الشرائي عبر الفترات الزمنية"
+                                               Style="{StaticResource KataMutedText}"
+                                               FontSize="11.5"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+
+                                <ItemsControl Grid.Row="1"
+                                              ItemsSource="{Binding PeriodTrendPoints}"
+                                              VerticalAlignment="Bottom">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Rows="1"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Bottom" Margin="10,0">
+                                                <TextBlock Text="{Binding ValueLabel}"
+                                                           Foreground="{DynamicResource PrimaryBrush}"
+                                                           FontSize="12"
+                                                           FontWeight="Bold"
+                                                           HorizontalAlignment="Center"
+                                                           Margin="0,0,0,6"/>
+                                                <Border Background="{DynamicResource PrimaryLightBrush}"
+                                                        BorderBrush="{DynamicResource AccentBrush}"
+                                                        BorderThickness="0,3,0,0"
+                                                        CornerRadius="6,6,0,0"
+                                                        Width="46"
+                                                        Height="{Binding BarHeight}"
+                                                        HorizontalAlignment="Center"/>
+                                                <TextBlock Text="{Binding PeriodLabel}"
+                                                           Foreground="{DynamicResource MutedTextBrush}"
+                                                           FontSize="12"
+                                                           FontWeight="Medium"
+                                                           HorizontalAlignment="Center"
+                                                           Margin="0,8,0,0"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- =========================================================== -->
+            <!-- 4. تقرير الفواتير غير المسددة                               -->
+            <!-- =========================================================== -->
+            <TabItem Header="4. الفواتير غير المسددة" Style="{StaticResource KataReportTabItemStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- الفلاتر -->
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,10"
+                            Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="من تاريخ" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <DatePicker Grid.Column="1" Height="36" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding FromDate}"/>
+
+                            <TextBlock Grid.Column="3" Text="إلى تاريخ" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <DatePicker Grid.Column="4" Height="36" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding ToDate}"/>
+
+                            <Button Grid.Column="6" Content="عرض التقرير" Height="36" Style="{StaticResource KataAccentButton}" Command="{Binding LoadUnpaidInvoicesReportCommand}"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- جدول الفواتير غير المسددة -->
+                    <Border Grid.Row="1" CornerRadius="8" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}">
+                        <DataGrid Style="{StaticResource KataDataGridStyle}"
+                                  BorderThickness="0"
+                                  ItemsSource="{Binding UnpaidInvoicesReport}"
+                                  IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#" Binding="{Binding RowNumber}" Width="50" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber}" Width="1.2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="التاريخ" Binding="{Binding InvoiceDate, StringFormat={}{0:yyyy/MM/dd}}" Width="*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="المورد" Binding="{Binding SupplierName}" Width="1.8*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="الإجمالي" Binding="{Binding TotalAmount, StringFormat=N0}" Width="*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="المدفوع" Binding="{Binding PaidAmount, StringFormat=N0}" Width="*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingAmount, StringFormat=N0}" Width="*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="تاريخ الاستحقاق" Binding="{Binding DueDate, StringFormat={}{0:yyyy/MM/dd}}" Width="1.1*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTemplateColumn Header="الحالة" Width="115">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource DangerLightBrush}"
+                                                    CornerRadius="12"
+                                                    Padding="10,3"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Status}"
+                                                           Foreground="{DynamicResource DangerBrush}"
+                                                           FontSize="12"
+                                                           FontWeight="SemiBold"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+
+                    <!-- إجمالي المستحقات -->
+                    <DockPanel Grid.Row="2" Margin="0,12,0,0">
+                        <Border DockPanel.Dock="Left"
+                                Background="{DynamicResource DangerLightBrush}"
+                                CornerRadius="8"
+                                Padding="12,6">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="إجمالي المستحقات غير المسددة: " Foreground="{DynamicResource DangerBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding TotalDueAmount, StringFormat=N0}" Foreground="{DynamicResource DangerBrush}" FontSize="14.5" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <Button Content="السابق" Style="{StaticResource KataSecondaryButton}" Height="34" MinWidth="75" Margin="0,0,6,0" Command="{Binding PreviousPageCommand}"/>
+                            <Button Content="التالي" Style="{StaticResource KataPrimaryButton}" Height="34" MinWidth="75" Command="{Binding NextPageCommand}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- =========================================================== -->
+            <!-- 5. تقرير مرتجعات المشتريات                                  -->
+            <!-- =========================================================== -->
+            <TabItem Header="5. مرتجعات المشتريات" Style="{StaticResource KataReportTabItemStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- الفلاتر -->
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,10"
+                            Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="من تاريخ" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <DatePicker Grid.Column="1" Height="36" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding FromDate}"/>
+
+                            <TextBlock Grid.Column="3" Text="إلى تاريخ" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <DatePicker Grid.Column="4" Height="36" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding ToDate}"/>
+
+                            <Button Grid.Column="6" Content="عرض التقرير" Height="36" Style="{StaticResource KataAccentButton}" Command="{Binding LoadReturnsReportCommand}"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- جدول مرتجعات المشتريات -->
+                    <Border Grid.Row="1" CornerRadius="8" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}">
+                        <DataGrid Style="{StaticResource KataDataGridStyle}"
+                                  BorderThickness="0"
+                                  ItemsSource="{Binding PurchaseReturnsReport}"
+                                  IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#" Binding="{Binding RowNumber}" Width="55" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="رقم المرتجع" Binding="{Binding ReturnNumber}" Width="1.2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="المورد" Binding="{Binding SupplierName}" Width="1.8*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="الفاتورة الأصلية" Binding="{Binding OriginalInvoiceNumber}" Width="1.2*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="إجمالي المرتجع" Binding="{Binding ReturnTotal, StringFormat=N0}" Width="1.1*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="سبب الإرجاع" Binding="{Binding ReturnReason}" Width="1.5*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+
+                    <!-- إجمالي المرتجعات -->
+                    <DockPanel Grid.Row="2" Margin="0,12,0,0">
+                        <Border DockPanel.Dock="Left"
+                                Background="{DynamicResource PrimaryLightBrush}"
+                                CornerRadius="8"
+                                Padding="12,6">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="إجمالي المرتجعات: " Foreground="{DynamicResource PrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding TotalReturnsAmount, StringFormat=N0}" Foreground="{DynamicResource PrimaryBrush}" FontSize="14.5" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <Button Content="السابق" Style="{StaticResource KataSecondaryButton}" Height="34" MinWidth="75" Margin="0,0,6,0" Command="{Binding PreviousPageCommand}"/>
+                            <Button Content="التالي" Style="{StaticResource KataPrimaryButton}" Height="34" MinWidth="75" Command="{Binding NextPageCommand}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- =========================================================== -->
+            <!-- 6. تقرير حركة حساب الموردين                                 -->
+            <!-- =========================================================== -->
+            <TabItem Header="6. حركة حساب الموردين" Style="{StaticResource KataReportTabItemStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- الفلتر -->
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,10"
+                            Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="280"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="المورد" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}" DisplayMemberPath="Name"/>
+
+                            <Button Grid.Column="3" Content="عرض التقرير" Height="36" Style="{StaticResource KataAccentButton}" Command="{Binding LoadSupplierStatementReportCommand}"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- جدول حركة حساب الموردين -->
+                    <Border Grid.Row="1" CornerRadius="8,8,0,0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1,1,1,0" Background="{DynamicResource SurfaceBrush}">
+                        <DataGrid Style="{StaticResource KataDataGridStyle}"
+                                  BorderThickness="0"
+                                  ItemsSource="{Binding SupplierStatementsReport}"
+                                  IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="#" Binding="{Binding RowNumber}" Width="55" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="المورد" Binding="{Binding SupplierName}" Width="2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="رصيد أول المدة" Binding="{Binding OpeningBalance, StringFormat=N0}" Width="1.2*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="مرتجعات المشتريات" Binding="{Binding PurchaseReturns, StringFormat=N0}" Width="1.2*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="سندات الدفع" Binding="{Binding PaymentVouchers, StringFormat=N0}" Width="1.2*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="رصيد آخر المدة" Binding="{Binding ClosingBalance, StringFormat=N0}" Width="1.2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+
+                    <!-- صف الإجمالي السفلي -->
+                    <Border Grid.Row="2"
+                            Background="{DynamicResource PrimaryBrush}"
+                            CornerRadius="0,0,8,8"
+                            Padding="10,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="55"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="1.2*"/>
+                                <ColumnDefinition Width="1.2*"/>
+                                <ColumnDefinition Width="1.2*"/>
+                                <ColumnDefinition Width="1.2*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="1" Text="الإجمالي الكلي" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Text="{Binding TotalOpeningBalance, StringFormat=N0}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="3" Text="{Binding TotalStatementReturns, StringFormat=N0}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="4" Text="{Binding TotalPaymentVouchers, StringFormat=N0}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="5" Text="{Binding TotalClosingBalance, StringFormat=N0}" Foreground="{DynamicResource AccentBrush}" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

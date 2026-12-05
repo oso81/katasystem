@@ -18,6 +18,7 @@ namespace KATASystem_1_0.Views.Warehouse
     /// </summary>
     public partial class UC_Main_Warehouse : UserControl
     {
+        
         public UC_Main_Warehouse()
         {
             InitializeComponent();

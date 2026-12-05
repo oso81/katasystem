@@ -1,0 +1,378 @@
+﻿<UserControl x:Class="KATASystem_1_0.Views.Sales.UC_Quick_Sale"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="720"
+             d:DesignWidth="1280"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource SurfaceBrush}"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+        <Style x:Key="KataPosItemCardButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Width" Value="132"/>
+            <Setter Property="Height" Value="122"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="CardBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="CardBorder" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="KataCategoryChipButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="ChipBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="17" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ChipBorder" Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="ChipBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PosDangerButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="BtnBorder" Background="{TemplateBinding Background}" CornerRadius="6" Padding="10,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CenterCellText" TargetType="{x:Type TextBlock}">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="BoldCenterCellText" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource CenterCellText}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="10">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.45*"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="1*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- 1. لوحة السلة والدفع السريع (يمين) -->
+        <Border Grid.Column="0" Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- شريط الباركود وبيانات فاتورة البيع السريع -->
+                <Grid Grid.Row="0" Margin="0,0,0,10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="8"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="115"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox Grid.Column="0" Style="{StaticResource KataSearchTextBoxStyle}" Height="38" Tag="امسح الباركود أو ابحث عن الصنف واضغط Enter..." Text="{Binding BarcodeSearchText, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding AddByBarcodeCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+
+                        <Button Grid.Column="2" Content="+ إضافة" Height="38" Style="{StaticResource KataAccentButton}" Command="{Binding AddByBarcodeCommand}"/>
+                    </Grid>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="رقم الفاتورة" Foreground="{DynamicResource TextBrush}" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="34" Background="{DynamicResource DisabledBrush}" IsReadOnly="True" IsTabStop="False" Text="{Binding InvoiceNumber, Mode=OneWay}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="المستودع" Foreground="{DynamicResource TextBrush}" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                            <ComboBox Style="{StaticResource KataComboBoxStyle}" Height="34" ItemsSource="{Binding Warehouses}" SelectedItem="{Binding SelectedWarehouse}" DisplayMemberPath="Name"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="العميل" Foreground="{DynamicResource TextBrush}" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                            <ComboBox Style="{StaticResource KataComboBoxStyle}" Height="34" ItemsSource="{Binding Customers}" SelectedItem="{Binding SelectedCustomer}" DisplayMemberPath="Name"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="6">
+                            <TextBlock Text="طريقة الدفع" Foreground="{DynamicResource TextBrush}" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                            <ComboBox Style="{StaticResource KataComboBoxStyle}" Height="34" ItemsSource="{Binding PaymentMethods}" SelectedItem="{Binding SelectedPaymentMethod}"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+
+                <!-- جدول أصناف السلة -->
+                <Border Grid.Row="1" CornerRadius="8" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}" Margin="0,0,0,10">
+                    <Grid>
+                        <DataGrid x:Name="CartGrid" Style="{StaticResource KataDataGridStyle}" BorderThickness="0" ItemsSource="{Binding CartItems}" SelectedItem="{Binding SelectedCartItem, Mode=TwoWay}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="الصنف" Binding="{Binding ItemName}" Width="2*" IsReadOnly="True" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                <DataGridTextColumn Header="الوحدة" Binding="{Binding UnitName}" Width="75" IsReadOnly="True" ElementStyle="{StaticResource CenterCellText}"/>
+
+                                <DataGridTemplateColumn Header="الكمية" Width="110">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Button Content="+" Width="26" Height="26" Background="{DynamicResource PrimaryLightBrush}" Foreground="{DynamicResource PrimaryBrush}" BorderThickness="0" FontWeight="Bold" Cursor="Hand"
+                                                        Command="{Binding DataContext.IncreaseQtyCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"/>
+                                                <TextBlock Text="{Binding Quantity}" Foreground="{DynamicResource TextBrush}" FontWeight="Bold" MinWidth="28" TextAlignment="Center" VerticalAlignment="Center"/>
+                                                <Button Content="-" Width="26" Height="26" Background="{DynamicResource PageBackgroundBrush}" Foreground="{DynamicResource TextBrush}" BorderThickness="0" FontWeight="Bold" Cursor="Hand"
+                                                        Command="{Binding DataContext.DecreaseQtyCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTextColumn Header="السعر" Binding="{Binding UnitPrice, StringFormat=N0}" Width="85" IsReadOnly="True" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="الخصم" Binding="{Binding Discount, StringFormat=N0, UpdateSourceTrigger=PropertyChanged}" Width="75" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, StringFormat=N0}" Width="95" IsReadOnly="True">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                            <Setter Property="FontWeight" Value="Bold"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+
+                                <DataGridTemplateColumn Width="40">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="×" Width="26" Height="26" Background="Transparent" Foreground="{DynamicResource DangerBrush}" BorderThickness="0" FontSize="16" FontWeight="Bold" Cursor="Hand" ToolTip="حذف الصنف"
+                                                    Command="{Binding DataContext.RemoveItemCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <TextBlock Text="امسح الباركود أو اختر صنفاً من القائمة لإضافته للفاتورة" Foreground="{DynamicResource MutedTextBrush}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Items.Count, ElementName=CartGrid}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+
+                <!-- ملخص الحساب وأزرار الإتمام السريع + زر القيد المالي -->
+                <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="8"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="10"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- الصف 1 -->
+                        <StackPanel Grid.Row="0" Grid.Column="0">
+                            <TextBlock Text="الإجمالي قبل الخصم" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,3"/>
+                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="34" IsReadOnly="True" Text="{Binding SubtotalBeforeDiscount, StringFormat=N0, Mode=OneWay}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="0" Grid.Column="2">
+                            <TextBlock Text="الخصم" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,3"/>
+                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="34" Text="{Binding InvoiceDiscount, StringFormat=N0, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="0" Grid.Column="4">
+                            <TextBlock Text="الضريبة" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,3"/>
+                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="34" IsReadOnly="True" Text="{Binding TotalTax, StringFormat=N0, Mode=OneWay}"/>
+                        </StackPanel>
+
+                        <!-- الصف 2 -->
+                        <Border Grid.Row="2" Grid.Column="0" Background="{DynamicResource PrimaryBrush}" CornerRadius="6" Padding="10,5">
+                            <StackPanel>
+                                <TextBlock Text="الصافي المطلوب" Foreground="#FFFFFF" Opacity="0.85" FontSize="11" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding GrandTotal, StringFormat=N0, Mode=OneWay}" Foreground="{DynamicResource AccentBrush}" FontSize="19" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Grid.Row="2" Grid.Column="2">
+                            <TextBlock Text="المبلغ المستلم" Foreground="{DynamicResource SuccessBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,3"/>
+                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="36" Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" Text="{Binding PaidAmount, StringFormat=N0, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="4">
+                            <TextBlock Text="الباقي للعميل" Foreground="{DynamicResource TextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
+                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="36" IsReadOnly="True" Text="{Binding ChangeAmount, StringFormat=N0, Mode=OneWay}"/>
+                        </StackPanel>
+
+                        <!-- الصف 3: أزرار الإتمام (حفظ وطباعة | القيد المالي | تعليق | إلغاء) -->
+                        <Grid Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.3*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="0.9*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="0.9*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0" Content="حفظ وطباعة" Height="42" Style="{StaticResource KataPrimaryButton}" Command="{Binding CheckoutAndPrintCommand}"/>
+                            <Button Grid.Column="2" Content="القيد المالي" Height="42" Style="{StaticResource KataAccentButton}" Command="{Binding ShowJournalEntryCommand}"/>
+                            <Button Grid.Column="4" Content="تعليق" Height="42" Style="{StaticResource KataLightButton}" Command="{Binding HoldInvoiceCommand}"/>
+                            <Button Grid.Column="6" Content="إلغاء / جديد" Height="42" Style="{StaticResource PosDangerButtonStyle}" Command="{Binding ClearCartCommand}"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- 2. كتالوج الأصناف السريعة والتصنيفات (يسار) -->
+        <Border Grid.Column="2" Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBox Grid.Row="0" Style="{StaticResource KataSearchTextBoxStyle}" Height="38" Margin="0,0,0,10" Tag="بحث سريع في الأصناف..." Text="{Binding CatalogSearchText, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,10">
+                    <ItemsControl ItemsSource="{Binding Categories}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding Name}" Style="{StaticResource KataCategoryChipButtonStyle}"
+                                        Command="{Binding DataContext.SelectCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding QuickItems}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource KataPosItemCardButtonStyle}"
+                                        Command="{Binding DataContext.AddItemToCartCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="46"/>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Border Grid.Row="0" Background="{DynamicResource PageBackgroundBrush}" CornerRadius="6" ClipToBounds="True" Margin="0,0,0,4">
+                                            <Image Source="{Binding ItemImage}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        </Border>
+
+                                        <TextBlock Grid.Row="1" Text="{Binding ItemName}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" TextAlignment="Center" VerticalAlignment="Center"/>
+
+                                        <DockPanel Grid.Row="2" Margin="0,4,0,0">
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding SalePrice, StringFormat=N0}" Foreground="{DynamicResource PrimaryBrush}" FontSize="12" FontWeight="Bold"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding AvailableQuantity}" Foreground="{DynamicResource MutedTextBrush}" FontSize="11"/>
+                                        </DockPanel>
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
