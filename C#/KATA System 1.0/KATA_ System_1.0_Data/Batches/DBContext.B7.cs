@@ -9,7 +9,7 @@ namespace KATA__System_1._0_Data
         // أسماء الخصائص التي تحتاج دقة 6 خانات (الأسعار، التكاليف، الكميات، معاملات التحويل، أسعار الصرف)
         private static readonly HashSet<string> HighPrecision = new()
         {
-            "Quantity", "ReceivedQuantity", "NetQuantity", "SystemQuantity", "ActualQuantity", "Difference",
+            "Quantity", "BaseQuantity", "ReceivedQuantity", "NetQuantity", "SystemQuantity", "ActualQuantity", "Difference",
             "MinQuantity", "MaxQuantity", "ConversionFactor", "ExchangeRate",
             "UnitPrice", "UnitCost", "PurchasePrice", "WholesalePrice", "RetailPrice", "LastPurchasePrice"
         };

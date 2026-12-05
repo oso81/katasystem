@@ -1416,7 +1416,10 @@ namespace KATASystem_1_0_Data.Migrations
 
                     b.HasIndex("SupplierId");
 
-                    b.ToTable("JournalEntryLines", (string)null);
+                    b.ToTable("JournalEntryLines", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_JournalEntryLines_DebitCredit", "[DebitLocal] >= 0 AND [CreditLocal] >= 0 AND [DebitForeign] >= 0 AND [CreditForeign] >= 0 AND NOT ([DebitLocal] > 0 AND [CreditLocal] > 0) AND NOT ([DebitForeign] > 0 AND [CreditForeign] > 0)");
+                        });
                 });
 
             modelBuilder.Entity("KATASystem_1_0.Core.Models.NumberSequence", b =>
@@ -1641,6 +1644,14 @@ namespace KATASystem_1_0_Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("BaseQuantity")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal>("ConversionFactor")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
                     b.Property<decimal>("DiscountAmount")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
@@ -1669,6 +1680,10 @@ namespace KATASystem_1_0_Data.Migrations
                     b.Property<decimal>("TaxAmount")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
 
                     b.Property<decimal>("UnitPrice")
                         .HasPrecision(18, 6)
@@ -1804,6 +1819,14 @@ namespace KATASystem_1_0_Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("BaseQuantity")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal>("ConversionFactor")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
                     b.Property<decimal>("DiscountAmount")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
@@ -1828,6 +1851,10 @@ namespace KATASystem_1_0_Data.Migrations
                     b.Property<decimal>("TaxAmount")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
 
                     b.Property<decimal>("UnitPrice")
                         .HasPrecision(18, 6)
@@ -2509,6 +2536,14 @@ namespace KATASystem_1_0_Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("BaseQuantity")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal>("ConversionFactor")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
                     b.Property<decimal>("DiscountAmount")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
@@ -2676,6 +2711,14 @@ namespace KATASystem_1_0_Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("BaseQuantity")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal>("ConversionFactor")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
                     b.Property<decimal>("DiscountAmount")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
@@ -2700,6 +2743,10 @@ namespace KATASystem_1_0_Data.Migrations
                     b.Property<decimal>("TaxAmount")
                         .HasPrecision(18, 3)
                         .HasColumnType("decimal(18,3)");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
 
                     b.Property<decimal>("UnitPrice")
                         .HasPrecision(18, 6)

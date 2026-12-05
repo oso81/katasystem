@@ -44,6 +44,10 @@ namespace KATASystem_1_0.Core.Models
         public int ItemUnitId { get; set; }
         public ItemUnit ItemUnit { get; set; } = null!;
         public decimal Quantity { get; set; }
+        /// <summary>معامل تحويل الوحدة وقت المستند (يُنسخ من ItemUnit ويبقى ثابتاً حتى لو تغيّر لاحقاً)</summary>
+        public decimal ConversionFactor { get; set; } = 1m;
+        /// <summary>الكمية بالوحدة الأساسية = Quantity × ConversionFactor (ثابتة وقت المستند)</summary>
+        public decimal BaseQuantity { get; set; }
         public decimal UnitPrice { get; set; }
         public decimal DiscountAmount { get; set; }
         public decimal TaxAmount { get; set; }
@@ -60,6 +64,8 @@ namespace KATASystem_1_0.Core.Models
     }
     public class PurchaseInvoiceLine : TradeLine
     {
+        /// <summary>تكلفة الوحدة الأساسية وقت المستند (ثابتة، لحساب التكلفة والربح لاحقاً)</summary>
+        public decimal UnitCost { get; set; }
         public int PurchaseInvoiceId { get; set; }
         public PurchaseInvoice PurchaseInvoice { get; set; } = null!;
         public decimal ReceivedQuantity { get; set; }
@@ -75,6 +81,8 @@ namespace KATASystem_1_0.Core.Models
     }
     public class PurchaseReturnLine : TradeLine
     {
+        /// <summary>تكلفة الوحدة الأساسية وقت المستند (ثابتة، لحساب التكلفة والربح لاحقاً)</summary>
+        public decimal UnitCost { get; set; }
         public int PurchaseReturnId { get; set; }
         public PurchaseReturn PurchaseReturn { get; set; } = null!;
     }
@@ -108,6 +116,8 @@ namespace KATASystem_1_0.Core.Models
     }
     public class SalesReturnLine : TradeLine
     {
+        /// <summary>تكلفة الوحدة الأساسية وقت المستند (ثابتة، لحساب التكلفة والربح لاحقاً)</summary>
+        public decimal UnitCost { get; set; }
         public int SalesReturnId { get; set; }
         public SalesReturn SalesReturn { get; set; } = null!;
     }
