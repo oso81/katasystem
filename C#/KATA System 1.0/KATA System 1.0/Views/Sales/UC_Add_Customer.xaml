@@ -87,7 +87,7 @@
 
                         <!-- حساب العميل -->
                         <TextBlock Grid.Row="8" Grid.Column="0" Text="حساب العميل" Foreground="{DynamicResource TextBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Row="8" Grid.Column="1" Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedCustomer.Account}"/>
+                        <ComboBox Grid.Row="8" Grid.Column="1" Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedCustomer.Account}" DisplayMemberPath="Display"/>
 
                         <!-- الحد الائتماني -->
                         <TextBlock Grid.Row="10" Grid.Column="0" Text="الحد الائتماني" Foreground="{DynamicResource TextBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -99,7 +99,7 @@
 
                         <!-- زر الإضافة -->
                         <Button Grid.Row="14" Grid.Column="0" Grid.ColumnSpan="2"
-                                Content="+ إضافة العميل"
+                                Content="{Binding SaveButtonText}"
                                 Style="{StaticResource KataAccentButton}"
                                 Command="{Binding AddCustomerCommand}"
                                 Height="44"/>

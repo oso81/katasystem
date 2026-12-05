@@ -2,6 +2,7 @@
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace KATASystem_1_0.ViewModel
 {
@@ -51,12 +52,12 @@ namespace KATASystem_1_0.ViewModel
         // =====================================================================
         public void Opensupp()
         {
-            NavigateTo(new UC_ADD_Supplier_VM(), "إضافة مورد", showActionToolbar: false);
+            NavigateTo(App.Services.GetRequiredService<UC_ADD_Supplier_VM>(), "إضافة مورد", showActionToolbar: false);
         }
 
         public void Open_Supplier_Management()
         {
-            NavigateTo(new UC_supp_man_VM(), "إدارة الموردين", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_supp_man_VM>(), "إدارة الموردين", showActionToolbar: true);
         }
 
         public void Open_Purchase_Invoice()

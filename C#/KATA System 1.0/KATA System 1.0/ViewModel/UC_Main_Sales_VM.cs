@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using KATASystem_1_0.ViewModel.Sales_VM;
+using Microsoft.Extensions.DependencyInjection;
 using System.Windows.Input;
 
 namespace KATASystem_1_0.ViewModel
@@ -54,12 +55,12 @@ namespace KATASystem_1_0.ViewModel
         // =====================================================================
         public void Open_AddCustomer()
         {
-            NavigateTo(new UC_Add_Customer_VM(), "إضافة عميل", showActionToolbar: false);
+            NavigateTo(App.Services.GetRequiredService<UC_Add_Customer_VM>(), "إضافة عميل", showActionToolbar: false);
         }
 
         public void Open_CustomersManagement()
         {
-            NavigateTo(new UC_Customers_Management_VM(), "إدارة العملاء", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Customers_Management_VM>(), "إدارة العملاء", showActionToolbar: true);
         }
 
         public void Open_SalesInvoice()

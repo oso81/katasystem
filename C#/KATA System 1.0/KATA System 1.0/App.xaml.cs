@@ -139,6 +139,12 @@ namespace KATASystem_1_0
             services.AddTransient<KATASystem_1_0.ViewModel.Warehouse_VM.UC_Warehous_VM>();
             services.AddTransient<KATASystem_1_0.ViewModel.Warehouse_VM.UC_Item_Card_VM>();
             services.AddTransient<KATASystem_1_0.ViewModel.Warehouse_VM.UC_Items_Management_VM>();
+            services.AddSingleton<ISupplierService, SupplierService>();
+            services.AddSingleton<ICustomerService, CustomerService>();
+            services.AddTransient<UC_ADD_Supplier_VM>();
+            services.AddTransient<UC_supp_man_VM>();
+            services.AddTransient<KATASystem_1_0.ViewModel.Sales_VM.UC_Add_Customer_VM>();
+            services.AddTransient<KATASystem_1_0.ViewModel.Sales_VM.UC_Customers_Management_VM>();
         }
     }
 }

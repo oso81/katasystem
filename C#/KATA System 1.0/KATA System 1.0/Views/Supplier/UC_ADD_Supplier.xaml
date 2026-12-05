@@ -199,13 +199,18 @@
                         <!-- الصف 4: حساب المورد + الحد الأعلى للمديونية -->
                         <StackPanel Grid.Row="5" Grid.Column="0" Margin="0,0,0,14">
                             <TextBlock Text="حساب المورد" Style="{StaticResource KataLabelText}"/>
-                            <ComboBox Style="{StaticResource KataComboBoxStyle}"/>
+                            <ComboBox Style="{StaticResource KataComboBoxStyle}"
+                                      ItemsSource="{Binding Accounts}"
+                                      SelectedValue="{Binding SelectedSuppliers.AccountId}"
+                                      SelectedValuePath="Id"
+                                      DisplayMemberPath="Display"/>
                         </StackPanel>
 
                         <StackPanel Grid.Row="5" Grid.Column="2" Margin="0,0,0,14">
                             <TextBlock Text="الحد الأعلى للمديونية" Style="{StaticResource KataLabelText}"/>
                             <TextBox Style="{StaticResource KataTextBoxStyle}"
-                                     Tag="0.00"/>
+                                     Tag="0.00"
+                                     Text="{Binding SelectedSuppliers.CreditLimit, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
 
                         <!-- الصف 5: الملاحظات + زر الإضافة -->
@@ -224,7 +229,8 @@
                             </StackPanel>
 
                             <Button Grid.Column="2"
-                                    Content="+ إضافة المورد"
+                                    Content="{Binding SaveButtonText}"
+                                    Command="{Binding AddSupplierCommand}"
                                     Style="{StaticResource KataAccentButton}"
                                     Height="42"
                                     VerticalAlignment="Bottom"/>
