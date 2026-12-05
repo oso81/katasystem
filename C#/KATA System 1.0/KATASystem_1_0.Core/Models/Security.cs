@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace KATASystem_1_0.Core.Models
 {
@@ -17,6 +17,8 @@ namespace KATASystem_1_0.Core.Models
         public DateTime? LastLoginAt { get; set; }
         public int FailedLoginCount { get; set; }
         public DateTime? LockedUntil { get; set; }
+        /// <summary>آخر تغيير لكلمة المرور (للإلزام بالتغيير الدوري). null = لم تتغير منذ الإنشاء</summary>
+        public DateTime? PasswordChangedAt { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         public List<UserRole> UserRoles { get; set; } = new();

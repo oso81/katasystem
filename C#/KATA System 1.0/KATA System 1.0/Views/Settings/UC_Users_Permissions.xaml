@@ -183,10 +183,10 @@
                             <ComboBox Grid.Row="0" Grid.Column="7" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}" DisplayMemberPath="Name"/>
 
                             <TextBlock Grid.Row="2" Grid.Column="0" Text="كلمة المرور *" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                            <PasswordBox x:Name="NewUserPasswordBox" Grid.Row="2" Grid.Column="1" Style="{StaticResource KataPasswordBoxStyle}"/>
+                            <PasswordBox x:Name="NewUserPasswordBox" PasswordChanged="PwChanged" Grid.Row="2" Grid.Column="1" Style="{StaticResource KataPasswordBoxStyle}"/>
 
                             <TextBlock Grid.Row="2" Grid.Column="3" Text="تأكيد الكلمة *" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                            <PasswordBox x:Name="ConfirmUserPasswordBox" Grid.Row="2" Grid.Column="4" Style="{StaticResource KataPasswordBoxStyle}"/>
+                            <PasswordBox x:Name="ConfirmUserPasswordBox" PasswordChanged="PwChanged" Grid.Row="2" Grid.Column="4" Style="{StaticResource KataPasswordBoxStyle}"/>
 
                             <TextBlock Grid.Row="2" Grid.Column="6" Text="رقم الجوال" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
                             <TextBox Grid.Row="2" Grid.Column="7" Height="36" Style="{StaticResource KataTextBoxStyle}" Text="{Binding UserPhone, UpdateSourceTrigger=PropertyChanged}"/>
@@ -330,6 +330,13 @@
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="رؤية التكلفة" Width="1*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Style="{StaticResource KataToggleSwitchStyle}" HorizontalAlignment="Center" IsChecked="{Binding CanViewCost, UpdateSourceTrigger=PropertyChanged}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>
@@ -356,13 +363,13 @@
                         <ComboBox Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedPasswordUser}" DisplayMemberPath="FullName" Margin="0,0,0,12"/>
 
                         <TextBlock Text="كلمة المرور الحالية" Style="{StaticResource KataLabelText}"/>
-                        <PasswordBox x:Name="CurrentPasswordBox" Height="38" Style="{StaticResource KataPasswordBoxStyle}" Margin="0,0,0,12"/>
+                        <PasswordBox x:Name="CurrentPasswordBox" PasswordChanged="PwChanged" Height="38" Style="{StaticResource KataPasswordBoxStyle}" Margin="0,0,0,12"/>
 
                         <TextBlock Text="كلمة المرور الجديدة *" Style="{StaticResource KataLabelText}"/>
-                        <PasswordBox x:Name="NewPasswordBox" Height="38" Style="{StaticResource KataPasswordBoxStyle}" Margin="0,0,0,12"/>
+                        <PasswordBox x:Name="NewPasswordBox" PasswordChanged="PwChanged" Height="38" Style="{StaticResource KataPasswordBoxStyle}" Margin="0,0,0,12"/>
 
                         <TextBlock Text="تأكيد كلمة المرور الجديدة *" Style="{StaticResource KataLabelText}"/>
-                        <PasswordBox x:Name="ConfirmNewPasswordBox" Height="38" Style="{StaticResource KataPasswordBoxStyle}" Margin="0,0,0,18"/>
+                        <PasswordBox x:Name="ConfirmNewPasswordBox" PasswordChanged="PwChanged" Height="38" Style="{StaticResource KataPasswordBoxStyle}" Margin="0,0,0,18"/>
 
                         <Button Content="تحديث كلمة المرور" Style="{StaticResource KataAccentButton}" Height="40" Command="{Binding ChangePasswordCommand}"/>
                     </StackPanel>

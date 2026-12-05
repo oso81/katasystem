@@ -17,8 +17,7 @@
              xmlns:acc="clr-namespace:KATASystem_1_0.Views.Accounting"
              xmlns:set="clr-namespace:KATASystem_1_0.Views.Settings"
              xmlns:db="clr-namespace:KATASystem_1_0.Views.Database"
-             xmlns:bu="clr-namespace:KATASystem_1_0.Views.Backup"
-             StartupUri="MainWindow.xaml">
+             xmlns:bu="clr-namespace:KATASystem_1_0.Views.Backup">
 
     <Application.Resources>
 

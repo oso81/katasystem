@@ -6,7 +6,10 @@ using KATASystem_1_0.Views.Services;
 using KATASystem_1_0_Data.SQlOperations;
 using KATASystem_1_0.Core.Services;
 using KATASystem_1_0_Data.Services;
+using KATASystem_1_0.ViewModel;
 using KATASystem_1_0.ViewModel.Settings_VM;
+using KATASystem_1_0.Views;
+using KATASystem_1_0.Views.Dialogs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -31,6 +34,39 @@ namespace KATASystem_1_0
 
             base.OnStartup(e);
             _ = ApplySavedThemeAsync();
+            ShowLoginThenMain();
+        }
+
+        /// <summary>
+        /// تسجيل الدخول أولاً ثم النافذة الرئيسية. أثناء الدخول لا نغلق التطبيق عند إغلاق نافذة الدخول (ShutdownMode)،
+        /// وكل العمليات async بدون حجب خيط الواجهة.
+        /// </summary>
+        private void ShowLoginThenMain()
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var vm = Services.GetRequiredService<LoginViewModel>();
+            var login = new LoginWindow { DataContext = vm };
+            LoginResult? success = null;
+            vm.LoginSucceeded += r => { success = r; login.DialogResult = true; };
+            vm.CloseRequested += () => login.DialogResult = false;
+            if (login.ShowDialog() != true || success == null) { Shutdown(); return; }
+
+            if (success.MustChangePassword)
+            {
+                var auth = Services.GetRequiredService<IAuthService>();
+                var win = new ForceChangePasswordWindow(async (cur, pw, _) =>
+                {
+                    try { await auth.ChangeOwnPasswordAsync(success.UserId, cur, pw); return null; }
+                    catch (ValidationException vex) { return vex.Message; }
+                    catch (Exception ex) { return "تعذر تغيير كلمة المرور: " + ex.GetBaseException().Message; }
+                });
+                if (win.ShowDialog() != true) { Shutdown(); return; }
+            }
+
+            var main = new MainWindow();
+            MainWindow = main;
+            ShutdownMode = ShutdownMode.OnMainWindowClose;
+            main.Show();
         }
 
         /// <summary>
@@ -63,6 +99,11 @@ namespace KATASystem_1_0
             services.AddSingleton<IAuditService, AuditService>();
             services.AddSingleton<ISettingsService, SettingsService>();
             services.AddTransient<UC_General_Settings_VM>();
+            services.AddSingleton<IPermissionService, PermissionService>();
+            services.AddSingleton<IAuthService, AuthService>();
+            services.AddSingleton<IUserService, UserService>();
+            services.AddTransient<LoginViewModel>();
+            services.AddTransient<UC_Users_Permissions_VM>();
         }
     }
 }
