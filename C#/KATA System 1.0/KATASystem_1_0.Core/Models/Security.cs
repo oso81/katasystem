@@ -54,6 +54,8 @@ namespace KATASystem_1_0.Core.Models
         public bool CanDelete { get; set; }
         public bool CanPrint { get; set; }
         public bool CanPost { get; set; }
+        /// <summary>رؤية تكلفة الصنف والربح (مثلاً الكاشير لا يراها)</summary>
+        public bool CanViewCost { get; set; }
     }
 
     /// <summary>مفاتيح الشاشات الثابتة المستخدمة في الصلاحيات (قسم.شاشة)</summary>

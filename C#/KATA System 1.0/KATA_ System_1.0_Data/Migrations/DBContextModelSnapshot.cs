@@ -50,6 +50,9 @@ namespace KATASystem_1_0_Data.Migrations
                     b.Property<int>("FinalReport")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsLinked")
                         .HasColumnType("bit");
 
@@ -107,6 +110,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 1,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 1,
@@ -124,6 +128,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 1,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 2,
@@ -142,6 +147,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 1,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 3,
@@ -160,6 +166,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 1,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 3,
@@ -178,6 +185,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 1,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 3,
@@ -196,6 +204,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 1,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 3,
@@ -214,6 +223,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 1,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 3,
@@ -232,6 +242,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 1,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 2,
@@ -250,6 +261,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 2,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 1,
@@ -267,6 +279,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 2,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 2,
@@ -285,6 +298,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 2,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 3,
@@ -303,6 +317,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 2,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 3,
@@ -321,6 +336,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 2,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 3,
@@ -339,6 +355,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 3,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 1,
@@ -356,6 +373,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 3,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 2,
@@ -374,6 +392,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 3,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 1,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 2,
@@ -392,6 +411,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 4,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 2,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 1,
@@ -409,6 +429,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 4,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 2,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 2,
@@ -427,6 +448,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 4,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 2,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 2,
@@ -445,6 +467,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 4,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 2,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 2,
@@ -463,6 +486,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 5,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 2,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 1,
@@ -480,6 +504,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 5,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 2,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 2,
@@ -498,6 +523,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 5,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 2,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 2,
@@ -516,6 +542,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 5,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 2,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 2,
@@ -534,6 +561,7 @@ namespace KATASystem_1_0_Data.Migrations
                             Category = 5,
                             CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FinalReport = 2,
+                            IsActive = true,
                             IsLinked = false,
                             IsSuspended = false,
                             Level = 2,
@@ -1419,6 +1447,8 @@ namespace KATASystem_1_0_Data.Migrations
                     b.ToTable("JournalEntryLines", null, t =>
                         {
                             t.HasCheckConstraint("CK_JournalEntryLines_DebitCredit", "[DebitLocal] >= 0 AND [CreditLocal] >= 0 AND [DebitForeign] >= 0 AND [CreditForeign] >= 0 AND NOT ([DebitLocal] > 0 AND [CreditLocal] > 0) AND NOT ([DebitForeign] > 0 AND [CreditForeign] > 0)");
+
+                            t.HasCheckConstraint("CK_JournalEntryLines_Direction", "NOT (([DebitLocal] > 0 OR [DebitForeign] > 0) AND ([CreditLocal] > 0 OR [CreditForeign] > 0))");
                         });
                 });
 
@@ -1934,6 +1964,9 @@ namespace KATASystem_1_0_Data.Migrations
                     b.Property<bool>("CanView")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("CanViewCost")
+                        .HasColumnType("bit");
+
                     b.Property<int>("RoleId")
                         .HasColumnType("int");
 
@@ -1959,6 +1992,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Purchases.AddSupplier"
                         },
@@ -1971,6 +2005,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Purchases.SuppliersManagement"
                         },
@@ -1983,6 +2018,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Purchases.PurchaseInvoice"
                         },
@@ -1995,6 +2031,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Purchases.PurchaseReturn"
                         },
@@ -2007,6 +2044,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Purchases.Management"
                         },
@@ -2019,6 +2057,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Purchases.Reports"
                         },
@@ -2031,6 +2070,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Warehouse.Warehouses"
                         },
@@ -2043,6 +2083,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Warehouse.ItemCard"
                         },
@@ -2055,6 +2096,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Warehouse.StockBalance"
                         },
@@ -2067,6 +2109,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Warehouse.InventoryCount"
                         },
@@ -2079,6 +2122,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Warehouse.StockTransfer"
                         },
@@ -2091,6 +2135,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Warehouse.ItemsManagement"
                         },
@@ -2103,6 +2148,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Warehouse.Reports"
                         },
@@ -2115,6 +2161,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Sales.AddCustomer"
                         },
@@ -2127,6 +2174,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Sales.CustomersManagement"
                         },
@@ -2139,6 +2187,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Sales.SalesInvoice"
                         },
@@ -2151,6 +2200,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Sales.QuickSale"
                         },
@@ -2163,6 +2213,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Sales.SalesReturn"
                         },
@@ -2175,6 +2226,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Sales.Management"
                         },
@@ -2187,6 +2239,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Sales.Reports"
                         },
@@ -2199,6 +2252,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Accounting.ChartOfAccounts"
                         },
@@ -2211,6 +2265,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Accounting.JournalEntry"
                         },
@@ -2223,6 +2278,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Accounting.PaymentVoucher"
                         },
@@ -2235,6 +2291,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Accounting.JournalPosting"
                         },
@@ -2247,6 +2304,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Accounting.DocumentsPosting"
                         },
@@ -2259,6 +2317,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Accounting.StockPosting"
                         },
@@ -2271,6 +2330,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Accounting.FinancialReports"
                         },
@@ -2283,6 +2343,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Settings.General"
                         },
@@ -2295,6 +2356,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Settings.Initialization"
                         },
@@ -2307,6 +2369,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Settings.Accounting"
                         },
@@ -2319,6 +2382,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Settings.Warehouse"
                         },
@@ -2331,6 +2395,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Settings.SalesPurchases"
                         },
@@ -2343,6 +2408,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Settings.UsersPermissions"
                         },
@@ -2355,6 +2421,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Settings.AuditLog"
                         },
@@ -2367,6 +2434,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Database.Connection"
                         },
@@ -2379,6 +2447,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Database.Maintenance"
                         },
@@ -2391,6 +2460,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Backup.BackupRestore"
                         },
@@ -2403,6 +2473,7 @@ namespace KATASystem_1_0_Data.Migrations
                             CanPost = true,
                             CanPrint = true,
                             CanView = true,
+                            CanViewCost = true,
                             RoleId = 1,
                             ScreenKey = "Backup.Settings"
                         });
@@ -2944,6 +3015,59 @@ namespace KATASystem_1_0_Data.Migrations
                     b.ToTable("StockTransferLines", (string)null);
                 });
 
+            modelBuilder.Entity("KATASystem_1_0.Core.Models.Supplier", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("Supplier_ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("Addresd");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("CreditLimit")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Mobile")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)")
+                        .HasColumnName("Supplier_Name");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("Name");
+
+                    b.ToTable("suppliers", (string)null);
+                });
+
             modelBuilder.Entity("KATASystem_1_0.Core.Models.Unit", b =>
                 {
                     b.Property<int>("Id")
@@ -2951,6 +3075,9 @@ namespace KATASystem_1_0_Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -2968,6 +3095,7 @@ namespace KATASystem_1_0_Data.Migrations
                         new
                         {
                             Id = 1,
+                            IsActive = true,
                             Name = "قطعة"
                         });
                 });
@@ -3219,57 +3347,6 @@ namespace KATASystem_1_0_Data.Migrations
                         });
                 });
 
-            modelBuilder.Entity("KATASystem_1_0.Core.Models.suppliers", b =>
-                {
-                    b.Property<int>("Supplier_ID")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Supplier_ID"));
-
-                    b.Property<int?>("AccountId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Address")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)")
-                        .HasColumnName("Addresd");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<decimal>("CreditLimit")
-                        .HasPrecision(18, 3)
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Mobile")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Notes")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Phone")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Supplier_Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.HasKey("Supplier_ID");
-
-                    b.HasIndex("AccountId");
-
-                    b.HasIndex("Supplier_Name");
-
-                    b.ToTable("suppliers", (string)null);
-                });
-
             modelBuilder.Entity("KATASystem_1_0.Core.Models.Account", b =>
                 {
                     b.HasOne("KATASystem_1_0.Core.Models.Currency", "Currency")
@@ -3501,7 +3578,7 @@ namespace KATASystem_1_0_Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("KATASystem_1_0.Core.Models.suppliers", "Supplier")
+                    b.HasOne("KATASystem_1_0.Core.Models.Supplier", "Supplier")
                         .WithMany()
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -3535,7 +3612,7 @@ namespace KATASystem_1_0_Data.Migrations
                         .HasForeignKey("JournalEntryId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("KATASystem_1_0.Core.Models.suppliers", "Supplier")
+                    b.HasOne("KATASystem_1_0.Core.Models.Supplier", "Supplier")
                         .WithMany()
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -3608,7 +3685,7 @@ namespace KATASystem_1_0_Data.Migrations
                         .HasForeignKey("OriginalInvoiceId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("KATASystem_1_0.Core.Models.suppliers", "Supplier")
+                    b.HasOne("KATASystem_1_0.Core.Models.Supplier", "Supplier")
                         .WithMany()
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -3903,6 +3980,16 @@ namespace KATASystem_1_0_Data.Migrations
                     b.Navigation("StockTransfer");
                 });
 
+            modelBuilder.Entity("KATASystem_1_0.Core.Models.Supplier", b =>
+                {
+                    b.HasOne("KATASystem_1_0.Core.Models.Account", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Account");
+                });
+
             modelBuilder.Entity("KATASystem_1_0.Core.Models.UserRole", b =>
                 {
                     b.HasOne("KATASystem_1_0.Core.Models.Role", "Role")
@@ -3951,7 +4038,7 @@ namespace KATASystem_1_0_Data.Migrations
                         .HasForeignKey("JournalEntryId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("KATASystem_1_0.Core.Models.suppliers", "Supplier")
+                    b.HasOne("KATASystem_1_0.Core.Models.Supplier", "Supplier")
                         .WithMany()
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict);
@@ -3967,16 +4054,6 @@ namespace KATASystem_1_0_Data.Migrations
                     b.Navigation("JournalEntry");
 
                     b.Navigation("Supplier");
-                });
-
-            modelBuilder.Entity("KATASystem_1_0.Core.Models.suppliers", b =>
-                {
-                    b.HasOne("KATASystem_1_0.Core.Models.Account", "Account")
-                        .WithMany()
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Account");
                 });
 
             modelBuilder.Entity("KATASystem_1_0.Core.Models.InventoryCount", b =>

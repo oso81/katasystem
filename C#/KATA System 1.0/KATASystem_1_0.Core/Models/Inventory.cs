@@ -31,6 +31,7 @@ namespace KATASystem_1_0.Core.Models
     {
         public int Id { get; set; }
         [MaxLength(50)] public string Name { get; set; } = string.Empty;
+        public bool IsActive { get; set; } = true;
     }
 
     public class Item

@@ -3,6 +3,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using KATASystem_1_0.ViewModel.Settings_VM;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace KATASystem_1_0.ViewModel
 {
@@ -40,7 +41,7 @@ namespace KATASystem_1_0.ViewModel
             Open_AuditLogCommand = new RelayCommand(Open_AuditLog);
 
             // تهيئة الإعدادات العامة افتراضياً داخل التبويب الرئيسي دون إرسال رسائل تبويب أثناء الإنشاء
-            CurrentViewModel_settings = new UC_General_Settings_VM();
+            CurrentViewModel_settings = App.Services.GetRequiredService<UC_General_Settings_VM>();
         }
 
         private void NavigateTo(object viewModel, string title)
@@ -50,7 +51,7 @@ namespace KATASystem_1_0.ViewModel
             WeakReferenceMessenger.Default.Send(new ToolbarMessage(false, viewModel));
         }
 
-        public void Open_GeneralSettings() => NavigateTo(new UC_General_Settings_VM(), "الإعدادات العامة");
+        public void Open_GeneralSettings() => NavigateTo(App.Services.GetRequiredService<UC_General_Settings_VM>(), "الإعدادات العامة");
         public void Open_Initialization() => NavigateTo(new UC_Initialization_Management_VM(), "إدارة التهيئة");
         public void Open_AccountingSettings() => NavigateTo(new UC_Accounting_Settings_VM(), "إعدادات الحسابات");
         public void Open_WarehouseSettings() => NavigateTo(new UC_Warehouse_Settings_VM(), "إعدادات المستودعات");

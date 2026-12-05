@@ -19,6 +19,8 @@ namespace KATASystem_1_0.Core.Models
         public FinalReportType FinalReport { get; set; }          // التقرير الختامي
         public AccountNature Nature { get; set; }                 // مدين / دائن
         public int? CurrencyId { get; set; }
+        /// <summary>حساب موقوف لا يظهر في اختيار الحسابات الجديدة (لا يُحذف لأن له حركات)</summary>
+        public bool IsActive { get; set; } = true;
         public Currency? Currency { get; set; }
         public decimal MinBalance { get; set; }
         public decimal MaxBalance { get; set; }

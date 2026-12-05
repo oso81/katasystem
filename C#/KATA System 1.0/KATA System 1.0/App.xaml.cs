@@ -4,6 +4,9 @@ using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Views.Services;
 using KATASystem_1_0_Data.SQlOperations;
+using KATASystem_1_0.Core.Services;
+using KATASystem_1_0_Data.Services;
+using KATASystem_1_0.ViewModel.Settings_VM;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -27,6 +30,13 @@ namespace KATASystem_1_0
             Services = services.BuildServiceProvider();
 
             base.OnStartup(e);
+            try
+            {
+                // تطبيق المظهر المحفوظ (فاتح/داكن). إن لم تتوفر القاعدة بعد يبقى الافتراضي
+                var company = Services.GetRequiredService<ISettingsService>().GetCompanyAsync().GetAwaiter().GetResult();
+                ThemeManager.ApplyTheme(company.IsDarkMode);
+            }
+            catch { }
         }
 
         // كل الخدمات الجديدة تتسجل هنا (المراحل القادمة: خدمات الأقسام، المستخدم الحالي، ...)
@@ -37,6 +47,13 @@ namespace KATASystem_1_0
             // using var db = factory.CreateDbContext();  (يمنع تضخم ChangeTracker وبقاء بيانات قديمة)
             services.AddDbContextFactory<DBContext>(o => o.UseSqlServer(DBContext.DefaultConnectionString));
             services.AddTransient<IDataHelper<Supplier>, Supplier_Entity>();
+
+            // خدمات المرحلة 2
+            services.AddSingleton<ICurrentUser, CurrentUser>();
+            services.AddSingleton<ISequenceService, SequenceService>();
+            services.AddSingleton<IAuditService, AuditService>();
+            services.AddSingleton<ISettingsService, SettingsService>();
+            services.AddTransient<UC_General_Settings_VM>();
         }
     }
 }

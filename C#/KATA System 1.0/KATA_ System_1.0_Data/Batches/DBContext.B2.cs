@@ -57,7 +57,7 @@ namespace KATA__System_1._0_Data
                     Id = i + 1,
                     RoleId = 1,
                     ScreenKey = key,
-                    CanView = true, CanAdd = true, CanEdit = true, CanDelete = true, CanPrint = true, CanPost = true
+                    CanView = true, CanAdd = true, CanEdit = true, CanDelete = true, CanPrint = true, CanPost = true, CanViewCost = true
                 }));
             });
         }
