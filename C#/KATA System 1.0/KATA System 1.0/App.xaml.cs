@@ -104,6 +104,8 @@ namespace KATASystem_1_0
             services.AddSingleton<IUserService, UserService>();
             services.AddTransient<LoginViewModel>();
             services.AddTransient<UC_Users_Permissions_VM>();
+            services.AddSingleton<IAccountService, AccountService>();
+            services.AddTransient<KATASystem_1_0.ViewModel.Accounting_VM.UC_Chart_Of_Accounts_VM>();
         }
     }
 }

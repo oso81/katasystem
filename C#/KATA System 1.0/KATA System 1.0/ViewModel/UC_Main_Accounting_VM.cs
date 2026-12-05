@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.Input;
+﻿using Microsoft.Extensions.DependencyInjection;
+using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using KATASystem_1_0.Core.Models;
@@ -56,8 +57,7 @@ namespace KATASystem_1_0.ViewModel
         // =====================================================================
         public void Open_ChartOfAccounts()
         {
-            NavigateTo(new UC_Chart_Of_Accounts_VM(), "دليل الحسابات", showActionToolbar: true);
-            KataMessageBox.Show("تم فتح شاشة دليل الحسابات بنجاح.", "فتح الشاشة", MessageType.Information, MessageBoxButtons.OK);
+            NavigateTo(App.Services.GetRequiredService<UC_Chart_Of_Accounts_VM>(), "دليل الحسابات", showActionToolbar: true);
         }
 
         public void Open_JournalEntry()
