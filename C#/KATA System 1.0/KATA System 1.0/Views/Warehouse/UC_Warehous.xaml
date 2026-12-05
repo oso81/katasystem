@@ -78,6 +78,7 @@
                 <TextBlock Grid.Row="2" Grid.Column="3" Text="الكود"
                            Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="2" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}"
+                          IsEditable="True"
                           ItemsSource="{Binding WarehouseCodes}" SelectedItem="{Binding SelectedWarehouseCode}"
                           Text="{Binding WarehouseCode, UpdateSourceTrigger=PropertyChanged}"/>
 

@@ -106,6 +106,13 @@ namespace KATASystem_1_0
             services.AddTransient<UC_Users_Permissions_VM>();
             services.AddSingleton<IAccountService, AccountService>();
             services.AddTransient<KATASystem_1_0.ViewModel.Accounting_VM.UC_Chart_Of_Accounts_VM>();
+            services.AddSingleton<IWarehouseService, WarehouseService>();
+            services.AddSingleton<IItemCategoryService, ItemCategoryService>();
+            services.AddSingleton<IUnitService, UnitService>();
+            services.AddSingleton<IItemService, ItemService>();
+            services.AddTransient<KATASystem_1_0.ViewModel.Warehouse_VM.UC_Warehous_VM>();
+            services.AddTransient<KATASystem_1_0.ViewModel.Warehouse_VM.UC_Item_Card_VM>();
+            services.AddTransient<KATASystem_1_0.ViewModel.Warehouse_VM.UC_Items_Management_VM>();
         }
     }
 }

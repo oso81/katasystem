@@ -140,7 +140,16 @@
                 <TextBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataTextBoxStyle}" Background="{DynamicResource DisabledBrush}" IsReadOnly="True" IsTabStop="False" Text="{Binding ItemCode, Mode=OneWay}"/>
 
                 <TextBlock Grid.Row="0" Grid.Column="3" Text="التصنيف" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <ComboBox Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Name"/>
+                <Grid Grid.Row="0" Grid.Column="4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="6"/>
+                        <ColumnDefinition Width="38"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox Grid.Column="0" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Name"/>
+                    <Button Grid.Column="2" Content="＋" Height="36" Style="{StaticResource KataAccentButton}" Padding="0"
+                            Command="{Binding AddCategoryCommand}" ToolTip="إضافة تصنيف جديد"/>
+                </Grid>
 
                 <TextBlock Grid.Row="0" Grid.Column="6" Text="حالة الصنف" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <ToggleButton Grid.Row="0" Grid.Column="7" Style="{StaticResource KataActiveToggleStyle}" IsChecked="{Binding IsActive, Mode=TwoWay}"/>
@@ -234,6 +243,11 @@
             </TabControl.Template>
 
             <TabItem Header="وحدات الصنف" Style="{StaticResource KataItemTabStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
                 <DataGrid Style="{StaticResource KataDataGridStyle}" BorderThickness="0" ItemsSource="{Binding ItemUnits}" SelectedItem="{Binding SelectedItemUnit, Mode=TwoWay}">
                     <DataGrid.Columns>
                         <DataGridTemplateColumn Width="46" CanUserSort="False">
@@ -246,8 +260,11 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="الوحدة" Binding="{Binding UnitName}" Width="1.4*" ElementStyle="{StaticResource BoldCenterCellText}"/>
-                        <DataGridTextColumn Header="معامل التحويل" Binding="{Binding ConversionFactor}" Width="1.1*" ElementStyle="{StaticResource CenterCellText}"/>
+                        <DataGridComboBoxColumn Header="الوحدة" Width="1.4*"
+                                                ItemsSource="{Binding DataContext.AvailableUnits, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                DisplayMemberPath="Name"
+                                                SelectedItemBinding="{Binding Unit, UpdateSourceTrigger=PropertyChanged}"/>
+                        <DataGridTextColumn Header="معامل التحويل" Binding="{Binding ConversionFactor, UpdateSourceTrigger=PropertyChanged}" Width="1.1*" ElementStyle="{StaticResource CenterCellText}"/>
                         <DataGridTemplateColumn Header="هل هي الوحدة الافتراضية ؟" Width="1.4*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -278,6 +295,12 @@
                         </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Left" Margin="10,8">
+                    <Button Content="＋ إضافة وحدة للصنف" Height="32" Padding="12,0" Margin="0,0,8,0" Style="{StaticResource KataAccentButton}" Command="{Binding AddUnitRowCommand}"/>
+                    <Button Content="حذف السطر المحدد" Height="32" Padding="12,0" Margin="0,0,8,0" Command="{Binding RemoveUnitRowCommand}"/>
+                    <Button Content="تسجيل وحدة قياس جديدة" Height="32" Padding="12,0" Command="{Binding AddUnitCommand}" ToolTip="إضافة وحدة قياس عامة (مثل: كرتون)"/>
+                </StackPanel>
+                </Grid>
             </TabItem>
 
             <TabItem Header="تسعير الصنف" Style="{StaticResource KataItemTabStyle}">
@@ -303,6 +326,11 @@
             </TabItem>
 
             <TabItem Header="الباركود" Style="{StaticResource KataItemTabStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
                 <DataGrid Style="{StaticResource KataDataGridStyle}" BorderThickness="0" ItemsSource="{Binding ItemBarcodes}" SelectedItem="{Binding SelectedItemBarcode, Mode=TwoWay}">
                     <DataGrid.Columns>
                         <DataGridTemplateColumn Width="46" CanUserSort="False">
@@ -316,7 +344,10 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
                         <DataGridTextColumn Header="رقم الباركود" Binding="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}" Width="2*" ElementStyle="{StaticResource BoldCenterCellText}"/>
-                        <DataGridTextColumn Header="الوحدة" Binding="{Binding UnitName}" Width="1.4*" ElementStyle="{StaticResource CenterCellText}"/>
+                        <DataGridComboBoxColumn Header="الوحدة" Width="1.4*"
+                                                ItemsSource="{Binding DataContext.ItemUnits, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                DisplayMemberPath="UnitName"
+                                                SelectedItemBinding="{Binding UnitRow, UpdateSourceTrigger=PropertyChanged}"/>
                         <DataGridTemplateColumn Header="الباركود الأساسي" Width="1.2*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -326,6 +357,11 @@
                         </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Left" Margin="10,8">
+                    <Button Content="＋ إضافة باركود" Height="32" Padding="12,0" Margin="0,0,8,0" Style="{StaticResource KataAccentButton}" Command="{Binding AddBarcodeRowCommand}"/>
+                    <Button Content="حذف السطر المحدد" Height="32" Padding="12,0" Command="{Binding RemoveBarcodeRowCommand}"/>
+                </StackPanel>
+                </Grid>
             </TabItem>
         </TabControl>
     </DockPanel>

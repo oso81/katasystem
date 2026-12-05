@@ -36,6 +36,8 @@ namespace KATASystem_1_0.Core.Models
 
     public class Item
     {
+        /// <summary>رمز التزامن (يمنع مسح تعديل مستخدم عند حفظ مستخدم آخر نسخة أقدم من البطاقة)</summary>
+        public byte[]? RowVersion { get; set; }
         public int Id { get; set; }
         [MaxLength(30)] public string Code { get; set; } = string.Empty;       // رقم الصنف
         [MaxLength(200)] public string Name { get; set; } = string.Empty;
@@ -51,6 +53,7 @@ namespace KATASystem_1_0.Core.Models
         public string? Notes { get; set; }
         [MaxLength(500)] public string? ImagePath { get; set; }
         public bool TracksExpiry { get; set; }
+        public DateTime? ProductionDate { get; set; }
         public DateTime? ExpiryDate { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 

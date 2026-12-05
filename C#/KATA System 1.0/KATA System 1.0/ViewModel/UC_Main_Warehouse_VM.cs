@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using KATASystem_1_0.ViewModel.Warehouse_VM;
+using Microsoft.Extensions.DependencyInjection;
 using System.Windows.Input;
 
 namespace KATASystem_1_0.ViewModel
@@ -73,17 +74,17 @@ namespace KATASystem_1_0.ViewModel
         // =====================================================================
         public void Open_Warehouses()
         {
-            NavigateTo(new UC_Warehous_VM(), "إدارة المستودعات", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Warehous_VM>(), "إدارة المستودعات", showActionToolbar: true);
         }
 
         public void Open_ItemCard()
         {
-            NavigateTo(new UC_Item_Card_VM(), "بطاقة الصنف", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Item_Card_VM>(), "بطاقة الصنف", showActionToolbar: true);
         }
 
         public void Open_ItemsManagement()
         {
-            NavigateTo(new UC_Items_Management_VM(), "إدارة الأصناف", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Items_Management_VM>(), "إدارة الأصناف", showActionToolbar: true);
         }
 
         public void Open_StockBalance()
