@@ -4,6 +4,7 @@ using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Views.Services;
 using KATASystem_1_0_Data.SQlOperations;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace KATASystem_1_0
@@ -32,7 +33,9 @@ namespace KATASystem_1_0
         private static void ConfigureServices(IServiceCollection services)
         {
             services.AddSingleton<IMessageService, MessageService>();
-            services.AddTransient<DBContext>();
+            // كل شاشة/خدمة تنشئ DBContext قصير العمر لكل عملية (حفظ أو استعلام) بدل سياق واحد طويل العمر:
+            // using var db = factory.CreateDbContext();  (يمنع تضخم ChangeTracker وبقاء بيانات قديمة)
+            services.AddDbContextFactory<DBContext>(o => o.UseSqlServer(DBContext.DefaultConnectionString));
             services.AddTransient<IDataHelper<suppliers>, Supplier_Entity>();
         }
     }

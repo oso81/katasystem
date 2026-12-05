@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace KATASystem_1_0.Core.Models
 {
@@ -89,6 +89,8 @@ namespace KATASystem_1_0.Core.Models
     /// <summary>الرصيد الحالي (بالوحدة الأساسية) لكل صنف في كل مستودع. يتحدث من الحركات</summary>
     public class StockBalance
     {
+        /// <summary>رمز التزامن (يمنع ضياع تعديل مستخدم عند تعديل نفس السجل من مستخدم آخر)</summary>
+        public byte[]? RowVersion { get; set; }
         public int Id { get; set; }
         public int ItemId { get; set; }
         public Item Item { get; set; } = null!;

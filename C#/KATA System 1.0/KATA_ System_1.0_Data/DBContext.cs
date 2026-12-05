@@ -1,4 +1,4 @@
-using KATASystem_1_0.Core.Models;
+﻿using KATASystem_1_0.Core.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 
@@ -11,11 +11,19 @@ namespace KATA__System_1._0_Data
     /// </summary>
     public partial class DBContext : DbContext
     {
+        /// <summary>سلسلة الاتصال الافتراضية (ستنتقل لملف إعدادات في مرحلة إعدادات الاتصال)</summary>
+        public const string DefaultConnectionString = @"Server=.\SQLEXPRESS;Database=kata;Encrypt=False;Integrated Security=True";
+
+        public DBContext() { }
+
+        // يستعمله IDbContextFactory<DBContext> المسجل في App.xaml.cs
+        public DBContext(DbContextOptions<DBContext> options) : base(options) { }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             // سلسلة الاتصال ستنتقل لملف إعدادات في مرحلة لاحقة (إعدادات الاتصال)
             if (!optionsBuilder.IsConfigured)
-                optionsBuilder.UseSqlServer(@"Server=.\SQLEXPRESS;Database=kata;Encrypt=False;Integrated Security=True");
+                optionsBuilder.UseSqlServer(DefaultConnectionString);
         }
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
@@ -44,6 +52,7 @@ namespace KATA__System_1._0_Data
             ConfigureB4(modelBuilder);
             ConfigureB5(modelBuilder);
             ConfigureB6(modelBuilder);
+            ConfigureB7(modelBuilder);
 
             ApplyDeleteRules(modelBuilder);
         }

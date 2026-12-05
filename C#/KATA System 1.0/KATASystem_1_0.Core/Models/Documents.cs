@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace KATASystem_1_0.Core.Models
 {
@@ -7,6 +7,8 @@ namespace KATASystem_1_0.Core.Models
     /// <summary>أساس رأس الفاتورة/المرتجع (غير مربوط بجدول بحد ذاته، كل نوع له جدوله)</summary>
     public abstract class TradeDocument
     {
+        /// <summary>رمز التزامن (يمنع ضياع تعديل مستخدم عند تعديل نفس السجل من مستخدم آخر)</summary>
+        public byte[]? RowVersion { get; set; }
         public int Id { get; set; }
         [MaxLength(30)] public string DocumentNumber { get; set; } = string.Empty;
         public DateTime DocumentDate { get; set; } = DateTime.Today;
@@ -113,6 +115,8 @@ namespace KATASystem_1_0.Core.Models
     // ---------- السندات ----------
     public class Voucher
     {
+        /// <summary>رمز التزامن (يمنع ضياع تعديل مستخدم عند تعديل نفس السجل من مستخدم آخر)</summary>
+        public byte[]? RowVersion { get; set; }
         public int Id { get; set; }
         public VoucherType VoucherType { get; set; }
         [MaxLength(30)] public string DocumentNumber { get; set; } = string.Empty;
@@ -145,6 +149,8 @@ namespace KATASystem_1_0.Core.Models
     // ---------- التحويل والجرد ----------
     public class StockTransfer
     {
+        /// <summary>رمز التزامن (يمنع ضياع تعديل مستخدم عند تعديل نفس السجل من مستخدم آخر)</summary>
+        public byte[]? RowVersion { get; set; }
         public int Id { get; set; }
         [MaxLength(30)] public string DocumentNumber { get; set; } = string.Empty;
         public DateTime TransferDate { get; set; } = DateTime.Today;
@@ -176,6 +182,8 @@ namespace KATASystem_1_0.Core.Models
 
     public class InventoryCount
     {
+        /// <summary>رمز التزامن (يمنع ضياع تعديل مستخدم عند تعديل نفس السجل من مستخدم آخر)</summary>
+        public byte[]? RowVersion { get; set; }
         public int Id { get; set; }
         [MaxLength(30)] public string DocumentNumber { get; set; } = string.Empty;
         public DateTime CountDate { get; set; } = DateTime.Today;
@@ -206,6 +214,8 @@ namespace KATASystem_1_0.Core.Models
     // ---------- القيود المحاسبية ----------
     public class JournalEntry
     {
+        /// <summary>رمز التزامن (يمنع ضياع تعديل مستخدم عند تعديل نفس السجل من مستخدم آخر)</summary>
+        public byte[]? RowVersion { get; set; }
         public int Id { get; set; }
         [MaxLength(30)] public string DocumentNumber { get; set; } = string.Empty;
         public DateTime EntryDate { get; set; } = DateTime.Today;
