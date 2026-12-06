@@ -9,7 +9,17 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace KATASystem_1_0.ViewModel
 {
-    /// <summary>سطر مورد في قائمة الإدارة. الفواتير الفرعية تُملأ في دفعة المشتريات (2.5)</summary>
+    public class SupplierInvoiceRow
+    {
+        public string Number { get; set; } = string.Empty;
+        public DateTime Date { get; set; }
+        public decimal Total { get; set; }
+        public decimal Paid { get; set; }
+        public decimal Remaining { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+
+    /// <summary>سطر مورد في قائمة الإدارة. فواتير المورد تُقرأ عند توسيع السطر</summary>
     public partial class SupplierRow : ObservableObject
     {
         public int Id { get; set; }
@@ -22,7 +32,7 @@ namespace KATASystem_1_0.ViewModel
         public string Notes { get; set; } = string.Empty;
         [ObservableProperty] private bool _isSelected;
         [ObservableProperty] private bool _isExpanded;
-        public ObservableCollection<object> Invoices { get; } = new();
+        public ObservableCollection<SupplierInvoiceRow> Invoices { get; } = new();
     }
 
     /// <summary>إدارة الموردين: بحث وتصفية وفرز وحذف متعدد وتنقل بين السجلات وفتح البطاقة للإضافة/التعديل</summary>
@@ -30,11 +40,13 @@ namespace KATASystem_1_0.ViewModel
     {
         private readonly ISupplierService _suppliers;
         private readonly IMessageService _msg;
+        private readonly IPurchaseService _purchases;
+        private readonly HashSet<int> _expanded = new();
         private List<Supplier> _all = new();
 
-        public UC_supp_man_VM(ISupplierService suppliers, IMessageService msg)
+        public UC_supp_man_VM(ISupplierService suppliers, IMessageService msg, IPurchaseService purchases)
         {
-            _suppliers = suppliers; _msg = msg;
+            _suppliers = suppliers; _msg = msg; _purchases = purchases;
             ClearSearchCommand = new RelayCommand(() => SearchText = string.Empty);
             ResetFiltersCommand = new RelayCommand(ResetFilters);
             SortByColumnCommand = new RelayCommand<string>(SortByColumn);
@@ -129,12 +141,40 @@ namespace KATASystem_1_0.ViewModel
 
             Suppliers.Clear();
             foreach (var s in rows)
-                Suppliers.Add(new SupplierRow
+            {
+                var row = new SupplierRow
                 {
                     Id = s.Id, Name = s.Name, Phone = s.Phone, Mobile = s.Mobile,
                     AccountNumber = s.Account?.AccountNumber, Address = s.Address,
                     Status = s.IsActive ? "نشط" : "متوقف", Notes = s.Notes
-                });
+                };
+                row.PropertyChanged += OnRowChanged;
+                Suppliers.Add(row);
+                if (_expanded.Contains(s.Id)) row.IsExpanded = true;   // يبقى السطر موسّعاً بعد التحديث
+            }
+        }
+
+        private void OnRowChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(SupplierRow.IsExpanded) || sender is not SupplierRow row) return;
+            if (row.IsExpanded) { _expanded.Add(row.Id); _ = LoadInvoicesAsync(row); }
+            else _expanded.Remove(row.Id);
+        }
+
+        private async Task LoadInvoicesAsync(SupplierRow row)
+        {
+            try
+            {
+                var list = await _purchases.GetInvoicesAsync(new PurchaseFilter { SupplierId = row.Id });
+                row.Invoices.Clear();
+                foreach (var i in list.OrderByDescending(x => x.DocumentDate).ThenByDescending(x => x.Id))
+                    row.Invoices.Add(new SupplierInvoiceRow
+                    {
+                        Number = i.DocumentNumber, Date = i.DocumentDate, Total = i.NetTotal, Paid = i.PaidAmount,
+                        Remaining = i.RemainingAmount, Status = PurchaseLabels.Status(i.Status)
+                    });
+            }
+            catch { /* لا صلاحية عرض المشتريات أو خطأ مؤقت: تبقى القائمة فارغة */ }
         }
 
         private void ResetFilters()
@@ -171,9 +211,13 @@ namespace KATASystem_1_0.ViewModel
         {
             var row = SelectedSuppliers ?? Suppliers.FirstOrDefault(r => r.IsSelected);
             if (row == null) { _msg.Show("اختر مورداً من القائمة أولاً.", "إدارة الموردين", MessageType.Warning); return; }
-            var card = App.Services.GetRequiredService<UC_ADD_Supplier_VM>();
-            _ = card.LoadForEditAsync(row.Id);
-            NavigateToCard(card, "تعديل مورد");
+            try
+            {
+                var card = App.Services.GetRequiredService<UC_ADD_Supplier_VM>();
+                _ = card.LoadForEditAsync(row.Id);
+                NavigateToCard(card, "تعديل مورد");
+            }
+            catch (Exception ex) { Fail(ex); }
         }
 
         // ===== الحذف =====
