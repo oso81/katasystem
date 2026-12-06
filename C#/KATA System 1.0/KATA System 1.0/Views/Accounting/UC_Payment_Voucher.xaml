@@ -86,7 +86,6 @@
                 <Border Grid.Row="6" Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Height="36" Padding="10,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <RadioButton Content="نقد" GroupName="VoucherPayMethod" IsChecked="{Binding IsCash, Mode=TwoWay}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,12,0"/>
-                        <RadioButton Content="شيك" GroupName="VoucherPayMethod" IsChecked="{Binding IsCheque, Mode=TwoWay}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,12,0"/>
                         <RadioButton Content="تحويل" GroupName="VoucherPayMethod" IsChecked="{Binding IsBankTransfer, Mode=TwoWay}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold"/>
                     </StackPanel>
                 </Border>

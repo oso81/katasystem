@@ -2,7 +2,8 @@ namespace KATASystem_1_0.Core.Models
 {
     /// <summary>طرق الدفع: نقدي وآجل وتحويل فقط. القيمة 3 كانت للشيك وأُلغيت، لا تُعاد استخدامها حتى لا تتغير القيم المخزنة.</summary>
     public enum PaymentMethod { Cash = 1, Credit = 2, Transfer = 4 }
-    public enum VoucherPaymentMethod { Cash = 1, Cheque = 2, Transfer = 3 }
+    // القيمة 2 (شيك) ملغاة ولا تُعاد استخدامها حتى لا تتغير أرقام البيانات القديمة
+    public enum VoucherPaymentMethod { Cash = 1, Transfer = 3 }
     public enum DocumentStatus { Draft = 0, Approved = 1, Posted = 2, Cancelled = 3 }
     public enum VoucherType { Receipt = 1, Payment = 2 }
     public enum BeneficiaryType { Customer = 1, Supplier = 2, Account = 3, Other = 4 }
