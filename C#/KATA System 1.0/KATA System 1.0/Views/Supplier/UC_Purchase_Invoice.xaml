@@ -82,12 +82,16 @@
                 <TextBlock Grid.Row="0" Grid.Column="6" Text="المورد"
                            Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="0" Grid.Column="7" Style="{StaticResource CompactComboBoxStyle}"
-                          ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}" DisplayMemberPath="Name"/>
+                          ItemsSource="{Binding Suppliers}" SelectedItem="{Binding SelectedSupplier}">
+                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
 
                 <TextBlock Grid.Row="0" Grid.Column="9" Text="الصندوق"
                            Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="0" Grid.Column="10" Style="{StaticResource CompactComboBoxStyle}"
-                          ItemsSource="{Binding CashBoxes}" SelectedItem="{Binding SelectedCashBox}" DisplayMemberPath="Name"/>
+                          ItemsSource="{Binding CashBoxes}" SelectedItem="{Binding SelectedCashBox}">
+                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
 
                 <!-- الصف 2: تاريخ الفاتورة | المستودع | طريقة الدفع | العملة -->
                 <TextBlock Grid.Row="2" Grid.Column="0" Text="التاريخ"
@@ -98,7 +102,9 @@
                 <TextBlock Grid.Row="2" Grid.Column="3" Text="المستودع"
                            Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="2" Grid.Column="4" Style="{StaticResource CompactComboBoxStyle}"
-                          ItemsSource="{Binding Warehouses}" SelectedItem="{Binding SelectedWarehouse}" DisplayMemberPath="Name"/>
+                          ItemsSource="{Binding Warehouses}" SelectedItem="{Binding SelectedWarehouse}">
+                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
 
                 <TextBlock Grid.Row="2" Grid.Column="6" Text="طريقة الدفع"
                            Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -108,7 +114,9 @@
                 <TextBlock Grid.Row="2" Grid.Column="9" Text="العملة"
                            Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="2" Grid.Column="10" Style="{StaticResource CompactComboBoxStyle}"
-                          ItemsSource="{Binding Currencies}" SelectedItem="{Binding SelectedCurrency}" DisplayMemberPath="DisplayName"/>
+                          ItemsSource="{Binding Currencies}" SelectedItem="{Binding SelectedCurrency}">
+                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
 
                 <!-- الصف 3: سعر الصرف | الحالة | البيان | أزرار (اعتماد + القيد المالي) -->
                 <TextBlock Grid.Row="4" Grid.Column="0" Text="سعر الصرف"
@@ -198,9 +206,13 @@
                     </TextBox.InputBindings>
                 </TextBox>
                 <ComboBox Grid.Column="2" Style="{StaticResource CompactComboBoxStyle}"
-                          ItemsSource="{Binding ItemChoices}" SelectedItem="{Binding PickedItem}" DisplayMemberPath="Name"/>
+                          ItemsSource="{Binding ItemChoices}" SelectedItem="{Binding PickedItem}">
+                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
                 <ComboBox Grid.Column="4" Style="{StaticResource CompactComboBoxStyle}"
-                          ItemsSource="{Binding PickedUnits}" SelectedItem="{Binding PickedUnit}" DisplayMemberPath="Unit.Name"/>
+                          ItemsSource="{Binding PickedUnits}" SelectedItem="{Binding PickedUnit}">
+                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Unit.Name}"/></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
                 <TextBox Grid.Column="6" Style="{StaticResource CompactTextBoxStyle}"
                          Text="{Binding PickedQuantity, UpdateSourceTrigger=PropertyChanged}"/>
                 <Button Grid.Column="8" Height="32" MinWidth="75" Padding="8,0"
