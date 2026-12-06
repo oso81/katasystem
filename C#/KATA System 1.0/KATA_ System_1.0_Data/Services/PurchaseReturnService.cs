@@ -30,7 +30,7 @@ namespace KATASystem_1_0_Data.Services
             return await db.PurchaseInvoices.AsNoTracking()
                 .Where(p => p.SupplierId == supplierId && p.Status == DocumentStatus.Posted)
                 .OrderByDescending(p => p.DocumentDate).ThenByDescending(p => p.Id).Take(300)
-                .Select(p => new ReturnInvoiceOption { Id = p.Id, InvoiceNumber = p.DocumentNumber }).ToListAsync(ct);
+                .Select(p => new ReturnInvoiceOption { Id = p.Id, InvoiceNumber = p.DocumentNumber, Date = p.DocumentDate, NetTotal = p.NetTotal }).ToListAsync(ct);
         }
 
         // يجمع سطور الفاتورة حسب وحدة الصنف ويطرح ما سبق إرجاعه (مرتجعات معتمدة فقط)

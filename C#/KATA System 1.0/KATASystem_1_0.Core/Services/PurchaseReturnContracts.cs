@@ -29,6 +29,9 @@ namespace KATASystem_1_0.Core.Services
     {
         public int Id { get; set; }
         public string InvoiceNumber { get; set; } = string.Empty;
+        public DateTime Date { get; set; }
+        public decimal NetTotal { get; set; }
+        public string DisplayText => $"{InvoiceNumber}  |  {Date:yyyy-MM-dd}  |  {NetTotal:N2}";
     }
 
     public class ReturnableLineInfo

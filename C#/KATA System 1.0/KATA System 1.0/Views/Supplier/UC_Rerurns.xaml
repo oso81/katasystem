@@ -78,7 +78,7 @@
                            Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="0" Grid.Column="4" Style="{StaticResource CompactComboBoxStyle}"
                           ItemsSource="{Binding PurchaseInvoices}" SelectedItem="{Binding SelectedPurchaseInvoice}">
-                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding InvoiceNumber}"/></DataTemplate></ComboBox.ItemTemplate>
+                    <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayText}"/></DataTemplate></ComboBox.ItemTemplate>
                 </ComboBox>
 
                 <TextBlock Grid.Row="0" Grid.Column="6" Text="المورد"

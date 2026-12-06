@@ -190,6 +190,8 @@ namespace KATASystem_1_0.ViewModel
                 PurchaseInvoices.Clear(); ReturnItems.Clear(); _source = null; SelectedPurchaseInvoice = null;
                 _loading = false;
                 if (s != null) foreach (var o in await _svc.GetInvoiceOptionsAsync(s.Id)) PurchaseInvoices.Add(o);
+                if (s != null && PurchaseInvoices.Count == 0)
+                    _msg.Show("لا توجد فواتير مشتريات معتمدة (مرحّلة) لهذا المورد. المرتجع يُنشأ فقط على فاتورة معتمدة، فاعتمد الفاتورة أولاً من شاشة فاتورة المشتريات.", "لا توجد فواتير", MessageType.Warning);
                 RecalcTotals();
             }
             catch (Exception ex) { _loading = false; Fail(ex); }
@@ -250,7 +252,7 @@ namespace KATASystem_1_0.ViewModel
             foreach (var o in await _svc.GetInvoiceOptionsAsync(ret.SupplierId)) PurchaseInvoices.Add(o);
             var cur = PurchaseInvoices.FirstOrDefault(o => o.Id == ret.OriginalInvoiceId);
             if (cur == null && ret.OriginalInvoice != null)
-            { cur = new ReturnInvoiceOption { Id = ret.OriginalInvoice.Id, InvoiceNumber = ret.OriginalInvoice.DocumentNumber }; PurchaseInvoices.Add(cur); }
+            { cur = new ReturnInvoiceOption { Id = ret.OriginalInvoice.Id, InvoiceNumber = ret.OriginalInvoice.DocumentNumber, Date = ret.OriginalInvoice.DocumentDate, NetTotal = ret.OriginalInvoice.NetTotal }; PurchaseInvoices.Add(cur); }
             SelectedPurchaseInvoice = cur;
             SelectedCashBox = CashBoxes.FirstOrDefault(a => a.Id == ret.CashAccountId);
             SelectedPaymentMethod = PurchaseLabels.Payment(ret.PaymentMethod);
