@@ -163,10 +163,17 @@ namespace KATASystem_1_0_Data.Services
             var wh = await db.Warehouses.AsNoTracking().FirstOrDefaultAsync(w => w.Id == dto.WarehouseId, ct)
                 ?? throw new ValidationException("المستودع غير موجود.");
             if (!wh.IsActive) throw new ValidationException("المستودع موقوف.");
+            if (dto.Date.Date < inv.DocumentDate.Date) throw new ValidationException("لا يمكن أن يكون تاريخ المرتجع قبل تاريخ الفاتورة الأصلية.");
             var rate = inv.ExchangeRate;      // العملة وسعر الصرف من الفاتورة الأصلية
 
             // ---- تجميع سطور الفاتورة حسب الوحدة، وحساب سطور المرتجع بالنسبة والتناسب ----
             var byUnit = inv.Lines.GroupBy(l => l.ItemUnitId).ToDictionary(g => g.Key, g => g.ToList());
+            // ما سبق إرجاعه لكل وحدة (كمية وإجماليات) لإغلاق الفاتورة بدقة عند آخر مرتجع
+            var prior = (await db.PurchaseReturnLines.AsNoTracking()
+                .Where(x => x.PurchaseReturn.OriginalInvoiceId == inv.Id && x.PurchaseReturn.Status == DocumentStatus.Posted)
+                .Select(x => new { x.ItemUnitId, x.Quantity, x.DiscountAmount, x.TaxAmount, x.LineTotal }).ToListAsync(ct))
+                .GroupBy(x => x.ItemUnitId)
+                .ToDictionary(g => g.Key, g => (qty: g.Sum(x => x.Quantity), disc: g.Sum(x => x.DiscountAmount), tax: g.Sum(x => x.TaxAmount), gross: g.Sum(x => x.LineTotal - x.TaxAmount + x.DiscountAmount)));
             var calc = new List<(PurchaseReturnLineDto dto, PurchaseInvoiceLine first, decimal q, decimal baseQty, decimal unitPrice, decimal disc, decimal tax, decimal total, decimal cost, decimal gross)>();
             decimal subTotal = 0, totalDisc = 0, totalTax = 0, net = 0;
             foreach (var l in lines)
@@ -181,6 +188,13 @@ namespace KATASystem_1_0_Data.Services
                 var gross = MoneyMath.RoundAmount(G * ratio);
                 var disc = MoneyMath.RoundAmount(D * ratio);
                 var tax = MoneyMath.RoundAmount(T * ratio);
+                prior.TryGetValue(l.ItemUnitId, out var pr);
+                if (l.Quantity == bought - pr.qty)   // آخر مرتجع: خذ المتبقي كاملاً لتفادي بواقي التقريب
+                {
+                    gross = MoneyMath.RoundAmount(G - pr.gross);
+                    disc = MoneyMath.RoundAmount(D - pr.disc);
+                    tax = MoneyMath.RoundAmount(T - pr.tax);
+                }
                 var total = MoneyMath.RoundAmount(gross - disc + tax);
                 var baseQty = l.Quantity * first.ConversionFactor;
                 var srcBase = src.Sum(x => x.BaseQuantity);
@@ -244,6 +258,8 @@ namespace KATASystem_1_0_Data.Services
                     {
                         var bought = byUnit[c.dto.ItemUnitId].Sum(x => x.Quantity);
                         var already = returned.TryGetValue(c.dto.ItemUnitId, out var r) ? r : 0m;
+                        var seen = prior.TryGetValue(c.dto.ItemUnitId, out var pp) ? pp.qty : 0m;
+                        if (already != seen) throw new ValidationException("تغيّرت المرتجعات السابقة على هذه الفاتورة من مستخدم آخر. أعد فتح المرتجع وحاول من جديد.");
                         if (c.q > bought - already)
                             throw new ValidationException($"كمية الإرجاع للصنف «{c.first.Item.Name}» أكبر من المتاح ({bought - already:0.###}).");
                     }
