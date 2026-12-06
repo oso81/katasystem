@@ -159,8 +159,8 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         // ===== فتح بطاقة العميل =====
         private void NavigateToCard(UC_Add_Customer_VM card, string title)
         {
-            WeakReferenceMessenger.Default.Send(new ChangeTitleMessag(title));
-            WeakReferenceMessenger.Default.Send(new ToolbarMessage(false, card));
+            WeakReferenceMessenger.Default.Send(new ChangeTitleMessag(title) { Source = this });
+            WeakReferenceMessenger.Default.Send(new ToolbarMessage(false, card) { Source = this });
         }
 
         private void OpenAddCard()

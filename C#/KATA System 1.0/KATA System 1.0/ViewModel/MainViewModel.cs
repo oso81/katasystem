@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using KATASystem_1_0.Core.Models;
@@ -170,7 +170,7 @@ namespace KATASystem_1_0.ViewModel
             // تحديث عنوان الشاشة للنافذة النشطة فقط
             WeakReferenceMessenger.Default.Register<ChangeTitleMessag>(this, (r, m) =>
             {
-                if (!ReferenceEquals(_activeNavigationTarget, this)) return;
+                if (!AcceptsNavigation(m.Source)) return;
 
                 if (!string.IsNullOrWhiteSpace(m.Title))
                 {
@@ -183,7 +183,13 @@ namespace KATASystem_1_0.ViewModel
             // فتح الشاشة الفرعية وضبط شريط الإجراءات للنافذة النشطة فقط
             WeakReferenceMessenger.Default.Register<ToolbarMessage>(this, (r, msg) =>
             {
-                if (!ReferenceEquals(_activeNavigationTarget, this)) return;
+                if (!AcceptsNavigation(msg.Source)) return;
+
+                if (msg.TargetViewModel != null && !CanOpenScreenVm(msg.TargetViewModel))
+                {
+                    DenyAccess(Title);
+                    return;
+                }
 
                 if (msg.TargetViewModel != null)
                 {
@@ -233,6 +239,19 @@ namespace KATASystem_1_0.ViewModel
             return false;
         }
 
+        // رسالة من شاشة معروفة تُعالَج في النافذة التي تعرضها فعلاً. بدون مصدر نبقى على سلوك "النافذة النشطة".
+        // كان الاعتماد على النافذة النشطة وحدها يجعل أزرار جديد/تعديل تبدو معطلة عند تعدد النوافذ.
+        private bool AcceptsNavigation(object? source)
+        {
+            if (source != null)
+            {
+                if (!ReferenceEquals(CurrentViewModel, source)) return false;
+                _activeNavigationTarget = this;
+                return true;
+            }
+            return ReferenceEquals(_activeNavigationTarget, this);
+        }
+
         private static void CleanupClosedInstances()
         {
             _openInstances.RemoveAll(x => !x.Window.IsLoaded);
@@ -247,6 +266,8 @@ namespace KATASystem_1_0.ViewModel
 
         private void NavigateModule(string moduleKey, Action<MainViewModel> moduleInitializer)
         {
+            if (!CanOpenModule(moduleKey)) { DenyAccess(ModuleTitleOf(moduleKey)); return; }
+
             if (CurrentViewModel is HomeViewModel || CurrentViewModel == null)
             {
                 _activeNavigationTarget = this;
@@ -266,6 +287,8 @@ namespace KATASystem_1_0.ViewModel
             if (action == null) return;
 
             string screenKey = !string.IsNullOrWhiteSpace(action.Key) ? action.Key : action.Title;
+
+            if (!CanOpenAction(action.Key)) { DenyAccess(action.Title); return; }
 
             // إذا كانت الشاشة مفتوحة مسبقاً، فعّل نافذتها مباشرة دون فتح نسخة مكررة
             if (TryActivateExistingWindow(screenKey))
@@ -429,17 +452,150 @@ namespace KATASystem_1_0.ViewModel
         // ==========================================================
         // دوال تحميل أزرار الشريط العلوي لكل قسم
         // ==========================================================
+        // =====================================================================
+        // التحقق من الصلاحيات: القائمة الجانبية + فتح الوحدة + فتح الشاشة + رسالة فتح الشاشة (نقطة مركزية)
+        // =====================================================================
+        private static Core.Services.IPermissionService? Perm =>
+            App.Services?.GetService(typeof(Core.Services.IPermissionService)) as Core.Services.IPermissionService;
+
+        private static readonly Dictionary<string, string> _moduleMap = new()
+        {
+            ["Suppliers"] = "Purchases", ["Warehouse"] = "Warehouse", ["Sales"] = "Sales", ["Accounting"] = "Accounting",
+            ["Settings"] = "Settings", ["Database"] = "Database", ["Backup"] = "Backup"
+        };
+
+        private static readonly Dictionary<string, string[]> _actionMap = new()
+        {
+            ["AddSupplier"] = new[] { "Purchases.AddSupplier" }, ["SuppliersIcon"] = new[] { "Purchases.SuppliersManagement" },
+            ["PurchaseInvoices"] = new[] { "Purchases.PurchaseInvoice" }, ["PurchaseReturn"] = new[] { "Purchases.PurchaseReturn" },
+            ["PurchasesIcon"] = new[] { "Purchases.Management" }, ["Reports"] = new[] { "Purchases.Reports" },
+            ["Warehouses"] = new[] { "Warehouse.Warehouses" }, ["ItemCard"] = new[] { "Warehouse.ItemCard" },
+            ["StockBalance"] = new[] { "Warehouse.StockBalance" }, ["InventoryCount"] = new[] { "Warehouse.InventoryCount" },
+            ["StockTransfer"] = new[] { "Warehouse.StockTransfer" }, ["ItemsManagement"] = new[] { "Warehouse.ItemsManagement" },
+            ["WarehousReports"] = new[] { "Warehouse.Reports" },
+            ["AddCustomer"] = new[] { "Sales.AddCustomer" }, ["CustomersMan"] = new[] { "Sales.CustomersManagement" },
+            ["SalesInvoice"] = new[] { "Sales.SalesInvoice" }, ["QuickSale"] = new[] { "Sales.QuickSale" },
+            ["SalesReturn"] = new[] { "Sales.SalesReturn" }, ["SalesMan"] = new[] { "Sales.Management" }, ["SalesReports"] = new[] { "Sales.Reports" },
+            ["ChartOfAccounts"] = new[] { "Accounting.ChartOfAccounts" }, ["JournalEntry"] = new[] { "Accounting.JournalEntry" },
+            ["PaymentVoucher"] = new[] { "Accounting.PaymentVoucher" }, ["JournalPosting"] = new[] { "Accounting.JournalPosting" },
+            ["DocsPosting"] = new[] { "Accounting.DocumentsPosting" }, ["StockPosting"] = new[] { "Accounting.StockPosting" },
+            ["FinReports"] = new[] { "Accounting.FinancialReports" },
+            ["GeneralSettings"] = new[] { "Settings.General" }, ["Init"] = new[] { "Settings.Initialization" },
+            ["AccSettings"] = new[] { "Settings.Accounting" }, ["WhSettings"] = new[] { "Settings.Warehouse" },
+            ["TradeSettings"] = new[] { "Settings.SalesPurchases" }, ["UsersPerm"] = new[] { "Settings.UsersPermissions" },
+            ["AuditLog"] = new[] { "Settings.AuditLog" },
+            ["DbConn"] = new[] { "Database.Connection" }, ["DbMaint"] = new[] { "Database.Maintenance" },
+            ["BackupRestore"] = new[] { "Backup.BackupRestore" }, ["BackupSettings"] = new[] { "Backup.Settings" }
+        };
+
+        // نوع الشاشة المفتوحة -> مفاتيح الصلاحية المقبولة (أي واحد منها يكفي)
+        private static readonly Dictionary<string, string[]> _vmMap = new()
+        {
+            ["UC_ADD_Supplier_VM"] = new[] { "Purchases.AddSupplier", "Purchases.SuppliersManagement" },
+            ["UC_supp_man_VM"] = new[] { "Purchases.SuppliersManagement" },
+            ["UC_Purchase_Invoice_VM"] = new[] { "Purchases.PurchaseInvoice", "Purchases.Management" },
+            ["UC_Rerurns_VM"] = new[] { "Purchases.PurchaseReturn", "Purchases.Management" },
+            ["UC_Procurement_Management_VM"] = new[] { "Purchases.Management" },
+            ["UC_Procurement_Reports_VM"] = new[] { "Purchases.Reports" },
+            ["UC_Warehous_VM"] = new[] { "Warehouse.Warehouses" }, ["UC_Item_Card_VM"] = new[] { "Warehouse.ItemCard", "Warehouse.ItemsManagement" },
+            ["UC_Items_Management_VM"] = new[] { "Warehouse.ItemsManagement" }, ["UC_Stock_Balance_VM"] = new[] { "Warehouse.StockBalance" },
+            ["UC_Inventory_Count_VM"] = new[] { "Warehouse.InventoryCount" }, ["UC_Stock_Transfer_VM"] = new[] { "Warehouse.StockTransfer" },
+            ["UC_Warehous_Reports_VM"] = new[] { "Warehouse.Reports" },
+            ["UC_Add_Customer_VM"] = new[] { "Sales.AddCustomer", "Sales.CustomersManagement" },
+            ["UC_Customers_Management_VM"] = new[] { "Sales.CustomersManagement" },
+            ["UC_Sales_Invoice_VM"] = new[] { "Sales.SalesInvoice", "Sales.Management" }, ["UC_Quick_Sale_VM"] = new[] { "Sales.QuickSale" },
+            ["UC_Sales_Return_VM"] = new[] { "Sales.SalesReturn", "Sales.Management" }, ["UC_Sales_Management_VM"] = new[] { "Sales.Management" },
+            ["UC_Sales_Reports_VM"] = new[] { "Sales.Reports" },
+            ["UC_Chart_Of_Accounts_VM"] = new[] { "Accounting.ChartOfAccounts" }, ["UC_Journal_Entry_VM"] = new[] { "Accounting.JournalEntry" },
+            ["UC_Payment_Voucher_VM"] = new[] { "Accounting.PaymentVoucher" }, ["UC_Journal_Posting_VM"] = new[] { "Accounting.JournalPosting" },
+            ["UC_Documents_Posting_VM"] = new[] { "Accounting.DocumentsPosting" }, ["UC_Stock_Movements_Posting_VM"] = new[] { "Accounting.StockPosting" },
+            ["UC_Financial_Reports_VM"] = new[] { "Accounting.FinancialReports" },
+            ["UC_General_Settings_VM"] = new[] { "Settings.General" }, ["UC_Initialization_Management_VM"] = new[] { "Settings.Initialization" },
+            ["UC_Accounting_Settings_VM"] = new[] { "Settings.Accounting" }, ["UC_Warehouse_Settings_VM"] = new[] { "Settings.Warehouse" },
+            ["UC_Sales_Purchases_Settings_VM"] = new[] { "Settings.SalesPurchases" }, ["UC_Users_Permissions_VM"] = new[] { "Settings.UsersPermissions" },
+            ["UC_Audit_Log_VM"] = new[] { "Settings.AuditLog" },
+            ["UC_Database_Settings_VM"] = new[] { "Database.Connection" }, ["UC_Database_Maintenance_VM"] = new[] { "Database.Maintenance" },
+            ["UC_Backup_Restore_VM"] = new[] { "Backup.BackupRestore" }, ["UC_Backup_Settings_VM"] = new[] { "Backup.Settings" }
+        };
+
+        private static bool CanView(params string[] keys)
+        {
+            var p = Perm;
+            if (p == null) return false;
+            return keys.Any(k => p.Can(k, Core.Services.PermissionAction.View));
+        }
+
+        private static bool CanViewModulePrefix(string prefix)
+        {
+            var p = Perm;
+            if (p == null) return false;
+            return Core.Models.ScreenKeys.All.Any(k => k.StartsWith(prefix + ".", StringComparison.Ordinal) && p.Can(k, Core.Services.PermissionAction.View));
+        }
+
+        public static bool CanOpenModule(string moduleKey)
+        {
+            if (moduleKey == "Home") return true;
+            return _moduleMap.TryGetValue(moduleKey, out var prefix) && CanViewModulePrefix(prefix);
+        }
+
+        public static bool CanOpenAction(string? actionKey)
+        {
+            if (string.IsNullOrWhiteSpace(actionKey)) return true;
+            return _actionMap.TryGetValue(actionKey, out var keys) && CanView(keys);
+        }
+
+        public static bool CanOpenScreenVm(object vm)
+        {
+            // شاشة غير معرّفة في الجدول تُمنع (الأصل المنع)، عدا الرئيسية
+            if (vm is HomeViewModel) return true;
+            return _vmMap.TryGetValue(vm.GetType().Name, out var keys) && CanView(keys);
+        }
+
+        public bool CanSeePurchases => CanOpenModule("Suppliers");
+        public bool CanSeeWarehouse => CanOpenModule("Warehouse");
+        public bool CanSeeSales => CanOpenModule("Sales");
+        public bool CanSeeAccounting => CanOpenModule("Accounting");
+        public bool CanSeeSettings => CanOpenModule("Settings");
+        public bool CanSeeDatabase => CanOpenModule("Database");
+        public bool CanSeeBackup => CanOpenModule("Backup");
+
+        /// <summary>يُستدعى بعد تغيير صلاحيات المستخدم الحالي لتحديث ظهور القوائم</summary>
+        public void RefreshPermissionVisibility()
+        {
+            foreach (var n in new[] { nameof(CanSeePurchases), nameof(CanSeeWarehouse), nameof(CanSeeSales), nameof(CanSeeAccounting),
+                                      nameof(CanSeeSettings), nameof(CanSeeDatabase), nameof(CanSeeBackup) })
+                OnPropertyChanged(n);
+        }
+
+        private static string ModuleTitleOf(string moduleKey) => moduleKey switch
+        {
+            "Suppliers" => "المشتريات", "Warehouse" => "المستودعات", "Sales" => "المبيعات", "Accounting" => "الحسابات",
+            "Settings" => "الإعدادات", "Database" => "قاعدة البيانات", "Backup" => "النسخ الاحتياطي", _ => moduleKey
+        };
+
+        private static void DenyAccess(string? area)
+        {
+            var msg = App.Services?.GetService(typeof(IMessageService)) as IMessageService;
+            msg?.Show($"ليست لديك صلاحية للدخول إلى: {area}.", "صلاحيات", MessageType.Warning);
+        }
+
+        // يضيف الإجراء للقائمة الفرعية فقط إن كان المستخدم يملك صلاحية عرض شاشته
+        private void AddAction(AdministrationAction a)
+        {
+            if (CanOpenAction(a.Key)) AdministrationActions.Add(a);
+        }
+
         private void LoadPurchaseActions()
         {
             AdministrationActions.Clear();
             if (_supplierView is null) return;
 
-            AdministrationActions.Add(new AdministrationAction { Key = "AddSupplier", Title = "إضافة مورد", ToolTip = "إضافة مورد", ICommand = _supplierView.Open_ADDSuppliersCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "SuppliersIcon", Title = "إدارة الموردين", ToolTip = "إدارة الموردين", ICommand = _supplierView.Open_Supplier_Management_liersCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "PurchaseInvoices", Title = "فاتورة شراء", ToolTip = "إضافة فاتورة شراء", ICommand = _supplierView.Open_Purchase_InvoiceCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "PurchaseReturn", Title = "مرتجع شراء", ToolTip = "إضافة مرتجع شراء", ICommand = _supplierView.Open_RerchasCommansd });
-            AdministrationActions.Add(new AdministrationAction { Key = "PurchasesIcon", Title = "إدارة المشتريات", ToolTip = "إدارة المشتريات", ICommand = _supplierView.Open_Procurement_ManagementCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "Reports", Title = "التقارير", ToolTip = "تقارير المشتريات", ICommand = _supplierView.Open_Procurement_ReportsCommand });
+            AddAction(new AdministrationAction { Key = "AddSupplier", Title = "إضافة مورد", ToolTip = "إضافة مورد", ICommand = _supplierView.Open_ADDSuppliersCommand });
+            AddAction(new AdministrationAction { Key = "SuppliersIcon", Title = "إدارة الموردين", ToolTip = "إدارة الموردين", ICommand = _supplierView.Open_Supplier_Management_liersCommand });
+            AddAction(new AdministrationAction { Key = "PurchaseInvoices", Title = "فاتورة شراء", ToolTip = "إضافة فاتورة شراء", ICommand = _supplierView.Open_Purchase_InvoiceCommand });
+            AddAction(new AdministrationAction { Key = "PurchaseReturn", Title = "مرتجع شراء", ToolTip = "إضافة مرتجع شراء", ICommand = _supplierView.Open_RerchasCommansd });
+            AddAction(new AdministrationAction { Key = "PurchasesIcon", Title = "إدارة المشتريات", ToolTip = "إدارة المشتريات", ICommand = _supplierView.Open_Procurement_ManagementCommand });
+            AddAction(new AdministrationAction { Key = "Reports", Title = "التقارير", ToolTip = "تقارير المشتريات", ICommand = _supplierView.Open_Procurement_ReportsCommand });
         }
 
         private void LoadWarehouseActions()
@@ -447,13 +603,13 @@ namespace KATASystem_1_0.ViewModel
             AdministrationActions.Clear();
             if (main_Warehouse_VM is null) return;
 
-            AdministrationActions.Add(new AdministrationAction { Key = "Warehouses", Title = "إدارة المستودعات", ToolTip = "إدارة المستودعات", ICommand = main_Warehouse_VM.Open_WarehousesCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "ItemCard", Title = "بطاقة الصنف", ToolTip = "بطاقة الصنف", ICommand = main_Warehouse_VM.Open_ItemCardCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "StockBalance", Title = "أرصدة المخزون", ToolTip = "أرصدة المخزون", ICommand = main_Warehouse_VM.Open_StockBalanceCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "InventoryCount", Title = "الجرد المخزني", ToolTip = "الجرد المخزني", ICommand = main_Warehouse_VM.Open_InventoryCountCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "StockTransfer", Title = "التحويل المخزني", ToolTip = "التحويل المخزني", ICommand = main_Warehouse_VM.Open_StockTransferCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "ItemsManagement", Title = "إدارة الأصناف", ToolTip = "إدارة الأصناف", ICommand = main_Warehouse_VM.Open_ItemsManagementCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "WarehousReports", Title = "التقارير", ToolTip = "تقارير المخزن", ICommand = main_Warehouse_VM.Open_WarehousReports });
+            AddAction(new AdministrationAction { Key = "Warehouses", Title = "إدارة المستودعات", ToolTip = "إدارة المستودعات", ICommand = main_Warehouse_VM.Open_WarehousesCommand });
+            AddAction(new AdministrationAction { Key = "ItemCard", Title = "بطاقة الصنف", ToolTip = "بطاقة الصنف", ICommand = main_Warehouse_VM.Open_ItemCardCommand });
+            AddAction(new AdministrationAction { Key = "StockBalance", Title = "أرصدة المخزون", ToolTip = "أرصدة المخزون", ICommand = main_Warehouse_VM.Open_StockBalanceCommand });
+            AddAction(new AdministrationAction { Key = "InventoryCount", Title = "الجرد المخزني", ToolTip = "الجرد المخزني", ICommand = main_Warehouse_VM.Open_InventoryCountCommand });
+            AddAction(new AdministrationAction { Key = "StockTransfer", Title = "التحويل المخزني", ToolTip = "التحويل المخزني", ICommand = main_Warehouse_VM.Open_StockTransferCommand });
+            AddAction(new AdministrationAction { Key = "ItemsManagement", Title = "إدارة الأصناف", ToolTip = "إدارة الأصناف", ICommand = main_Warehouse_VM.Open_ItemsManagementCommand });
+            AddAction(new AdministrationAction { Key = "WarehousReports", Title = "التقارير", ToolTip = "تقارير المخزن", ICommand = main_Warehouse_VM.Open_WarehousReports });
         }
 
         private void LoadSalesActions()
@@ -461,13 +617,13 @@ namespace KATASystem_1_0.ViewModel
             AdministrationActions.Clear();
             if (_salesView is null) return;
 
-            AdministrationActions.Add(new AdministrationAction { Key = "AddCustomer", Title = "إضافة عميل", ToolTip = "إضافة عميل", ICommand = _salesView.Open_AddCustomerCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "CustomersMan", Title = "إدارة العملاء", ToolTip = "إدارة العملاء", ICommand = _salesView.Open_CustomersManagementCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "SalesInvoice", Title = "فاتورة بيع", ToolTip = "فاتورة مبيعات", ICommand = _salesView.Open_SalesInvoiceCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "QuickSale", Title = "بيع سريع", ToolTip = "فاتورة بيع سريع", ICommand = _salesView.Open_QuickSaleCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "SalesReturn", Title = "مرتجع بيع", ToolTip = "مرتجع مبيعات", ICommand = _salesView.Open_SalesReturnCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "SalesMan", Title = "إدارة المبيعات", ToolTip = "إدارة المبيعات", ICommand = _salesView.Open_SalesManagementCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "SalesReports", Title = "التقارير", ToolTip = "تقارير المبيعات", ICommand = _salesView.Open_SalesReportsCommand });
+            AddAction(new AdministrationAction { Key = "AddCustomer", Title = "إضافة عميل", ToolTip = "إضافة عميل", ICommand = _salesView.Open_AddCustomerCommand });
+            AddAction(new AdministrationAction { Key = "CustomersMan", Title = "إدارة العملاء", ToolTip = "إدارة العملاء", ICommand = _salesView.Open_CustomersManagementCommand });
+            AddAction(new AdministrationAction { Key = "SalesInvoice", Title = "فاتورة بيع", ToolTip = "فاتورة مبيعات", ICommand = _salesView.Open_SalesInvoiceCommand });
+            AddAction(new AdministrationAction { Key = "QuickSale", Title = "بيع سريع", ToolTip = "فاتورة بيع سريع", ICommand = _salesView.Open_QuickSaleCommand });
+            AddAction(new AdministrationAction { Key = "SalesReturn", Title = "مرتجع بيع", ToolTip = "مرتجع مبيعات", ICommand = _salesView.Open_SalesReturnCommand });
+            AddAction(new AdministrationAction { Key = "SalesMan", Title = "إدارة المبيعات", ToolTip = "إدارة المبيعات", ICommand = _salesView.Open_SalesManagementCommand });
+            AddAction(new AdministrationAction { Key = "SalesReports", Title = "التقارير", ToolTip = "تقارير المبيعات", ICommand = _salesView.Open_SalesReportsCommand });
         }
 
         private void LoadAccountingActions()
@@ -475,13 +631,13 @@ namespace KATASystem_1_0.ViewModel
             AdministrationActions.Clear();
             if (_accountingView is null) return;
 
-            AdministrationActions.Add(new AdministrationAction { Key = "ChartOfAccounts", Title = "دليل الحسابات", ToolTip = "دليل الحسابات", ICommand = _accountingView.Open_ChartOfAccountsCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "JournalEntry", Title = "قيد اليومية", ToolTip = "قيد اليومية", ICommand = _accountingView.Open_JournalEntryCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "PaymentVoucher", Title = "سند صرف / قبض", ToolTip = "سندات الصرف والقبض", ICommand = _accountingView.Open_PaymentVoucherCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "JournalPosting", Title = "ترحيل القيود", ToolTip = "ترحيل القيود المالية", ICommand = _accountingView.Open_JournalPostingCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "DocsPosting", Title = "ترحيل الفواتير", ToolTip = "ترحيل الفواتير والمستندات", ICommand = _accountingView.Open_DocumentsPostingCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "StockPosting", Title = "ترحيل المخزون", ToolTip = "ترحيل الحركات المخزنية", ICommand = _accountingView.Open_StockMovementsPostingCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "FinReports", Title = "التقارير المالية", ToolTip = "التقارير المالية والحسابات الختامية", ICommand = _accountingView.Open_FinancialReportsCommand });
+            AddAction(new AdministrationAction { Key = "ChartOfAccounts", Title = "دليل الحسابات", ToolTip = "دليل الحسابات", ICommand = _accountingView.Open_ChartOfAccountsCommand });
+            AddAction(new AdministrationAction { Key = "JournalEntry", Title = "قيد اليومية", ToolTip = "قيد اليومية", ICommand = _accountingView.Open_JournalEntryCommand });
+            AddAction(new AdministrationAction { Key = "PaymentVoucher", Title = "سند صرف / قبض", ToolTip = "سندات الصرف والقبض", ICommand = _accountingView.Open_PaymentVoucherCommand });
+            AddAction(new AdministrationAction { Key = "JournalPosting", Title = "ترحيل القيود", ToolTip = "ترحيل القيود المالية", ICommand = _accountingView.Open_JournalPostingCommand });
+            AddAction(new AdministrationAction { Key = "DocsPosting", Title = "ترحيل الفواتير", ToolTip = "ترحيل الفواتير والمستندات", ICommand = _accountingView.Open_DocumentsPostingCommand });
+            AddAction(new AdministrationAction { Key = "StockPosting", Title = "ترحيل المخزون", ToolTip = "ترحيل الحركات المخزنية", ICommand = _accountingView.Open_StockMovementsPostingCommand });
+            AddAction(new AdministrationAction { Key = "FinReports", Title = "التقارير المالية", ToolTip = "التقارير المالية والحسابات الختامية", ICommand = _accountingView.Open_FinancialReportsCommand });
         }
 
         private void LoadSettingsActions()
@@ -489,13 +645,13 @@ namespace KATASystem_1_0.ViewModel
             AdministrationActions.Clear();
             if (_settingsView is null) return;
 
-            AdministrationActions.Add(new AdministrationAction { Key = "GeneralSettings", Title = "الإعدادات العامة", ICommand = _settingsView.Open_GeneralSettingsCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "Init", Title = "إدارة التهيئة", ICommand = _settingsView.Open_InitializationCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "AccSettings", Title = "إعدادات الحسابات", ICommand = _settingsView.Open_AccountingSettingsCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "WhSettings", Title = "إعدادات المستودعات", ICommand = _settingsView.Open_WarehouseSettingsCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "TradeSettings", Title = "المبيعات والمشتريات", ICommand = _settingsView.Open_SalesPurchasesSettingsCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "UsersPerm", Title = "المستخدمون والصلاحيات", ICommand = _settingsView.Open_UsersPermissionsCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "AuditLog", Title = "سجل العمليات", ICommand = _settingsView.Open_AuditLogCommand });
+            AddAction(new AdministrationAction { Key = "GeneralSettings", Title = "الإعدادات العامة", ICommand = _settingsView.Open_GeneralSettingsCommand });
+            AddAction(new AdministrationAction { Key = "Init", Title = "إدارة التهيئة", ICommand = _settingsView.Open_InitializationCommand });
+            AddAction(new AdministrationAction { Key = "AccSettings", Title = "إعدادات الحسابات", ICommand = _settingsView.Open_AccountingSettingsCommand });
+            AddAction(new AdministrationAction { Key = "WhSettings", Title = "إعدادات المستودعات", ICommand = _settingsView.Open_WarehouseSettingsCommand });
+            AddAction(new AdministrationAction { Key = "TradeSettings", Title = "المبيعات والمشتريات", ICommand = _settingsView.Open_SalesPurchasesSettingsCommand });
+            AddAction(new AdministrationAction { Key = "UsersPerm", Title = "المستخدمون والصلاحيات", ICommand = _settingsView.Open_UsersPermissionsCommand });
+            AddAction(new AdministrationAction { Key = "AuditLog", Title = "سجل العمليات", ICommand = _settingsView.Open_AuditLogCommand });
         }
 
         private void LoadDatabaseActions()
@@ -503,8 +659,8 @@ namespace KATASystem_1_0.ViewModel
             AdministrationActions.Clear();
             if (_databaseView is null) return;
 
-            AdministrationActions.Add(new AdministrationAction { Key = "DbConn", Title = "الاتصال بالقاعدة", ToolTip = "إعدادات الاتصال بقاعدة البيانات", ICommand = _databaseView.Open_DatabaseConnectionCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "DbMaint", Title = "إعدادات وصيانة القاعدة", ToolTip = "إدارة ملفات وصيانة قاعدة البيانات", ICommand = _databaseView.Open_DatabaseMaintenanceCommand });
+            AddAction(new AdministrationAction { Key = "DbConn", Title = "الاتصال بالقاعدة", ToolTip = "إعدادات الاتصال بقاعدة البيانات", ICommand = _databaseView.Open_DatabaseConnectionCommand });
+            AddAction(new AdministrationAction { Key = "DbMaint", Title = "إعدادات وصيانة القاعدة", ToolTip = "إدارة ملفات وصيانة قاعدة البيانات", ICommand = _databaseView.Open_DatabaseMaintenanceCommand });
         }
 
         private void LoadBackupActions()
@@ -512,8 +668,8 @@ namespace KATASystem_1_0.ViewModel
             AdministrationActions.Clear();
             if (_backupView is null) return;
 
-            AdministrationActions.Add(new AdministrationAction { Key = "BackupRestore", Title = "النسخ والاستعادة", ToolTip = "إنشاء واستعادة النسخ الاحتياطي", ICommand = _backupView.Open_BackupRestoreCommand });
-            AdministrationActions.Add(new AdministrationAction { Key = "BackupSettings", Title = "إعدادات النسخ الاحتياطي", ToolTip = "ضبط إعدادات وجدولة النسخ الاحتياطي", ICommand = _backupView.Open_BackupSettingsCommand });
+            AddAction(new AdministrationAction { Key = "BackupRestore", Title = "النسخ والاستعادة", ToolTip = "إنشاء واستعادة النسخ الاحتياطي", ICommand = _backupView.Open_BackupRestoreCommand });
+            AddAction(new AdministrationAction { Key = "BackupSettings", Title = "إعدادات النسخ الاحتياطي", ToolTip = "ضبط إعدادات وجدولة النسخ الاحتياطي", ICommand = _backupView.Open_BackupSettingsCommand });
         }
     }
 }
