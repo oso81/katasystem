@@ -206,7 +206,8 @@ namespace KATASystem_1_0_Data.Services
             totalTax = MoneyMath.RoundAmount(totalTax); net = MoneyMath.RoundAmount(net);
 
             // الاسترداد: نقدي وتحويل = استرداد كامل؛ آجل = المبلغ المكتوب (والباقي يخفض رصيد العميل)
-            var refunded = dto.PaymentMethod is PaymentMethod.Cash or PaymentMethod.Transfer
+            // فاتورة بدون عميل (بيع سريع): لا رصيد عميل يُخفض، فالاسترداد كامل دائماً
+            var refunded = dto.PaymentMethod is PaymentMethod.Cash or PaymentMethod.Transfer || customer == null
                 ? net : MoneyMath.RoundAmount(dto.RefundedAmount);
             if (refunded > net) throw new ValidationException("المبلغ المسترد أكبر من إجمالي المرتجع.");
             var balanceReduction = MoneyMath.RoundAmount(net - refunded);
