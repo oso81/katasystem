@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using KATASystem_1_0.ViewModel.Sales_VM;
@@ -65,22 +65,22 @@ namespace KATASystem_1_0.ViewModel
 
         public void Open_SalesInvoice()
         {
-            NavigateTo(new UC_Sales_Invoice_VM(), "فاتورة مبيعات", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Sales_Invoice_VM>(), "فاتورة مبيعات", showActionToolbar: true);
         }
 
         public void Open_QuickSale()
         {
-            NavigateTo(new UC_Quick_Sale_VM(), "بيع سريع", showActionToolbar: false);
+            NavigateTo(App.Services.GetRequiredService<UC_Quick_Sale_VM>(), "بيع سريع", showActionToolbar: true);
         }
 
         public void Open_SalesReturn()
         {
-            NavigateTo(new UC_Sales_Return_VM(), "مرتجع مبيعات", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Sales_Return_VM>(), "مرتجع مبيعات", showActionToolbar: true);
         }
 
         public void Open_SalesManagement()
         {
-            NavigateTo(new UC_Sales_Management_VM(), "إدارة المبيعات", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Sales_Management_VM>(), "إدارة المبيعات", showActionToolbar: true);
         }
 
         public void Open_SalesReports()

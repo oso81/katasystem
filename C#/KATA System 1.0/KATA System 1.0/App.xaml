@@ -191,7 +191,7 @@
             </DataTemplate>
 
             <DataTemplate DataType="{x:Type vms:UC_Quick_Sale_VM}">
-                <get3:UC_Quick_Sale/>
+                <get3:UC_Sales_Invoice/>
             </DataTemplate>
 
             <DataTemplate DataType="{x:Type vms:UC_Sales_Return_VM}">

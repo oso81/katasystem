@@ -1,4 +1,4 @@
-﻿using System.Runtime.InteropServices;
+using System.Runtime.InteropServices;
 using System.Windows;
 using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
@@ -145,6 +145,10 @@ namespace KATASystem_1_0
             services.AddSingleton<IPurchaseReturnService, PurchaseReturnService>();
             services.AddSingleton<ISalesService, SalesService>();
             services.AddSingleton<ISalesReturnService, SalesReturnService>();
+            services.AddTransient<KATASystem_1_0.ViewModel.Sales_VM.UC_Sales_Invoice_VM>();
+            services.AddTransient<KATASystem_1_0.ViewModel.Sales_VM.UC_Quick_Sale_VM>();
+            services.AddTransient<KATASystem_1_0.ViewModel.Sales_VM.UC_Sales_Return_VM>();
+            services.AddTransient<KATASystem_1_0.ViewModel.Sales_VM.UC_Sales_Management_VM>();
             services.AddTransient<UC_Rerurns_VM>();
             services.AddTransient<UC_Purchase_Invoice_VM>();
             services.AddTransient<UC_Procurement_Management_VM>();
