@@ -45,6 +45,7 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             _isAllItemStatus = true;
             _isAllStockStatus = true;
             _ = InitAsync();
+            LiveData.Register(this, static vm => _ = vm.RefreshAllAsync());
         }
 
         public IAsyncRelayCommand LoadItemsCommand { get; }
@@ -88,6 +89,17 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
         {
             if (ex is ValidationException) _msg.Show(ex.Message, "تحقق من البيانات", MessageType.Warning);
             else _msg.Show("حدث خطأ غير متوقع.", "إدارة الأصناف", MessageType.Error, details: ex.GetBaseException().Message);
+        }
+
+        private async Task RefreshAllAsync()
+        {
+            try
+            {
+                var cats = await _categories.GetAllAsync();
+                LiveData.Merge(Categories, cats, c => c.Id, SelectedCategory?.Id);
+                await LoadAsync();
+            }
+            catch { /* تحديث خلفي */ }
         }
 
         private async Task InitAsync()

@@ -78,6 +78,7 @@ namespace KATASystem_1_0.ViewModel
                 RecalcTotals();
             };
             _ = InitAsync();
+            LiveData.Register(this, static vm => _ = vm.RefreshLookupsAsync());
         }
 
         public IAsyncRelayCommand SaveCommand { get; }
@@ -143,6 +144,25 @@ namespace KATASystem_1_0.ViewModel
             GrandTotal = MoneyMath.RoundAmount(ReturnItems.Sum(r => r.LineTotal));
             if (FullRefundMethod && !_loading) RefundedAmount = GrandTotal;
             BalanceReduction = Math.Max(0, GrandTotal - RefundedAmount);
+        }
+
+        // تحديث القوائم (الموردون، المستودعات، الصناديق، فواتير المورد) بعد أي حفظ في أي شاشة، دون مسح ما أدخله المستخدم
+        private async Task RefreshLookupsAsync()
+        {
+            try
+            {
+                if (_loading) return;
+                var lk = await _lookupSvc.GetLookupsAsync();
+                LiveData.Merge(Suppliers, lk.Suppliers, s => s.Id, SelectedSupplier?.Id);
+                LiveData.Merge(Warehouses, lk.Warehouses, w => w.Id, SelectedWarehouse?.Id);
+                LiveData.Merge(CashBoxes, lk.CashBoxes, a => a.Id, SelectedCashBox?.Id);
+                if (SelectedSupplier != null)
+                {
+                    var opts = await _svc.GetInvoiceOptionsAsync(SelectedSupplier.Id);
+                    LiveData.Merge(PurchaseInvoices, opts, o => o.Id, SelectedPurchaseInvoice?.Id);
+                }
+            }
+            catch { /* تحديث خلفي: لا نزعج المستخدم برسالة */ }
         }
 
         private async Task InitAsync()

@@ -76,6 +76,7 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             RemoveBarcodeRowCommand = new RelayCommand(RemoveBarcodeRow);
             TaxRates = new() { 0m, 5m, 10m, 15m, 20m };
             _ = LoadAsync(null);
+            LiveData.Register(this, static vm => _ = vm.SafeReloadCombosAsync());
         }
 
         // ===== أوامر شريط الأدوات الموحد =====
@@ -150,6 +151,8 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             }
             catch (Exception ex) { Fail(ex); }
         }
+
+        private async Task SafeReloadCombosAsync() { try { await ReloadCombosAsync(); } catch { } }
 
         private async Task ReloadCombosAsync()
         {

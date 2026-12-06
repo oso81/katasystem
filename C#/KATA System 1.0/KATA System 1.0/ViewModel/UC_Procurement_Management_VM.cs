@@ -58,6 +58,7 @@ namespace KATASystem_1_0.ViewModel
             StatusOptions.Add(All); foreach (var s in PurchaseLabels.StatusNames) StatusOptions.Add(s);
             SelectedPaymentMethod = All; SelectedStatus = All;
             _ = InitAsync();
+            LiveData.Register(this, static vm => _ = vm.RefreshAllAsync());
         }
 
         public IAsyncRelayCommand LoadInvoicesCommand { get; }
@@ -89,6 +90,22 @@ namespace KATASystem_1_0.ViewModel
         {
             if (ex is ValidationException) _msg.Show(ex.Message, "تحقق من البيانات", MessageType.Warning);
             else _msg.Show("حدث خطأ غير متوقع.", "إدارة المشتريات", MessageType.Error, details: ex.GetBaseException().Message);
+        }
+
+        // إعادة قراءة القوائم والجدول بعد أي حفظ أو اعتماد، مع بقاء الفلاتر كما هي
+        private async Task RefreshAllAsync()
+        {
+            try
+            {
+                if (!_ready) return;
+                var lk = await _svc.GetLookupsAsync();
+                var sup = new List<Supplier> { Suppliers[0] }; sup.AddRange(lk.Suppliers);
+                var wh = new List<Warehouse> { Warehouses[0] }; wh.AddRange(lk.Warehouses);
+                LiveData.Merge(Suppliers, sup, s => s.Id, SelectedSupplier?.Id);
+                LiveData.Merge(Warehouses, wh, w => w.Id, SelectedWarehouse?.Id);
+                await LoadAsync();
+            }
+            catch { /* تحديث خلفي */ }
         }
 
         private async Task InitAsync()

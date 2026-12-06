@@ -47,6 +47,7 @@ namespace KATASystem_1_0.ViewModel
             PreviousCommand = new RelayCommand(() => Go(-1));
             SearchCommand = new RelayCommand(JumpToSearch);
             _ = LoadAsync(null);
+            LiveData.Register(this, static vm => _ = vm.LoadAsync(vm.SelectedSuppliers?.Id));
         }
 
         // ===== أوامر شريط الأدوات الموحد =====

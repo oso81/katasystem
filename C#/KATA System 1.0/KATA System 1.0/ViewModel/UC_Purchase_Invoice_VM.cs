@@ -81,6 +81,7 @@ namespace KATASystem_1_0.ViewModel
                 RecalcTotals();
             };
             _ = InitAsync();
+            LiveData.Register(this, static vm => _ = vm.RefreshLookupsAsync());
         }
 
         // ---- الأوامر (أسماء الشريط العلوي: New/Save/Delete/First/Previous/Next/Last/Search) ----
@@ -171,6 +172,23 @@ namespace KATASystem_1_0.ViewModel
             GrandTotal = MoneyMath.RoundAmount(InvoiceItems.Sum(r => r.LineTotal));
             if (FullyPaidMethod && !_loading) PaidAmount = GrandTotal;
             RemainingAmount = Math.Max(0, GrandTotal - PaidAmount);
+        }
+
+        // تحديث القوائم بعد أي حفظ في أي شاشة (مورد جديد، صنف جديد...) دون مسح الفاتورة الجارية
+        private async Task RefreshLookupsAsync()
+        {
+            try
+            {
+                if (_loading) return;
+                var lk = await _svc.GetLookupsAsync();
+                var items = await _svc.GetItemChoicesAsync();
+                _items = items;
+                LiveData.Merge(Suppliers, lk.Suppliers, s => s.Id, SelectedSupplier?.Id);
+                LiveData.Merge(Warehouses, lk.Warehouses, w => w.Id, SelectedWarehouse?.Id);
+                LiveData.Merge(CashBoxes, lk.CashBoxes, a => a.Id, SelectedCashBox?.Id);
+                LiveData.Merge(ItemChoices, items, i => i.Id, null);
+            }
+            catch { /* تحديث خلفي: لا نزعج المستخدم برسالة */ }
         }
 
         private async Task InitAsync()

@@ -60,6 +60,8 @@ namespace KATASystem_1_0_Data.Services
         public async Task LogAsync(AuditAction action, string? screenKey, string? entityName, string? entityId,
                                    string? oldValues = null, string? newValues = null, string? notes = null, bool force = false)
         {
+            // كل عملية تعديل تمرّ من هنا: نُعلن تغيّر البيانات للشاشات المفتوحة (حتى لو كان سجل التدقيق مغلقاً)
+            if (action != AuditAction.Login && action != AuditAction.LoginFailed) DataChangeHub.Publish(entityName);
             await using var db = await _factory.CreateDbContextAsync();
             var enabled = await db.CompanySettings.AsNoTracking().Select(c => c.EnableAuditLog).FirstOrDefaultAsync();
             if (!enabled && !force) return;
