@@ -62,7 +62,7 @@ namespace KATASystem_1_0.ViewModel
 
         public void Open_Purchase_Invoice()
         {
-            NavigateTo(new UC_Purchase_Invoice_VM(), "فاتورة شراء", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Purchase_Invoice_VM>(), "فاتورة شراء", showActionToolbar: true);
         }
 
         public void Open_Rerchas()
@@ -72,7 +72,7 @@ namespace KATASystem_1_0.ViewModel
 
         public void Open_Procurement_Management()
         {
-            NavigateTo(new UC_Procurement_Management_VM(), "إدارة المشتريات", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Procurement_Management_VM>(), "إدارة المشتريات", showActionToolbar: true);
         }
 
         public void Open_Procurement_Reports()

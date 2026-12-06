@@ -119,7 +119,7 @@
                 <TextBlock Grid.Row="4" Grid.Column="3" Text="الحالة"
                            Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="4" Grid.Column="4" Style="{StaticResource CompactComboBoxStyle}"
-                          ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatus}"/>
+                          ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatus}" IsEnabled="False"/>
 
                 <TextBlock Grid.Row="4" Grid.Column="6" Text="البيان"
                            Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -168,6 +168,50 @@
             </Grid>
         </Border>
 
+        <!-- شريط إضافة الأصناف: باركود/رقم الصنف (Enter) أو اختيار الصنف والوحدة والكمية -->
+        <Border DockPanel.Dock="Top"
+                Background="{DynamicResource PageBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,6"
+                Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.2*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="70"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0" Style="{StaticResource CompactTextBoxStyle}"
+                         Tag="باركود أو رقم الصنف ثم Enter"
+                         Text="{Binding BarcodeInput, UpdateSourceTrigger=PropertyChanged}">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding AddByBarcodeCommand}"/>
+                    </TextBox.InputBindings>
+                </TextBox>
+                <ComboBox Grid.Column="2" Style="{StaticResource CompactComboBoxStyle}"
+                          ItemsSource="{Binding ItemChoices}" SelectedItem="{Binding PickedItem}" DisplayMemberPath="Name"/>
+                <ComboBox Grid.Column="4" Style="{StaticResource CompactComboBoxStyle}"
+                          ItemsSource="{Binding PickedUnits}" SelectedItem="{Binding PickedUnit}" DisplayMemberPath="Unit.Name"/>
+                <TextBox Grid.Column="6" Style="{StaticResource CompactTextBoxStyle}"
+                         Text="{Binding PickedQuantity, UpdateSourceTrigger=PropertyChanged}"/>
+                <Button Grid.Column="8" Height="32" MinWidth="75" Padding="8,0"
+                        Style="{StaticResource KataPrimaryButton}"
+                        Command="{Binding AddPickedItemCommand}" Content="+ إضافة"/>
+                <Button Grid.Column="10" Height="32" MinWidth="95" Padding="8,0"
+                        Style="{StaticResource KataSecondaryButton}"
+                        Command="{Binding RemoveSelectedLinesCommand}" Content="حذف المحدد"/>
+            </Grid>
+        </Border>
+
         <!-- =============================================================== -->
         <!-- 2. ملخص الإجماليات المالية (مثبت دائماً في الأسفل - Bottom)      -->
         <!-- =============================================================== -->
@@ -198,7 +242,7 @@
                     <TextBlock Text="قبل الخصم" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
                     <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
                              IsReadOnly="True" IsTabStop="False"
-                             Text="{Binding SubtotalBeforeDiscount, StringFormat=N0, Mode=OneWay}"/>
+                             Text="{Binding SubtotalBeforeDiscount, StringFormat=N2, Mode=OneWay}"/>
                 </StackPanel>
 
                 <!-- 2. إجمالي الخصم -->
@@ -206,7 +250,7 @@
                     <TextBlock Text="إجمالي الخصم" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
                     <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
                              IsReadOnly="True" IsTabStop="False"
-                             Text="{Binding TotalDiscount, StringFormat=N0, Mode=OneWay}"/>
+                             Text="{Binding TotalDiscount, StringFormat=N2, Mode=OneWay}"/>
                 </StackPanel>
 
                 <!-- 3. إجمالي الضريبة -->
@@ -214,14 +258,14 @@
                     <TextBlock Text="إجمالي الضريبة" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
                     <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
                              IsReadOnly="True" IsTabStop="False"
-                             Text="{Binding TotalTax, StringFormat=N0, Mode=OneWay}"/>
+                             Text="{Binding TotalTax, StringFormat=N2, Mode=OneWay}"/>
                 </StackPanel>
 
                 <!-- 4. الإجمالي النهائي -->
                 <StackPanel Grid.Column="6">
                     <TextBlock Text="الإجمالي النهائي" Foreground="{DynamicResource PrimaryBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,2"/>
                     <Border Height="32" Background="{DynamicResource PrimaryBrush}" CornerRadius="6" Padding="10,0">
-                        <TextBlock Text="{Binding GrandTotal, StringFormat=N0, Mode=OneWay}"
+                        <TextBlock Text="{Binding GrandTotal, StringFormat=N2, Mode=OneWay}"
                                    Foreground="#FFFFFF" FontSize="14" FontWeight="Bold"
                                    VerticalAlignment="Center" HorizontalAlignment="Left"/>
                     </Border>
@@ -232,7 +276,7 @@
                     <TextBlock Text="المبلغ المدفوع" Foreground="{DynamicResource SuccessBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,2"/>
                     <TextBox Style="{StaticResource CompactTextBoxStyle}"
                              Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" FontSize="13"
-                             Text="{Binding PaidAmount, StringFormat=N0, UpdateSourceTrigger=PropertyChanged}"/>
+                             Text="{Binding PaidAmount, StringFormat=N2, UpdateSourceTrigger=PropertyChanged}"/>
                 </StackPanel>
 
                 <!-- 6. المتبقي -->
@@ -241,7 +285,7 @@
                     <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
                              Foreground="{DynamicResource DangerBrush}" FontWeight="Bold"
                              IsReadOnly="True" IsTabStop="False"
-                             Text="{Binding RemainingAmount, StringFormat=N0, Mode=OneWay}"/>
+                             Text="{Binding RemainingAmount, StringFormat=N2, Mode=OneWay}"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -260,7 +304,10 @@
                           RowHeight="40"
                           ColumnHeaderHeight="40"
                           ItemsSource="{Binding InvoiceItems}"
-                          SelectedItem="{Binding SelectedInvoiceItem}">
+                          SelectedItem="{Binding SelectedInvoiceItem}"
+                          IsReadOnly="{Binding IsReadOnlyDocument}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False">
                     <DataGrid.Columns>
                         <!-- عمود التحديد -->
                         <DataGridTemplateColumn Width="44" CanUserSort="False">
@@ -280,6 +327,7 @@
 
                         <DataGridTextColumn Header="الباركود"
                                             Binding="{Binding Barcode}"
+                                            IsReadOnly="True"
                                             Width="140">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
@@ -291,6 +339,7 @@
 
                         <DataGridTextColumn Header="الصنف"
                                             Binding="{Binding ItemName}"
+                                            IsReadOnly="True"
                                             Width="2.2*">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
@@ -304,6 +353,7 @@
 
                         <DataGridTextColumn Header="الوحدة"
                                             Binding="{Binding UnitName}"
+                                            IsReadOnly="True"
                                             Width="85">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
@@ -325,7 +375,8 @@
                         </DataGridTextColumn>
 
                         <DataGridTextColumn Header="الكمية المستلمة"
-                                            Binding="{Binding ReceivedQuantity}"
+                                            Binding="{Binding ReceivedQuantity, Mode=OneWay}"
+                                            IsReadOnly="True"
                                             Width="105">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
@@ -336,7 +387,7 @@
                         </DataGridTextColumn>
 
                         <DataGridTextColumn Header="سعر الوحدة"
-                                            Binding="{Binding UnitPrice, StringFormat=N0}"
+                                            Binding="{Binding UnitPrice, StringFormat=N2}"
                                             Width="105">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
@@ -347,7 +398,7 @@
                         </DataGridTextColumn>
 
                         <DataGridTextColumn Header="الخصم"
-                                            Binding="{Binding Discount, StringFormat=N0}"
+                                            Binding="{Binding Discount, StringFormat=N2}"
                                             Width="85">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
@@ -358,7 +409,7 @@
                         </DataGridTextColumn>
 
                         <DataGridTextColumn Header="الضريبة"
-                                            Binding="{Binding Tax, StringFormat=N0}"
+                                            Binding="{Binding Tax, StringFormat=N2}"
                                             Width="85">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
@@ -369,7 +420,7 @@
                         </DataGridTextColumn>
 
                         <DataGridTextColumn Header="الاجمالي"
-                                            Binding="{Binding LineTotal, StringFormat=N0}"
+                                            Binding="{Binding LineTotal, StringFormat=N2, Mode=OneWay}"
                                             Width="115"
                                             IsReadOnly="True">
                             <DataGridTextColumn.ElementStyle>
