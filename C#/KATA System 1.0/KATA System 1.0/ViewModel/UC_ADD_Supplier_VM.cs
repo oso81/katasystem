@@ -21,7 +21,7 @@ namespace KATASystem_1_0.ViewModel
     }
 
     /// <summary>بطاقة المورد: إضافة وتعديل مع ربط/إنشاء الحساب المحاسبي</summary>
-    public partial class UC_ADD_Supplier_VM : ObservableObject
+    public partial class UC_ADD_Supplier_VM : ObservableObject, ICardHost
     {
         private readonly ISupplierService _suppliers;
         private readonly IMessageService _msg;
@@ -33,6 +33,7 @@ namespace KATASystem_1_0.ViewModel
             _ = InitAsync(null);
         }
 
+        public Action? CloseRequested { get; set; }
         public IAsyncRelayCommand AddSupplierCommand { get; }
 
         [ObservableProperty] private SupplierForm _selectedSuppliers = new();
@@ -103,7 +104,9 @@ namespace KATASystem_1_0.ViewModel
                 _msg.Show(done, "بطاقة المورد", MessageType.Information);
                 if (result.Warning != null) _msg.Show(result.Warning, "تنبيه الحساب المرتبط", MessageType.Warning);
 
-                SelectedSuppliers = new SupplierForm();   // جاهز لإدخال مورد جديد
+                // تعديل سجل: تُغلق النافذة بعد الحفظ. إضافة: تُفرَّغ البطاقة لإدخال متتابع
+                if (f.Id != 0 && CloseRequested != null) { CloseRequested(); return; }
+                SelectedSuppliers = new SupplierForm();
                 SaveButtonText = "+ إضافة المورد";
             }
             catch (Exception ex) { Fail(ex); }

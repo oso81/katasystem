@@ -21,7 +21,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
     }
 
     /// <summary>بطاقة العميل: إضافة وتعديل مع ربط/إنشاء الحساب المحاسبي</summary>
-    public partial class UC_Add_Customer_VM : ObservableObject
+    public partial class UC_Add_Customer_VM : ObservableObject, ICardHost
     {
         private readonly ICustomerService _customers;
         private readonly IMessageService _msg;
@@ -32,6 +32,8 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             AddCustomerCommand = new AsyncRelayCommand(SaveAsync);
             _ = InitAsync(null);
         }
+
+        public Action? CloseRequested { get; set; }
 
         public IAsyncRelayCommand AddCustomerCommand { get; }
 
@@ -103,7 +105,8 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 _msg.Show(done, "بطاقة العميل", MessageType.Information);
                 if (result.Warning != null) _msg.Show(result.Warning, "تنبيه الحساب المرتبط", MessageType.Warning);
 
-                SelectedCustomer = new CustomerForm();   // جاهز لإدخال عميل جديد
+                if (f.Customer_ID != 0 && CloseRequested != null) { CloseRequested(); return; }
+                SelectedCustomer = new CustomerForm();
                 SaveButtonText = "+ إضافة العميل";
             }
             catch (Exception ex) { Fail(ex); }

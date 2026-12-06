@@ -157,25 +157,32 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         }
 
         // ===== فتح بطاقة العميل =====
-        private void NavigateToCard(UC_Add_Customer_VM card, string title)
-        {
-            WeakReferenceMessenger.Default.Send(new ChangeTitleMessag(title) { Source = this });
-            WeakReferenceMessenger.Default.Send(new ToolbarMessage(false, card) { Source = this });
-        }
-
+        // البطاقة تُفتح في نافذتها الخاصة وتبقى شاشة الإدارة كما هي
         private void OpenAddCard()
         {
-            var card = App.Services.GetRequiredService<UC_Add_Customer_VM>();
-            NavigateToCard(card, "إضافة عميل");
+            try
+            {
+                MainViewModel.OpenCardWindow("AddCustomer", "Sales", "إضافة عميل",
+                    () => App.Services.GetRequiredService<UC_Add_Customer_VM>());
+            }
+            catch (Exception ex) { Fail(ex); }
         }
 
         private void OpenEditCard()
         {
             var row = SelectedCustomer ?? Customers.FirstOrDefault(r => r.IsSelected);
             if (row == null) { _msg.Show("اختر عميلاً من القائمة أولاً.", "إدارة العملاء", MessageType.Warning); return; }
-            var card = App.Services.GetRequiredService<UC_Add_Customer_VM>();
-            _ = card.LoadForEditAsync(row.Id);
-            NavigateToCard(card, "تعديل عميل");
+            try
+            {
+                int id = row.Id;
+                MainViewModel.OpenCardWindow($"EditCustomer:{id}", "Sales", "تعديل عميل", () =>
+                {
+                    var card = App.Services.GetRequiredService<UC_Add_Customer_VM>();
+                    _ = card.LoadForEditAsync(id);
+                    return card;
+                });
+            }
+            catch (Exception ex) { Fail(ex); }
         }
 
         // ===== الحذف =====

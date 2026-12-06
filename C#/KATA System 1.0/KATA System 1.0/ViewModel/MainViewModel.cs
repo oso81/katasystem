@@ -1,4 +1,4 @@
-﻿﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿﻿﻿﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using KATASystem_1_0.Core.Models;
@@ -330,6 +330,55 @@ namespace KATASystem_1_0.ViewModel
                 }
             });
         }
+
+        /// <summary>
+        /// يفتح بطاقة (إضافة/تعديل) في نافذتها الخاصة بدل استبدال شاشة الإدارة.
+        /// المفتاح يمنع التكرار: نفس البطاقة المفتوحة تُفعَّل بدل فتح نسخة ثانية.
+        /// </summary>
+        public static void OpenCardWindow(string cardKey, string moduleKey, string title, Func<object> factory)
+        {
+            if (!CanOpenModule(moduleKey)) { DenyAccess(ModuleTitleOf(moduleKey)); return; }
+            if (!_openInstances.Any(x => ReferenceEquals(x.Window, Application.Current?.MainWindow)) &&
+                Application.Current?.MainWindow?.DataContext is MainViewModel primary)
+                _openInstances.Insert(0, (primary, Application.Current.MainWindow));
+            CleanupClosedInstances();
+
+            var existing = _openInstances.FirstOrDefault(x =>
+                string.Equals(x.ViewModel._currentScreenKey, cardKey, StringComparison.OrdinalIgnoreCase));
+            if (existing.Window != null)
+            {
+                if (existing.Window.WindowState == WindowState.Minimized) existing.Window.WindowState = WindowState.Normal;
+                existing.Window.Activate();
+                return;
+            }
+
+            object card = factory();
+            if (!CanOpenScreenVm(card)) { DenyAccess(title); return; }
+
+            var host = new MainViewModel(isSecondary: true);
+            host.OpenInNewMainWindow(cardKey, vm =>
+            {
+                switch (moduleKey)
+                {
+                    case "Suppliers": vm.EnterSuppInternal(); break;
+                    case "Sales": vm.EnterSaleInternal(); break;
+                    case "Warehouse": vm.EnterWHInternal(); break;
+                    case "Accounting": vm.EnterAccountingInternal(); break;
+                    default: break;
+                }
+                vm._activeNavigationTarget_Set();
+                vm._currentScreenKey = cardKey;
+                vm.CurrentViewModel = card;
+                vm.IsActionToolbarVisible = false;
+                vm.ActiveToolbarVM = null;
+                vm.Title = title;
+                vm.CurrentSubScreenTitle = title;
+                if (card is ICardHost ch) ch.CloseRequested = () => vm.RequestClose?.Invoke();
+            });
+        }
+
+        private void _activeNavigationTarget_Set() => _activeNavigationTarget = this;
+
 
         private void OpenInNewMainWindow(string screenKey, Action<MainViewModel> configureNewVM)
         {

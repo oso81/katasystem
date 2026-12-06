@@ -195,16 +195,15 @@ namespace KATASystem_1_0.ViewModel
         }
 
         // ===== فتح بطاقة المورد =====
-        private void NavigateToCard(UC_ADD_Supplier_VM card, string title)
-        {
-            WeakReferenceMessenger.Default.Send(new ChangeTitleMessag(title) { Source = this });
-            WeakReferenceMessenger.Default.Send(new ToolbarMessage(false, card) { Source = this });
-        }
-
+        // البطاقة تُفتح في نافذتها الخاصة وتبقى شاشة الإدارة كما هي
         private void OpenAddCard()
         {
-            var card = App.Services.GetRequiredService<UC_ADD_Supplier_VM>();
-            NavigateToCard(card, "إضافة مورد");
+            try
+            {
+                MainViewModel.OpenCardWindow("AddSupplier", "Suppliers", "إضافة مورد",
+                    () => App.Services.GetRequiredService<UC_ADD_Supplier_VM>());
+            }
+            catch (Exception ex) { Fail(ex); }
         }
 
         private void OpenEditCard()
@@ -213,9 +212,13 @@ namespace KATASystem_1_0.ViewModel
             if (row == null) { _msg.Show("اختر مورداً من القائمة أولاً.", "إدارة الموردين", MessageType.Warning); return; }
             try
             {
-                var card = App.Services.GetRequiredService<UC_ADD_Supplier_VM>();
-                _ = card.LoadForEditAsync(row.Id);
-                NavigateToCard(card, "تعديل مورد");
+                int id = row.Id;
+                MainViewModel.OpenCardWindow($"EditSupplier:{id}", "Suppliers", "تعديل مورد", () =>
+                {
+                    var card = App.Services.GetRequiredService<UC_ADD_Supplier_VM>();
+                    _ = card.LoadForEditAsync(id);
+                    return card;
+                });
             }
             catch (Exception ex) { Fail(ex); }
         }
