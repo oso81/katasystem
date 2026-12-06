@@ -142,6 +142,8 @@ namespace KATASystem_1_0
             services.AddSingleton<ISupplierService, SupplierService>();
             services.AddSingleton<ICustomerService, CustomerService>();
             services.AddSingleton<IPurchaseService, PurchaseService>();
+            services.AddSingleton<IPurchaseReturnService, PurchaseReturnService>();
+            services.AddTransient<UC_Rerurns_VM>();
             services.AddTransient<UC_Purchase_Invoice_VM>();
             services.AddTransient<UC_Procurement_Management_VM>();
             services.AddTransient<UC_ADD_Supplier_VM>();

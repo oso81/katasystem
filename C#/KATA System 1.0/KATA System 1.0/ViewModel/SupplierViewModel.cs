@@ -67,7 +67,7 @@ namespace KATASystem_1_0.ViewModel
 
         public void Open_Rerchas()
         {
-            NavigateTo(new UC_Rerurns_VM(), "مرتجع مشتريات", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Rerurns_VM>(), "مرتجع مشتريات", showActionToolbar: true);
         }
 
         public void Open_Procurement_Management()
