@@ -145,6 +145,8 @@ namespace KATASystem_1_0_Data.Services
             var notes = (dto.Notes ?? string.Empty).Trim();
             if (reference.Length > 50) throw new ValidationException("مرجع الفاتورة لا يزيد عن 50 خانة.");
             if (notes.Length > 500) throw new ValidationException("البيان لا يزيد عن 500 خانة.");
+            if (dto.Date.Date > DateTime.Today) throw new ValidationException("لا يمكن أن يكون تاريخ الفاتورة في المستقبل.");
+            if (!isNew && dto.RowVersion == null) throw new ValidationException("أعد فتح الفاتورة قبل الحفظ.");
             if (dto.SupplierId <= 0) throw new ValidationException("اختر المورد.");
             if (dto.WarehouseId <= 0) throw new ValidationException("اختر المستودع.");
             if (dto.CurrencyId <= 0) throw new ValidationException("اختر العملة.");
@@ -214,6 +216,8 @@ namespace KATASystem_1_0_Data.Services
                     ?? throw new ValidationException("الصندوق المختار غير موجود.");
                 if (cashBox.AccountType != AccountType.Sub || !cashBox.IsActive || cashBox.IsSuspended)
                     throw new ValidationException("الصندوق المختار يجب أن يكون حساباً فرعياً نشطاً.");
+                if (cashBox.CurrencyId != null && cashBox.CurrencyId != dto.CurrencyId)
+                    throw new ValidationException("عملة الصندوق المختار تختلف عن عملة الفاتورة.");
             }
 
             // ---- شروط الاعتماد ----
@@ -221,7 +225,11 @@ namespace KATASystem_1_0_Data.Services
             if (post)
             {
                 st = await db.AccountingSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Id == 1, ct);
+                if (net <= 0) throw new ValidationException("لا يمكن اعتماد فاتورة إجماليها صفر.");
                 if (supplier.AccountId == null) throw new ValidationException("المورد غير مربوط بحساب. اربطه من بطاقة المورد قبل الاعتماد.");
+                var supAcc = await db.Accounts.AsNoTracking().FirstAsync(a => a.Id == supplier.AccountId, ct);
+                if (supAcc.CurrencyId != null && supAcc.CurrencyId != dto.CurrencyId)
+                    throw new ValidationException("عملة حساب المورد تختلف عن عملة الفاتورة.");
                 var invId = st?.InventoryAccountId ?? throw new ValidationException("حساب المخزون غير مضبوط في إعدادات الحسابات.");
                 var accIds = new List<int> { invId, supplier.AccountId.Value };
                 if (totalTax > 0) accIds.Add(st.InputTaxAccountId ?? throw new ValidationException("حساب ضريبة المدخلات غير مضبوط في إعدادات الحسابات."));
@@ -231,7 +239,7 @@ namespace KATASystem_1_0_Data.Services
 
             // الرقم يُحجز مرة واحدة عند أول حفظ (قد يُترك فراغ في الترقيم لو فشل الحفظ بعده)
             var docNumber = isNew ? await _seq.NextNumberAsync(DocumentType.PurchaseInvoice, ct) : string.Empty;
-            string? jeNumber = post ? await _seq.NextNumberAsync(DocumentType.JournalEntry, ct) : null;
+            string? jeNumber = null;
 
             var strategy = db.Database.CreateExecutionStrategy();
             try
@@ -240,6 +248,12 @@ namespace KATASystem_1_0_Data.Services
                 {
                     db.ChangeTracker.Clear();
                     await using var tx = await db.Database.BeginTransactionAsync(ct);
+                    if (post)
+                    {
+                        // القفل أول تعليمة في المعاملة (قبل أي كتابة) لتفادي تشابك الأقفال مع شاشات أخرى
+                        await db.Database.ExecuteSqlRawAsync("DECLARE @r int; EXEC @r = sp_getapplock @Resource = N'KATA_Stock', @LockMode = N'Exclusive', @LockOwner = N'Transaction', @LockTimeout = 10000; IF @r < 0 THROW 50003, N'تعذر الحصول على قفل المخزون، أعد المحاولة.', 1;", ct);
+                        jeNumber = await _seq.NextNumberAsync(DocumentType.JournalEntry, ct);
+                    }
 
                     PurchaseInvoice inv;
                     string? old = null;
@@ -287,9 +301,6 @@ namespace KATASystem_1_0_Data.Services
 
                     if (post)
                     {
-                        // قفل المخزون على مستوى المعاملة: يمنع تعارض مستخدمين يعدلان نفس الرصيد
-                        await db.Database.ExecuteSqlRawAsync("DECLARE @r int; EXEC @r = sp_getapplock @Resource = N'KATA_Stock', @LockMode = N'Exclusive', @LockOwner = N'Transaction', @LockTimeout = 10000; IF @r < 0 THROW 50003, N'تعذر الحصول على قفل المخزون، أعد المحاولة.', 1;", ct);
-
                         // 1) حركات المخزون والأرصدة (بالوحدة الأساسية)
                         foreach (var g in inv.Lines.GroupBy(l => l.ItemId))
                         {
@@ -307,7 +318,7 @@ namespace KATASystem_1_0_Data.Services
                                 DocumentId = inv.Id, DocumentNumber = inv.DocumentNumber, MovementDate = inv.DocumentDate
                             });
                             var iu = await db.ItemUnits.FirstAsync(u => u.Id == l.ItemUnitId, ct);
-                            iu.LastPurchasePrice = MoneyMath.RoundPrice(l.UnitPrice * rate);
+                            if (l.UnitPrice > 0) iu.LastPurchasePrice = MoneyMath.RoundPrice(l.UnitPrice * rate);
                         }
 
                         // 2) القيد المحاسبي: من ح/ المخزون (بعد الخصم) + ضريبة المدخلات ... إلى ح/ المورد (المتبقي) + الصندوق (المدفوع)
@@ -330,8 +341,8 @@ namespace KATASystem_1_0_Data.Services
                             DebitLocal = dLocal, DebitForeign = dForeign, CreditLocal = cLocal, CreditForeign = cForeign,
                             SupplierId = supId, Description = desc
                         };
-                        je.Lines.Add(L(st!.InventoryAccountId!.Value, localInventory, MoneyMath.RoundAmount(net - totalTax), 0, 0, null, "مخزون - مشتريات"));
-                        if (totalTax > 0) je.Lines.Add(L(st.InputTaxAccountId!.Value, localTax, totalTax, 0, 0, null, "ضريبة مدخلات"));
+                        if (localInventory > 0) je.Lines.Add(L(st!.InventoryAccountId!.Value, localInventory, MoneyMath.RoundAmount(net - totalTax), 0, 0, null, "مخزون - مشتريات"));
+                        if (totalTax > 0) je.Lines.Add(L(st!.InputTaxAccountId!.Value, localTax, totalTax, 0, 0, null, "ضريبة مدخلات"));
                         if (localRemain > 0 || remaining > 0) je.Lines.Add(L(supplier.AccountId!.Value, 0, 0, localRemain, remaining, supplier.Id, $"مورد: {supplier.Name}"));
                         if (paid > 0) je.Lines.Add(L(cashBox!.Id, 0, 0, localPaid, paid, null, "دفعة نقدية للمورد"));
                         db.JournalEntries.Add(je);

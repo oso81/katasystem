@@ -512,6 +512,10 @@
                                        Foreground="{DynamicResource PrimaryBrush}"
                                        FontSize="12.5"
                                        FontWeight="Bold"/>
+                            <TextBlock Text="  (آخر 1000 فاتورة كحد أقصى)"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       FontSize="11.5"
+                                       VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
                 </Grid>
