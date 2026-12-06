@@ -298,6 +298,7 @@ namespace KATASystem_1_0_Data.Services
                 await db.SaveChangesAsync(ct);
                 await EnsureAdminRemainsAsync(db, ct);
                 await tx.CommitAsync(ct);
+                DataChangeHub.Publish(null);   // بعد تثبيت المعاملة فعلياً
                 await _audit.LogAsync(u.Id == 0 ? AuditAction.Create : AuditAction.Update, Screen, nameof(User), entity.Id.ToString(),
                     notes: $"{entity.UserName} / دور {u.RoleId} / نشط={entity.IsActive}");
                 return entity.Id;
@@ -375,6 +376,7 @@ namespace KATASystem_1_0_Data.Services
                 await db.SaveChangesAsync(ct);
                 await EnsureAdminRemainsAsync(db, ct);
                 await tx.CommitAsync(ct);
+                DataChangeHub.Publish(null);   // بعد تثبيت المعاملة فعلياً
             });
             await _audit.LogAsync(AuditAction.Update, Screen, nameof(RolePermission), roleId.ToString(), notes: "تعديل صلاحيات الدور", force: true);
             // إذا تغيّر دور المستخدم الحالي، حدّث صلاحياته فوراً

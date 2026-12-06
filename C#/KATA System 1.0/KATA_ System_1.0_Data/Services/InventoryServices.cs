@@ -115,6 +115,7 @@ namespace KATASystem_1_0_Data.Services
 
                 await db.SaveChangesAsync(ct);
                 await tx.CommitAsync(ct);
+                DataChangeHub.Publish(null);   // بعد تثبيت المعاملة فعلياً
                 await _audit.LogAsync(input.Id == 0 ? AuditAction.Create : AuditAction.Update, Screen, nameof(Warehouse), entity.Id.ToString(), old,
                     JsonSerializer.Serialize(new { entity.Code, entity.Name, entity.IsDefault, entity.IsActive }));
                 return entity.Id;
@@ -437,6 +438,7 @@ namespace KATASystem_1_0_Data.Services
                     throw new ValidationException("حفظ مستخدم آخر تعديلاً على هذا الصنف أثناء عملك. أعد فتح البطاقة وحاول مجدداً.");
                 }
                 await tx.CommitAsync(ct);
+                DataChangeHub.Publish(null);   // بعد تثبيت المعاملة فعلياً
                 await _audit.LogAsync(input.Id == 0 ? AuditAction.Create : AuditAction.Update, Screen, nameof(Item), entity.Id.ToString(), old,
                     JsonSerializer.Serialize(new { entity.Code, entity.Name, entity.CategoryId, entity.IsActive, Units = inUnits.Count, Barcodes = barcodes.Count }));
                 return entity.Id;

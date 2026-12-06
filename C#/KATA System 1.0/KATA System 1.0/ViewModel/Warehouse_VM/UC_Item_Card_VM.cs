@@ -161,11 +161,12 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             var units = await _units.GetAllAsync();
             var catId = SelectedCategory?.Id;
             var whId = SelectedWarehouse?.Id;
-            Categories.Clear(); foreach (var c in cats) Categories.Add(c);
-            Warehouses.Clear(); foreach (var w in whs) Warehouses.Add(w);
-            AvailableUnits.Clear(); foreach (var u in units.Where(u => u.IsActive)) AvailableUnits.Add(u);
-            SelectedCategory = Categories.FirstOrDefault(c => c.Id == catId);
-            SelectedWarehouse = Warehouses.FirstOrDefault(w => w.Id == whId);
+            // دمج في المكان: لا Clear، فلا يصبح العنصر المحدد null ولا تُطلق معالجات التغيير أثناء تعديل المستخدم
+            LiveData.Merge(Categories, cats, c => c.Id, catId);
+            LiveData.Merge(Warehouses, whs, w => w.Id, whId);
+            LiveData.Merge(AvailableUnits, units.Where(u => u.IsActive).ToList(), u => u.Id, null);
+            SelectedCategory ??= Categories.FirstOrDefault(c => c.Id == catId);
+            SelectedWarehouse ??= Warehouses.FirstOrDefault(w => w.Id == whId);
         }
 
         private void LoadIntoForm(int index)

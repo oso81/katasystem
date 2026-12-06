@@ -38,6 +38,7 @@ namespace KATASystem_1_0_Data.Services
                 seq.LastNumber++;
                 await db.SaveChangesAsync(ct);
                 await tx.CommitAsync(ct);
+                DataChangeHub.Publish(null);   // بعد تثبيت المعاملة فعلياً
                 return Format(seq.Prefix, seq.LastNumber, seq.Padding);
             });
         }
@@ -169,6 +170,7 @@ namespace KATASystem_1_0_Data.Services
                 }
                 await db.SaveChangesAsync(ct);
                 await tx.CommitAsync(ct);
+                DataChangeHub.Publish(null);   // بعد تثبيت المعاملة فعلياً
             });
             await _audit.LogAsync(AuditAction.Update, "GeneralSettings", nameof(NumberSequence), null, null, JsonSerializer.Serialize(list.Select(x => new { x.DocumentType, x.Prefix, x.Padding, x.LastNumber })));
         }

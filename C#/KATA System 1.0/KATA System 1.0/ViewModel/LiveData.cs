@@ -12,7 +12,7 @@ namespace KATASystem_1_0.ViewModel
     {
         private static readonly object Gate = new();
         private static bool _started;
-        private static System.Threading.Timer? _timer;
+        private static System.Threading.Timer? _timer;     // مؤقت واحد طوال عمر التطبيق، يُعاد ضبطه بدل إنشاء جديد
 
         private static void EnsureStarted()
         {
@@ -20,19 +20,16 @@ namespace KATASystem_1_0.ViewModel
             {
                 if (_started) return;
                 _started = true;
+                _timer = new System.Threading.Timer(_ =>
+                {
+                    var app = Application.Current;
+                    if (app == null) return;
+                    app.Dispatcher.BeginInvoke(new Action(() => WeakReferenceMessenger.Default.Send(new DataChangedMessage())));
+                }, null, System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
                 DataChangeHub.Changed += _ =>
                 {
-                    lock (Gate)
-                    {
-                        // تجميع الإعلانات المتتالية، وتأخير بسيط ليكتمل تثبيت المعاملة في قاعدة البيانات قبل إعادة القراءة
-                        _timer?.Dispose();
-                        _timer = new System.Threading.Timer(_ =>
-                        {
-                            var app = Application.Current;
-                            if (app == null) return;
-                            app.Dispatcher.BeginInvoke(new Action(() => WeakReferenceMessenger.Default.Send(new DataChangedMessage())));
-                        }, null, 700, System.Threading.Timeout.Infinite);
-                    }
+                    // تجميع الإعلانات المتتالية: كل إعلان يعيد ضبط المؤقت. الإعلان الأهم يأتي بعد الـ Commit مباشرة.
+                    lock (Gate) { _timer?.Change(300, System.Threading.Timeout.Infinite); }
                 };
             }
         }

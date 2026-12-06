@@ -365,6 +365,7 @@ namespace KATASystem_1_0_Data.Services
                     await _audit.LogAsync(post ? AuditAction.Post : (isNew ? AuditAction.Create : AuditAction.Update), Screen, nameof(PurchaseReturn), ret.Id.ToString(), old,
                         JsonSerializer.Serialize(new { ret.DocumentNumber, ret.SupplierId, ret.NetTotal, ret.PaidAmount, ret.Status }));
                     await tx.CommitAsync(ct);
+                    DataChangeHub.Publish(null);   // بعد تثبيت المعاملة فعلياً
                     return new PurchaseSaveResult
                     {
                         Id = ret.Id, DocumentNumber = ret.DocumentNumber, Status = ret.Status, NetTotal = ret.NetTotal,

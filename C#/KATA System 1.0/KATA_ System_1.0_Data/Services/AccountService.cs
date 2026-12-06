@@ -157,6 +157,7 @@ namespace KATASystem_1_0_Data.Services
                 // مستوى الأبناء يتبع الأب عند النقل
                 if (input.Id != 0) await FixLevelsAsync(db, entity.Id, entity.Level, ct);
                 await tx.CommitAsync(ct);
+                DataChangeHub.Publish(null);   // بعد تثبيت المعاملة فعلياً
                 await _audit.LogAsync(input.Id == 0 ? AuditAction.Create : AuditAction.Update, Screen, nameof(Account), entity.Id.ToString(), old,
                     JsonSerializer.Serialize(new { entity.AccountNumber, entity.Name, entity.ParentId, entity.AccountType, entity.Category, entity.Nature, entity.CurrencyId, entity.IsActive }));
                 return entity.Id;

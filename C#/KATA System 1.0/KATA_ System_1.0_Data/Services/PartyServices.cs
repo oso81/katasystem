@@ -239,6 +239,7 @@ namespace KATASystem_1_0_Data.Services
                     notes: accountNumber != null ? $"الحساب: {accountNumber}" : null);
 
                 await tx.CommitAsync(ct);
+                DataChangeHub.Publish(null);   // بعد تثبيت المعاملة فعلياً
                 return new PartySaveResult { Id = entity.Id, AccountId = accountId, AccountNumber = accountNumber, Warning = warning };
             });
         }
@@ -374,6 +375,7 @@ namespace KATASystem_1_0_Data.Services
                     notes: accountNumber != null ? $"الحساب: {accountNumber}" : null);
 
                 await tx.CommitAsync(ct);
+                DataChangeHub.Publish(null);   // بعد تثبيت المعاملة فعلياً
                 return new PartySaveResult { Id = entity.Id, AccountId = accountId, AccountNumber = accountNumber, Warning = warning };
             });
         }
