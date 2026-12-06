@@ -716,103 +716,57 @@
                                                 </Style>
                                             </Border.Style>
 
-                                            <DataGrid Style="{StaticResource KataDataGridStyle}"
-                                                      BorderThickness="0"
-                                                      RowHeight="40"
-                                                      ColumnHeaderHeight="40"
-                                                      ItemsSource="{Binding Items}"
-                                                      IsReadOnly="True">
-                                                <DataGrid.Columns>
-                                                    <DataGridTemplateColumn Width="46" CanUserSort="False">
-                                                        <DataGridTemplateColumn.Header>
-                                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </DataGridTemplateColumn.Header>
-                                                        <DataGridTemplateColumn.CellTemplate>
-                                                            <DataTemplate>
-                                                                <CheckBox HorizontalAlignment="Center"
-                                                                          VerticalAlignment="Center"
-                                                                          IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"/>
-                                                            </DataTemplate>
-                                                        </DataGridTemplateColumn.CellTemplate>
-                                                    </DataGridTemplateColumn>
-
-                                                    <DataGridTextColumn Header="الباركود" Binding="{Binding Barcode}" Width="150">
-                                                        <DataGridTextColumn.ElementStyle>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                                            </Style>
-                                                        </DataGridTextColumn.ElementStyle>
-                                                    </DataGridTextColumn>
-
-                                                    <DataGridTextColumn Header="الصنف" Binding="{Binding ItemName}" Width="2*">
-                                                        <DataGridTextColumn.ElementStyle>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-                                                            </Style>
-                                                        </DataGridTextColumn.ElementStyle>
-                                                    </DataGridTextColumn>
-
-                                                    <DataGridTextColumn Header="الوحدة" Binding="{Binding UnitName}" Width="90">
-                                                        <DataGridTextColumn.ElementStyle>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                                            </Style>
-                                                        </DataGridTextColumn.ElementStyle>
-                                                    </DataGridTextColumn>
-
-                                                    <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity}" Width="90">
-                                                        <DataGridTextColumn.ElementStyle>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                                            </Style>
-                                                        </DataGridTextColumn.ElementStyle>
-                                                    </DataGridTextColumn>
-
-                                                    <DataGridTextColumn Header="سعر الوحدة" Binding="{Binding UnitPrice, StringFormat=N2}" Width="110">
-                                                        <DataGridTextColumn.ElementStyle>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                                            </Style>
-                                                        </DataGridTextColumn.ElementStyle>
-                                                    </DataGridTextColumn>
-
-                                                    <DataGridTextColumn Header="الخصم" Binding="{Binding Discount, StringFormat=N2}" Width="85">
-                                                        <DataGridTextColumn.ElementStyle>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                                            </Style>
-                                                        </DataGridTextColumn.ElementStyle>
-                                                    </DataGridTextColumn>
-
-                                                    <DataGridTextColumn Header="الضريبة" Binding="{Binding Tax, StringFormat=N2}" Width="85">
-                                                        <DataGridTextColumn.ElementStyle>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                                            </Style>
-                                                        </DataGridTextColumn.ElementStyle>
-                                                    </DataGridTextColumn>
-
-                                                    <DataGridTextColumn Header="الاجمالي" Binding="{Binding LineTotal, StringFormat=N2}" Width="115">
-                                                        <DataGridTextColumn.ElementStyle>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
-                                                                <Setter Property="FontWeight" Value="Bold"/>
-                                                            </Style>
-                                                        </DataGridTextColumn.ElementStyle>
-                                                    </DataGridTextColumn>
-                                                </DataGrid.Columns>
-                                            </DataGrid>
+                                            <StackPanel>
+                                                <Grid Height="36" Margin="0,0,0,2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="1.2*"/>
+                                                        <ColumnDefinition Width="2.4*"/>
+                                                        <ColumnDefinition Width="0.8*"/>
+                                                        <ColumnDefinition Width="0.8*"/>
+                                                        <ColumnDefinition Width="1*"/>
+                                                        <ColumnDefinition Width="0.8*"/>
+                                                        <ColumnDefinition Width="0.8*"/>
+                                                        <ColumnDefinition Width="1.1*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="الباركود" Foreground="{DynamicResource PrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1" Text="الصنف" Foreground="{DynamicResource PrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="2" Text="الوحدة" Foreground="{DynamicResource PrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="3" Text="الكمية" Foreground="{DynamicResource PrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="4" Text="سعر الوحدة" Foreground="{DynamicResource PrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="5" Text="الخصم" Foreground="{DynamicResource PrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="6" Text="الضريبة" Foreground="{DynamicResource PrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="7" Text="الاجمالي" Foreground="{DynamicResource PrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Grid>
+                                                <Border Height="1" Background="{DynamicResource BorderBrush}"/>
+                                                <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+                                                                <Grid Height="38">
+                                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="1.2*"/>
+                                                        <ColumnDefinition Width="2.4*"/>
+                                                        <ColumnDefinition Width="0.8*"/>
+                                                        <ColumnDefinition Width="0.8*"/>
+                                                        <ColumnDefinition Width="1*"/>
+                                                        <ColumnDefinition Width="0.8*"/>
+                                                        <ColumnDefinition Width="0.8*"/>
+                                                        <ColumnDefinition Width="1.1*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="{Binding Barcode}" FontSize="12.5" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0"/>
+                                                            <TextBlock Grid.Column="1" Text="{Binding ItemName}" FontSize="12.5" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0"/>
+                                                            <TextBlock Grid.Column="2" Text="{Binding UnitName}" FontSize="12.5" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0"/>
+                                                            <TextBlock Grid.Column="3" Text="{Binding Quantity}" FontSize="12.5" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0"/>
+                                                            <TextBlock Grid.Column="4" Text="{Binding UnitPrice, StringFormat={}{0:N2}}" FontSize="12.5" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0"/>
+                                                            <TextBlock Grid.Column="5" Text="{Binding Discount, StringFormat={}{0:N2}}" FontSize="12.5" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0"/>
+                                                            <TextBlock Grid.Column="6" Text="{Binding Tax, StringFormat={}{0:N2}}" FontSize="12.5" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0"/>
+                                                            <TextBlock Grid.Column="7" Text="{Binding LineTotal, StringFormat={}{0:N2}}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0"/>
+                                                                </Grid>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
                                         </Border>
 
                                         <Border Height="1" Background="{DynamicResource BorderBrush}"/>
