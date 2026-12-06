@@ -19,7 +19,7 @@ namespace KATASystem_1_0.Core.Services
         public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Credit;
         public int? CashAccountId { get; set; }
         public string? Notes { get; set; }
-        /// <summary>المبلغ المسترد نقداً (يُستخدم مع آجل وشيك فقط؛ النقدي والتحويل يسترد الإجمالي كاملاً)</summary>
+        /// <summary>المبلغ المسترد نقداً (يُستخدم مع آجل فقط؛ النقدي والتحويل يسترد الإجمالي كاملاً)</summary>
         public decimal RefundedAmount { get; set; }
         public List<PurchaseReturnLineDto> Lines { get; set; } = new();
     }

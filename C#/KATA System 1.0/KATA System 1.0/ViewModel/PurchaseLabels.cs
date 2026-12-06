@@ -5,16 +5,16 @@ namespace KATASystem_1_0.ViewModel
     /// <summary>أسماء عربية لطرق الدفع وحالات المستند (للقوائم والعرض)</summary>
     public static class PurchaseLabels
     {
-        public static readonly string[] PaymentNames = { "نقدي", "آجل", "شيك", "تحويل" };
+        public static readonly string[] PaymentNames = { "نقدي", "آجل", "تحويل" };
         public static readonly string[] StatusNames = { "مسودة", "معتمدة", "مرحّلة", "ملغاة" };
 
         public static string Payment(PaymentMethod m) => m switch
         {
-            PaymentMethod.Cash => "نقدي", PaymentMethod.Credit => "آجل", PaymentMethod.Cheque => "شيك", _ => "تحويل"
+            PaymentMethod.Cash => "نقدي", PaymentMethod.Credit => "آجل", PaymentMethod.Transfer => "تحويل", _ => "غير محدد"
         };
         public static PaymentMethod ParsePayment(string? s) => s switch
         {
-            "آجل" => PaymentMethod.Credit, "شيك" => PaymentMethod.Cheque, "تحويل" => PaymentMethod.Transfer, _ => PaymentMethod.Cash
+            "آجل" => PaymentMethod.Credit, "تحويل" => PaymentMethod.Transfer, _ => PaymentMethod.Cash
         };
         public static string Status(DocumentStatus s) => StatusNames[(int)s];
         public static DocumentStatus? ParseStatus(string? s)

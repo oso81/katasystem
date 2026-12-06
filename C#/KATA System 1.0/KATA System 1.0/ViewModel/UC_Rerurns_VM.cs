@@ -127,7 +127,7 @@ namespace KATASystem_1_0.ViewModel
         partial void OnSelectedSupplierChanged(Supplier? value) { if (!_loading) _ = OnSupplierPickedAsync(value); }
         partial void OnSelectedPurchaseInvoiceChanged(ReturnInvoiceOption? value) { if (!_loading) _ = OnInvoicePickedAsync(value); }
 
-        private bool FullRefundMethod => PurchaseLabels.ParsePayment(SelectedPaymentMethod) is PaymentMethod.Cash or PaymentMethod.Transfer or PaymentMethod.Cheque;
+        private bool FullRefundMethod => PurchaseLabels.ParsePayment(SelectedPaymentMethod) is PaymentMethod.Cash or PaymentMethod.Transfer;
 
         private void Fail(Exception ex)
         {

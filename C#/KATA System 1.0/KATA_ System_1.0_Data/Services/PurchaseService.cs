@@ -147,6 +147,7 @@ namespace KATASystem_1_0_Data.Services
             if (notes.Length > 500) throw new ValidationException("البيان لا يزيد عن 500 خانة.");
             if (dto.Date.Date > DateTime.Today) throw new ValidationException("لا يمكن أن يكون تاريخ الفاتورة في المستقبل.");
             if (!isNew && dto.RowVersion == null) throw new ValidationException("أعد فتح الفاتورة قبل الحفظ.");
+            if (!Enum.IsDefined(dto.PaymentMethod)) throw new ValidationException("طريقة الدفع غير صالحة (نقدي أو آجل أو تحويل).");
             if (dto.SupplierId <= 0) throw new ValidationException("اختر المورد.");
             if (dto.WarehouseId <= 0) throw new ValidationException("اختر المستودع.");
             if (dto.CurrencyId <= 0) throw new ValidationException("اختر العملة.");
@@ -204,7 +205,7 @@ namespace KATASystem_1_0_Data.Services
             subTotal = MoneyMath.RoundAmount(subTotal); totalDisc = MoneyMath.RoundAmount(totalDisc);
             totalTax = MoneyMath.RoundAmount(totalTax); net = MoneyMath.RoundAmount(net);
 
-            // الدفع: نقدي وتحويل = دفع كامل؛ آجل وشيك = المبلغ المكتوب
+            // الدفع: نقدي وتحويل = دفع كامل؛ آجل = المبلغ المكتوب
             var paid = dto.PaymentMethod is PaymentMethod.Cash or PaymentMethod.Transfer ? net : MoneyMath.RoundAmount(dto.PaidAmount);
             if (paid > net) throw new ValidationException("المبلغ المدفوع أكبر من إجمالي الفاتورة.");
             var remaining = MoneyMath.RoundAmount(net - paid);

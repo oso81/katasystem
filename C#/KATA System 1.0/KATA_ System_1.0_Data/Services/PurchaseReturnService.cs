@@ -146,6 +146,7 @@ namespace KATASystem_1_0_Data.Services
             if (notes.Length > 500) throw new ValidationException("البيان لا يزيد عن 500 خانة.");
             if (dto.Date.Date > DateTime.Today) throw new ValidationException("لا يمكن أن يكون تاريخ المرتجع في المستقبل.");
             if (!isNew && dto.RowVersion == null) throw new ValidationException("أعد فتح المرتجع قبل الحفظ.");
+            if (!Enum.IsDefined(dto.PaymentMethod)) throw new ValidationException("طريقة الدفع غير صالحة (نقدي أو آجل أو تحويل).");
             if (dto.OriginalInvoiceId <= 0) throw new ValidationException("اختر الفاتورة الأصلية.");
             if (dto.WarehouseId <= 0) throw new ValidationException("اختر المستودع.");
             if (dto.RefundedAmount < 0) throw new ValidationException("المبلغ المسترد لا يكون سالباً.");
@@ -190,8 +191,8 @@ namespace KATASystem_1_0_Data.Services
             subTotal = MoneyMath.RoundAmount(subTotal); totalDisc = MoneyMath.RoundAmount(totalDisc);
             totalTax = MoneyMath.RoundAmount(totalTax); net = MoneyMath.RoundAmount(net);
 
-            // الاسترداد: نقدي وتحويل وشيك (يُعامل كنقدي) = استرداد كامل؛ آجل = المبلغ المكتوب (والباقي يخفض رصيد المورد)
-            var refunded = dto.PaymentMethod is PaymentMethod.Cash or PaymentMethod.Transfer or PaymentMethod.Cheque
+            // الاسترداد: نقدي وتحويل = استرداد كامل؛ آجل = المبلغ المكتوب (والباقي يخفض رصيد المورد)
+            var refunded = dto.PaymentMethod is PaymentMethod.Cash or PaymentMethod.Transfer
                 ? net : MoneyMath.RoundAmount(dto.RefundedAmount);
             if (refunded > net) throw new ValidationException("المبلغ المسترد أكبر من إجمالي المرتجع.");
             var balanceReduction = MoneyMath.RoundAmount(net - refunded);
