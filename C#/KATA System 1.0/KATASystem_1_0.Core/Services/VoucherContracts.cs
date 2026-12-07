@@ -25,6 +25,8 @@ namespace KATASystem_1_0.Core.Services
         public VoucherPaymentMethod PaymentMethod { get; set; } = VoucherPaymentMethod.Cash;
         public string? ReceiverName { get; set; }
         public string? Notes { get; set; }
+        /// <summary>ملاحظة السند (حقل منفصل عن البيان)</summary>
+        public string? Remarks { get; set; }
         /// <summary>تخصيص على فواتير مفتوحة. المتبقي من المبلغ بلا تخصيص يبقى دفعة على حساب الطرف.</summary>
         public List<VoucherAllocationDto> Allocations { get; set; } = new();
     }

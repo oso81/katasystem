@@ -238,7 +238,7 @@ namespace KATASystem_1_0_Data.Services
                     v.CustomerId = isReceipt ? dto.PartyId : null; v.SupplierId = isReceipt ? null : dto.PartyId;
                     v.BeneficiaryName = partyName; v.ReceiverName = receiver.Length == 0 ? null : receiver;
                     v.Amount = amount; v.PaymentMethod = dto.PaymentMethod;
-                    v.Description = notes.Length == 0 ? null : notes; v.Notes = null;
+                    v.Description = notes.Length == 0 ? null : notes; { var rm = (dto.Remarks ?? string.Empty).Trim(); v.Notes = rm.Length == 0 ? null : (rm.Length > 500 ? rm[..500] : rm); }
                     foreach (var a in allocs)
                         v.Allocations.Add(new VoucherAllocation
                         {

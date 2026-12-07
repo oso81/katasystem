@@ -24,6 +24,19 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
 
     /// <summary>سند قبض من عميل / سند صرف لمورد: يعرض رصيد الطرف وفواتيره المفتوحة ويخصص المبلغ عليها (الأقدم أولاً تلقائياً أو يدوياً).
     /// المتبقي بلا تخصيص يبقى دفعة على الحساب. المعتمد لا يعدل، ويُعكس بقيد عكسي.</summary>
+    public partial class VoucherLineRow : ObservableObject
+    {
+        public string AccountCode { get; set; } = string.Empty;
+        public string AccountName { get; set; } = string.Empty;
+        public string CurrencyCode { get; set; } = string.Empty;
+        public string LineDescription { get; set; } = string.Empty;
+        public decimal LocalAmount { get; set; }
+        public string Side { get; set; } = string.Empty;
+        public string CustomerCode { get; set; } = string.Empty;
+        public string SupplierCode { get; set; } = string.Empty;
+        [ObservableProperty] private bool _isSelected;
+    }
+
     public partial class UC_Payment_Voucher_VM : ObservableObject
     {
         private readonly IVoucherService _svc;
@@ -86,6 +99,24 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         public ObservableCollection<CurrencyOption> Currencies { get; } = new();
         public ObservableCollection<string> PaymentMethods { get; } = new(new[] { "نقدي", "تحويل" });
         public ObservableCollection<OpenInvoiceRow> OpenInvoices { get; } = new();
+        public ObservableCollection<VoucherLineRow> VoucherLines { get; } = new();
+        public ObservableCollection<string> VoucherTypes { get; } = new(new[] { "سند قبض (من عميل)", "سند صرف (إلى مورد)" });
+        private bool _typeSync;
+        private string _selectedVoucherType = "سند قبض (من عميل)";
+        public string SelectedVoucherType
+        {
+            get => _selectedVoucherType;
+            set
+            {
+                if (value == null || value == _selectedVoucherType) return;
+                _selectedVoucherType = value; OnPropertyChanged();
+                if (!_typeSync) { if (value == VoucherTypes[0]) SetReceiptCommand.Execute(null); else SetPaymentCommand.Execute(null); }
+            }
+        }
+        public bool IsCash { get => SelectedPaymentMethod == "نقدي"; set { if (value) SelectedPaymentMethod = "نقدي"; } }
+        public bool IsBankTransfer { get => SelectedPaymentMethod == "تحويل"; set { if (value) SelectedPaymentMethod = "تحويل"; } }
+        partial void OnSelectedPaymentMethodChanged(string value) { OnPropertyChanged(nameof(IsCash)); OnPropertyChanged(nameof(IsBankTransfer)); }
+        [ObservableProperty] private string _remarks = string.Empty;
 
         [ObservableProperty] private bool _isReceipt = true;
         [ObservableProperty] private string _voucherNumber = string.Empty;
@@ -150,6 +181,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         {
             TypeTitle = IsReceipt ? "سند قبض من عميل" : "سند صرف لمورد";
             PartyLabel = IsReceipt ? "العميل" : "المورد";
+            _typeSync = true; SelectedVoucherType = IsReceipt ? VoucherTypes[0] : VoucherTypes[1]; _typeSync = false;
         }
 
         private async Task LoadPartiesAsync()
@@ -238,7 +270,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
                 _currentId = 0; _rowVersion = null; _status = DocumentStatus.Draft;
                 OpenInvoices.Clear();
                 SelectedParty = null; PartyBalanceText = string.Empty;
-                Amount = 0; ReceiverName = string.Empty; Notes = string.Empty; ReverseReason = string.Empty; CancelInfo = string.Empty;
+                Amount = 0; ReceiverName = string.Empty; Notes = string.Empty; Remarks = string.Empty; VoucherLines.Clear(); ReverseReason = string.Empty; CancelInfo = string.Empty;
                 VoucherDate = DateTime.Today; SelectedPaymentMethod = "نقدي";
                 SelectedCashBox = CashBoxes.FirstOrDefault();
                 SelectedCurrency = Currencies.FirstOrDefault(c => c.IsBase) ?? Currencies.FirstOrDefault();
@@ -289,11 +321,11 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             SelectedCurrency = Currencies.FirstOrDefault(c => c.Id == v.CurrencyId);
             ExchangeRate = v.ExchangeRate;
             SelectedPaymentMethod = v.PaymentMethod == VoucherPaymentMethod.Transfer ? "تحويل" : "نقدي";
-            ReceiverName = v.ReceiverName ?? string.Empty; Notes = v.Description ?? string.Empty;
+            ReceiverName = v.ReceiverName ?? string.Empty; Notes = v.Description ?? string.Empty; Remarks = v.Notes ?? string.Empty;
             Amount = v.Amount; ReverseReason = string.Empty;
             StatusText = v.Status == DocumentStatus.Cancelled ? "معكوس" : PurchaseLabels.Status(v.Status);
             CancelInfo = v.Status == DocumentStatus.Cancelled ? $"عُكس بتاريخ {v.CancelledAt:yyyy/MM/dd}: {v.CancelReason}" : string.Empty;
-            IsReadOnlyDocument = v.Status != DocumentStatus.Draft;
+            IsReadOnlyDocument = v.Status != DocumentStatus.Draft; _currentId = v.Id; _status = v.Status; _ = FillLinesAsync();
             CanReverse = v.Status == DocumentStatus.Posted;
             OpenInvoices.Clear();
             if (v.Status == DocumentStatus.Draft && pid != null)
@@ -344,7 +376,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             PartyId = SelectedParty?.Id ?? 0, CashAccountId = SelectedCashBox?.Id ?? 0,
             CurrencyId = SelectedCurrency?.Id ?? 0, ExchangeRate = ExchangeRate, Amount = Amount,
             PaymentMethod = SelectedPaymentMethod == "تحويل" ? VoucherPaymentMethod.Transfer : VoucherPaymentMethod.Cash,
-            ReceiverName = ReceiverName, Notes = Notes,
+            ReceiverName = ReceiverName, Notes = Notes, Remarks = Remarks,
             Allocations = OpenInvoices.Where(r => r.Allocated != 0).Select(r => new VoucherAllocationDto { InvoiceId = r.InvoiceId, Amount = r.Allocated }).ToList()
         };
 
@@ -444,6 +476,25 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
                 await LoadVoucherAsync(hit);
             }
             catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task FillLinesAsync()
+        {
+            try
+            {
+                VoucherLines.Clear();
+                if (_currentId == 0 || _status == DocumentStatus.Draft) return;
+                var je = await _svc.GetJournalAsync(_currentId, false);
+                if (je == null) return;
+                foreach (var l in je.Lines)
+                    VoucherLines.Add(new VoucherLineRow
+                    {
+                        AccountCode = l.Account.AccountNumber, AccountName = l.Account.Name, CurrencyCode = l.Currency?.Code ?? string.Empty,
+                        LineDescription = l.DebitLocal > 0 ? "مدين" : "دائن", LocalAmount = l.DebitLocal > 0 ? l.DebitLocal : l.CreditLocal,
+                        CustomerCode = l.CustomerId?.ToString() ?? string.Empty, SupplierCode = l.SupplierId?.ToString() ?? string.Empty
+                    });
+            }
+            catch { /* معاينة فقط */ }
         }
 
         private async Task ViewJournalAsync(bool reversal)
