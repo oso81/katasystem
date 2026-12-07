@@ -321,9 +321,7 @@ namespace KATASystem_1_0_Data.Services
                         foreach (var g in ret.Lines.GroupBy(l => l.ItemId))
                         {
                             var qty = g.Sum(l => l.BaseQuantity);
-                            var bal = await db.StockBalances.FirstOrDefaultAsync(b => b.ItemId == g.Key && b.WarehouseId == ret.WarehouseId, ct);
-                            if (bal == null) db.StockBalances.Add(new StockBalance { ItemId = g.Key, WarehouseId = ret.WarehouseId, Quantity = qty });
-                            else bal.Quantity += qty;
+                            await StockCosting.ApplyInAsync(db, g.Key, ret.WarehouseId, qty, g.Sum(l => l.BaseQuantity * l.UnitCost), ct);
                         }
                         decimal localCost = 0m;
                         foreach (var l in ret.Lines)

@@ -144,8 +144,15 @@ namespace KATASystem_1_0_Data.Services
         // = (قيمة الوارد من مشتريات وأرصدة افتتاحية - قيمة مرتجعات المشتريات) / (كميتها). لا تغيير في قاعدة البيانات.
         // احتياطي إن لم تكن هناك كمية صافية: آخر تكلفة شراء أو افتتاحية، وإلا صفر (مع تحذير).
         // =====================================================================
-        internal static async Task<Dictionary<int, decimal>> AverageCostsAsync(DBContext db, IReadOnlyCollection<int> itemIds, CancellationToken ct)
+        internal static async Task<Dictionary<int, decimal>> AverageCostsAsync(DBContext db, IReadOnlyCollection<int> itemIds, CancellationToken ct, int? warehouseId = null)
         {
+            var stored = new Dictionary<int, decimal>();
+            if (warehouseId != null)
+            {
+                stored = await db.StockBalances.AsNoTracking().Where(b => b.WarehouseId == warehouseId && itemIds.Contains(b.ItemId) && b.AverageCost > 0).ToDictionaryAsync(b => b.ItemId, b => b.AverageCost, ct);
+                itemIds = itemIds.Where(i => !stored.ContainsKey(i)).ToList();
+                if (itemIds.Count == 0) return stored;
+            }
             var rows = await db.StockMovements.AsNoTracking()
                 .Where(m => itemIds.Contains(m.ItemId) &&
                             (m.MovementType == StockMovementType.PurchaseIn || m.MovementType == StockMovementType.Opening ||
@@ -153,7 +160,7 @@ namespace KATASystem_1_0_Data.Services
                 .GroupBy(m => new { m.ItemId, IsOut = m.MovementType == StockMovementType.PurchaseReturnOut })
                 .Select(g => new { g.Key.ItemId, g.Key.IsOut, Qty = g.Sum(x => x.Quantity), Val = g.Sum(x => x.Quantity * x.UnitCost) })
                 .ToListAsync(ct);
-            var res = new Dictionary<int, decimal>();
+            var res = new Dictionary<int, decimal>(stored);
             foreach (var id in itemIds)
             {
                 var inn = rows.FirstOrDefault(r => r.ItemId == id && !r.IsOut);
@@ -221,7 +228,7 @@ namespace KATASystem_1_0_Data.Services
                 if (!units.TryGetValue(l.ItemUnitId, out var u) || u.ItemId != l.ItemId)
                     throw new ValidationException($"وحدة الصنف «{it.Name}» غير صحيحة.");
             }
-            var avg = await AverageCostsAsync(db, itemIds, ct);
+            var avg = await AverageCostsAsync(db, itemIds, ct, dto.WarehouseId);
 
             decimal sub = 0, disc = 0, tax = 0, net = 0;
             var calc = new List<Calc>();
@@ -355,7 +362,7 @@ namespace KATASystem_1_0_Data.Services
                         // القفل أول تعليمة في المعاملة، وبعده نعيد حساب التكلفة والتحذيرات لأن الرصيد قد يتغير
                         await db.Database.ExecuteSqlRawAsync("DECLARE @r int; EXEC @r = sp_getapplock @Resource = N'KATA_Stock', @LockMode = N'Exclusive', @LockOwner = N'Transaction', @LockTimeout = 10000; IF @r < 0 THROW 50003, N'تعذر الحصول على قفل المخزون، أعد المحاولة.', 1;", ct);
                         jeNumber = await _seq.NextNumberAsync(DocumentType.JournalEntry, ct);
-                        var fresh = await AverageCostsAsync(db, calc.Select(c => c.Item.Id).Distinct().ToList(), ct);
+                        var fresh = await AverageCostsAsync(db, calc.Select(c => c.Item.Id).Distinct().ToList(), ct, dto.WarehouseId);
                         calc = calc.Select(c => c with { UnitCost = fresh[c.Item.Id] }).ToList();
                     }
 

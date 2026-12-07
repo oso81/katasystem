@@ -10,6 +10,7 @@ namespace KATA__System_1._0_Data
 
         private static void ConfigureB10(ModelBuilder mb)
         {
+            mb.Entity<StockBalance>().Property(x => x.AverageCost).HasPrecision(18, 6);
             mb.Entity<VoucherAllocation>(e =>
             {
                 e.ToTable("VoucherAllocations", t => t.HasCheckConstraint("CK_VoucherAllocations_OneInvoice",

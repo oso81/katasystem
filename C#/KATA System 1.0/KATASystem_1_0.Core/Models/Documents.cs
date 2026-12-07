@@ -207,6 +207,7 @@ namespace KATASystem_1_0.Core.Models
         public decimal Quantity { get; set; }
         public decimal ConversionFactor { get; set; } = 1m;
         public decimal NetQuantity { get; set; }                 // الصافي بالوحدة الأساسية
+        [MaxLength(200)] public string? Notes { get; set; }
     }
 
     public class InventoryCount
@@ -238,6 +239,7 @@ namespace KATASystem_1_0.Core.Models
         public decimal SystemQuantity { get; set; }              // الكمية الحالية
         public decimal ActualQuantity { get; set; }              // الكمية الفعلية
         public decimal Difference { get; set; }
+        [MaxLength(200)] public string? Notes { get; set; }
     }
 
     // ---------- القيود المحاسبية ----------

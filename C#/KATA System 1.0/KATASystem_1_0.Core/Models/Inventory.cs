@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace KATASystem_1_0.Core.Models
 {
@@ -104,6 +104,8 @@ namespace KATASystem_1_0.Core.Models
         public int WarehouseId { get; set; }
         public Warehouse Warehouse { get; set; } = null!;
         public decimal Quantity { get; set; }
+        /// <summary>متوسط التكلفة المتحرك لكل وحدة أساسية بالعملة الأساسية، يُحدَّث عند كل وارد (شراء، مرتجع بيع، تحويل، زيادة جرد)</summary>
+        public decimal AverageCost { get; set; }
     }
 
     /// <summary>كل حركة مخزون. الكمية موجبة للداخل وسالبة للخارج، بالوحدة الأساسية</summary>
