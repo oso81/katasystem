@@ -1033,6 +1033,81 @@ namespace KATASystem_1_0_Data.Migrations
                     b.ToTable("Customers", (string)null);
                 });
 
+            modelBuilder.Entity("KATASystem_1_0.Core.Models.FiscalPeriod", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ClosedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FiscalYearId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsClosed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FiscalYearId");
+
+                    b.HasIndex("StartDate", "EndDate");
+
+                    b.ToTable("FiscalPeriods", (string)null);
+                });
+
+            modelBuilder.Entity("KATASystem_1_0.Core.Models.FiscalYear", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ClosedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsClosed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartDate");
+
+                    b.ToTable("FiscalYears", (string)null);
+                });
+
             modelBuilder.Entity("KATASystem_1_0.Core.Models.InventoryCount", b =>
                 {
                     b.Property<int>("Id")
@@ -3521,6 +3596,17 @@ namespace KATASystem_1_0_Data.Migrations
                     b.Navigation("Account");
                 });
 
+            modelBuilder.Entity("KATASystem_1_0.Core.Models.FiscalPeriod", b =>
+                {
+                    b.HasOne("KATASystem_1_0.Core.Models.FiscalYear", "FiscalYear")
+                        .WithMany("Periods")
+                        .HasForeignKey("FiscalYearId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FiscalYear");
+                });
+
             modelBuilder.Entity("KATASystem_1_0.Core.Models.InventoryCount", b =>
                 {
                     b.HasOne("KATASystem_1_0.Core.Models.JournalEntry", "JournalEntry")
@@ -4156,6 +4242,11 @@ namespace KATASystem_1_0_Data.Migrations
                     b.Navigation("SalesInvoice");
 
                     b.Navigation("Voucher");
+                });
+
+            modelBuilder.Entity("KATASystem_1_0.Core.Models.FiscalYear", b =>
+                {
+                    b.Navigation("Periods");
                 });
 
             modelBuilder.Entity("KATASystem_1_0.Core.Models.InventoryCount", b =>

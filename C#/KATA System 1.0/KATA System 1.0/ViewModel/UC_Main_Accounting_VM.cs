@@ -1,4 +1,4 @@
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
@@ -62,7 +62,7 @@ namespace KATASystem_1_0.ViewModel
 
         public void Open_JournalEntry()
         {
-            NavigateTo(new UC_Journal_Entry_VM(), "قيد اليومية", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Journal_Entry_VM>(), "قيد اليومية", showActionToolbar: true);
         }
 
         public void Open_PaymentVoucher()
@@ -72,7 +72,7 @@ namespace KATASystem_1_0.ViewModel
 
         public void Open_JournalPosting()
         {
-            NavigateTo(new UC_Journal_Posting_VM(), "ترحيل القيود المالية", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Journal_Posting_VM>(), "ترحيل القيود المالية", showActionToolbar: true);
         }
 
         public void Open_DocumentsPosting()

@@ -114,7 +114,9 @@
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
                         <Button Content="ترحيل المحدد" Style="{StaticResource KataPrimaryButton}" Height="36" Margin="0,0,8,0" Command="{Binding PostSelectedCommand}"/>
                         <Button Content="إلغاء الترحيل" Style="{StaticResource DangerActionButtonStyle}" Height="36" Margin="0,0,8,0" Command="{Binding UnpostSelectedCommand}"/>
-                        <Button Content="القيد المالي" Style="{StaticResource KataAccentButton}" Height="36" Command="{Binding OpenJournalDetailsCommand}"/>
+                        <Button Content="القيد المالي" Style="{StaticResource KataAccentButton}" Height="36" Margin="0,0,8,0" Command="{Binding OpenJournalDetailsCommand}"/>
+                        <Button Content="إقفال الفترة" Style="{StaticResource KataAccentButton}" Height="36" Margin="0,0,8,0" Command="{Binding ClosePeriodCommand}" ToolTip="إقفال الفترة المحددة: يمنع الترحيل بتاريخ داخلها"/>
+                        <Button Content="فتح الفترة" Style="{StaticResource KataAccentButton}" Height="36" Command="{Binding OpenPeriodCommand}"/>
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">

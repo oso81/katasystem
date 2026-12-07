@@ -153,6 +153,8 @@ namespace KATASystem_1_0
             services.AddTransient<KATASystem_1_0.ViewModel.Sales_VM.UC_Quick_Sale_VM>();
             services.AddTransient<KATASystem_1_0.ViewModel.Accounting_VM.UC_Payment_Voucher_VM>();
             services.AddTransient<KATASystem_1_0.ViewModel.Accounting_VM.UC_Financial_Reports_VM>();
+            services.AddTransient<KATASystem_1_0.ViewModel.Accounting_VM.UC_Journal_Entry_VM>();
+            services.AddTransient<KATASystem_1_0.ViewModel.Accounting_VM.UC_Journal_Posting_VM>();
             services.AddTransient<KATASystem_1_0.ViewModel.Warehouse_VM.UC_Stock_Balance_VM>();
             services.AddTransient<KATASystem_1_0.ViewModel.Warehouse_VM.UC_Stock_Transfer_VM>();
             services.AddTransient<KATASystem_1_0.ViewModel.Warehouse_VM.UC_Inventory_Count_VM>();
