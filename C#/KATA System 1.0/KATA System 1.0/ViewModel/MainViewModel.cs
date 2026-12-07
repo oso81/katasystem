@@ -1,4 +1,4 @@
-﻿﻿﻿﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿﻿﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using KATASystem_1_0.Core.Models;
@@ -528,7 +528,7 @@ namespace KATASystem_1_0.ViewModel
             ["ChartOfAccounts"] = new[] { "Accounting.ChartOfAccounts" }, ["JournalEntry"] = new[] { "Accounting.JournalEntry" },
             ["PaymentVoucher"] = new[] { "Accounting.PaymentVoucher" }, ["JournalPosting"] = new[] { "Accounting.JournalPosting" },
             ["DocsPosting"] = new[] { "Accounting.DocumentsPosting" }, ["StockPosting"] = new[] { "Accounting.StockPosting" },
-            ["FinReports"] = new[] { "Accounting.FinancialReports" },
+            ["FinReports"] = new[] { "Accounting.FinancialReports" }, ["AccountStatement"] = new[] { "Accounting.FinancialReports" },
             ["GeneralSettings"] = new[] { "Settings.General" }, ["Init"] = new[] { "Settings.Initialization" },
             ["AccSettings"] = new[] { "Settings.Accounting" }, ["WhSettings"] = new[] { "Settings.Warehouse" },
             ["TradeSettings"] = new[] { "Settings.SalesPurchases" }, ["UsersPerm"] = new[] { "Settings.UsersPermissions" },
@@ -558,7 +558,7 @@ namespace KATASystem_1_0.ViewModel
             ["UC_Chart_Of_Accounts_VM"] = new[] { "Accounting.ChartOfAccounts" }, ["UC_Journal_Entry_VM"] = new[] { "Accounting.JournalEntry" },
             ["UC_Payment_Voucher_VM"] = new[] { "Accounting.PaymentVoucher" }, ["UC_Journal_Posting_VM"] = new[] { "Accounting.JournalPosting" },
             ["UC_Documents_Posting_VM"] = new[] { "Accounting.DocumentsPosting" }, ["UC_Stock_Movements_Posting_VM"] = new[] { "Accounting.StockPosting" },
-            ["UC_Financial_Reports_VM"] = new[] { "Accounting.FinancialReports" },
+            ["UC_Financial_Reports_VM"] = new[] { "Accounting.FinancialReports" }, ["UC_Account_Statement_VM"] = new[] { "Accounting.FinancialReports" },
             ["UC_General_Settings_VM"] = new[] { "Settings.General" }, ["UC_Initialization_Management_VM"] = new[] { "Settings.Initialization" },
             ["UC_Accounting_Settings_VM"] = new[] { "Settings.Accounting" }, ["UC_Warehouse_Settings_VM"] = new[] { "Settings.Warehouse" },
             ["UC_Sales_Purchases_Settings_VM"] = new[] { "Settings.SalesPurchases" }, ["UC_Users_Permissions_VM"] = new[] { "Settings.UsersPermissions" },
@@ -686,6 +686,7 @@ namespace KATASystem_1_0.ViewModel
             AddAction(new AdministrationAction { Key = "JournalPosting", Title = "ترحيل القيود", ToolTip = "ترحيل القيود المالية", ICommand = _accountingView.Open_JournalPostingCommand });
             AddAction(new AdministrationAction { Key = "DocsPosting", Title = "ترحيل الفواتير", ToolTip = "ترحيل الفواتير والمستندات", ICommand = _accountingView.Open_DocumentsPostingCommand });
             AddAction(new AdministrationAction { Key = "StockPosting", Title = "ترحيل المخزون", ToolTip = "ترحيل الحركات المخزنية", ICommand = _accountingView.Open_StockMovementsPostingCommand });
+            AddAction(new AdministrationAction { Key = "AccountStatement", Title = "كشف حساب", ToolTip = "كشف حساب عميل أو مورد", ICommand = _accountingView.Open_AccountStatementCommand });
             AddAction(new AdministrationAction { Key = "FinReports", Title = "التقارير المالية", ToolTip = "التقارير المالية والحسابات الختامية", ICommand = _accountingView.Open_FinancialReportsCommand });
         }
 

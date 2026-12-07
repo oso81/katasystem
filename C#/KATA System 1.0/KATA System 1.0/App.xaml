@@ -235,6 +235,9 @@
                 <acc:UC_Stock_Movements_Posting/>
             </DataTemplate>
 
+            <DataTemplate DataType="{x:Type vma:UC_Account_Statement_VM}">
+                <acc:UC_Account_Statement/>
+            </DataTemplate>
             <DataTemplate DataType="{x:Type vma:UC_Financial_Reports_VM}">
                 <acc:UC_Financial_Reports/>
             </DataTemplate>

@@ -68,7 +68,7 @@ namespace KATASystem_1_0_Data.Services
         }
 
         private static IQueryable<Voucher> Graph(IQueryable<Voucher> q) => q
-            .Include(v => v.Customer).Include(v => v.Supplier)
+            .Include(v => v.Customer).Include(v => v.Supplier).Include(v => v.CashAccount)
             .Include(v => v.Allocations).ThenInclude(a => a.SalesInvoice)
             .Include(v => v.Allocations).ThenInclude(a => a.PurchaseInvoice);
 
