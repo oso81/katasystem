@@ -93,7 +93,7 @@ namespace KATASystem_1_0_Data.Services
                 var posQty = pos.Sum(b => b.Quantity);
                 var avg = posQty > 0 ? MoneyMath.RoundPrice(pos.Sum(b => b.Quantity * b.AverageCost) / posQty) : (mine.FirstOrDefault()?.AverageCost ?? 0m);
                 var unit = i.Units.OrderBy(u => u.ConversionFactor != 1m).ThenByDescending(u => u.IsDefault).FirstOrDefault()?.UnitName ?? string.Empty;
-                var status = qty <= 0 ? "نفد" : (i.MinQuantity > 0 && qty < i.MinQuantity) ? "منخفض" : (i.MaxQuantity > 0 && qty > i.MaxQuantity) ? "زائد" : "متوفر";
+                var status = qty <= 0 ? "تحت الحد" : (i.MinQuantity > 0 && qty < i.MinQuantity) ? "تحت الحد" : (i.MaxQuantity > 0 && qty > i.MaxQuantity) ? "زائد" : "متوفر";
                 rows.Add(new StockBalanceRow
                 {
                     ItemId = i.Id, ItemCode = i.Code, ItemName = i.Name, CategoryName = i.Category, UnitName = unit, Quantity = qty,

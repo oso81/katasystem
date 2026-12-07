@@ -89,17 +89,17 @@ namespace KATASystem_1_0.ViewModel
 
         public void Open_StockBalance()
         {
-            NavigateTo(new UC_Stock_Balance_VM(), "أرصدة المخزون", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Stock_Balance_VM>(), "أرصدة المخزون", showActionToolbar: true);
         }
 
         public void Open_InventoryCount()
         {
-            NavigateTo(new UC_Inventory_Count_VM(), "الجرد المخزني", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Inventory_Count_VM>(), "الجرد المخزني", showActionToolbar: true);
         }
 
         public void Open_StockTransfer()
         {
-            NavigateTo(new UC_Stock_Transfer_VM(), "التحويل المخزني", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Stock_Transfer_VM>(), "التحويل المخزني", showActionToolbar: true);
         }
 
         public void Open_Warehous_Reports()
