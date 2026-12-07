@@ -526,6 +526,7 @@
                     <ColumnDefinition Width="1.1*"/>
                     <ColumnDefinition Width="0.95*"/>
                     <ColumnDefinition Width="1.2*"/>
+                    <ColumnDefinition Width="1*"/>
                     <ColumnDefinition Width="44"/>
                 </Grid.ColumnDefinitions>
 
@@ -543,6 +544,7 @@
                 <TextBlock Grid.Column="6" Text="العنوان" Foreground="{DynamicResource PrimaryBrush}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="7" Text="الحالة" Foreground="{DynamicResource PrimaryBrush}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 <TextBlock Grid.Column="8" Text="ملاحظة" Foreground="{DynamicResource PrimaryBrush}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="9" Text="الرصيد" Foreground="{DynamicResource PrimaryBrush}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
         </Border>
 
@@ -607,6 +609,7 @@
                                             <ColumnDefinition Width="1.1*"/>
                                             <ColumnDefinition Width="0.95*"/>
                                             <ColumnDefinition Width="1.2*"/>
+                                            <ColumnDefinition Width="1*"/>
                                             <ColumnDefinition Width="44"/>
                                         </Grid.ColumnDefinitions>
 
@@ -664,9 +667,10 @@
                                         </Border>
 
                                         <TextBlock Grid.Column="8" Text="{Binding Notes}" Foreground="{DynamicResource MutedTextBrush}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="9" Text="{Binding BalanceText}" Foreground="{DynamicResource PrimaryBrush}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                                         <!-- سهم توسيع فواتير المورد -->
-                                        <ToggleButton Grid.Column="9"
+                                        <ToggleButton Grid.Column="10"
                                                       Style="{StaticResource SupplierExpandToggleStyle}"
                                                       IsChecked="{Binding IsExpanded, Mode=TwoWay}"
                                                       HorizontalAlignment="Center"

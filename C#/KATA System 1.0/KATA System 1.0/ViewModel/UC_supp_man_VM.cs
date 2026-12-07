@@ -30,6 +30,8 @@ namespace KATASystem_1_0.ViewModel
         public string Address { get; set; } = string.Empty;
         public string Status { get; set; } = "نشط";
         public string Notes { get; set; } = string.Empty;
+        public decimal Balance { get; set; }
+        public string BalanceText => Balance > 0 ? $"{Balance:N2} له" : Balance < 0 ? $"{-Balance:N2} عليه" : "0.00";
         [ObservableProperty] private bool _isSelected;
         [ObservableProperty] private bool _isExpanded;
         public ObservableCollection<SupplierInvoiceRow> Invoices { get; } = new();
@@ -42,10 +44,12 @@ namespace KATASystem_1_0.ViewModel
         private readonly IMessageService _msg;
         private readonly IPurchaseService _purchases;
         private readonly HashSet<int> _expanded = new();
+        private readonly IPartyLedgerService _ledger;
+        private Dictionary<int, decimal> _balances = new();
         private List<Supplier> _all = new();
 
-        public UC_supp_man_VM(ISupplierService suppliers, IMessageService msg, IPurchaseService purchases)
-        {
+        public UC_supp_man_VM(ISupplierService suppliers, IMessageService msg, IPurchaseService purchases, IPartyLedgerService ledger)
+        { _ledger = ledger;
             _suppliers = suppliers; _msg = msg; _purchases = purchases;
             ClearSearchCommand = new RelayCommand(() => SearchText = string.Empty);
             ResetFiltersCommand = new RelayCommand(ResetFilters);
@@ -108,6 +112,7 @@ namespace KATASystem_1_0.ViewModel
             try
             {
                 _all = await _suppliers.GetAllAsync();
+                _balances = await _ledger.GetBalancesAsync(PartyKind.Supplier);
                 ApplyFilter();
                 if (selectId != null) SelectedSuppliers = Suppliers.FirstOrDefault(r => r.Id == selectId);
             }
@@ -146,7 +151,8 @@ namespace KATASystem_1_0.ViewModel
                 {
                     Id = s.Id, Name = s.Name, Phone = s.Phone, Mobile = s.Mobile,
                     AccountNumber = s.Account?.AccountNumber, Address = s.Address,
-                    Status = s.IsActive ? "نشط" : "متوقف", Notes = s.Notes
+                    Status = s.IsActive ? "نشط" : "متوقف", Notes = s.Notes,
+                    Balance = _balances.TryGetValue(s.Id, out var bal) ? bal : 0m
                 };
                 row.PropertyChanged += OnRowChanged;
                 Suppliers.Add(row);

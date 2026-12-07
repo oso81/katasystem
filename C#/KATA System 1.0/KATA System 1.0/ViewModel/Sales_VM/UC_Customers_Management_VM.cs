@@ -19,6 +19,8 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         public string? AccountNumber { get; set; }
         public string Status { get; set; } = "نشط";
         public string Notes { get; set; } = string.Empty;
+        public decimal Balance { get; set; }
+        public string BalanceText => Balance > 0 ? $"{Balance:N2} عليه" : Balance < 0 ? $"{-Balance:N2} له" : "0.00";
         [ObservableProperty] private bool _isSelected;
         [ObservableProperty] private bool _isExpanded;
         public ObservableCollection<object> Invoices { get; } = new();
@@ -29,11 +31,13 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
     {
         private readonly ICustomerService _customers;
         private readonly IMessageService _msg;
+        private readonly IPartyLedgerService _ledger;
+        private Dictionary<int, decimal> _balances = new();
         private List<Customer> _all = new();
 
-        public UC_Customers_Management_VM(ICustomerService customers, IMessageService msg)
+        public UC_Customers_Management_VM(ICustomerService customers, IMessageService msg, IPartyLedgerService ledger)
         {
-            _customers = customers; _msg = msg;
+            _customers = customers; _msg = msg; _ledger = ledger;
             ClearSearchCommand = new RelayCommand(() => SearchText = string.Empty);
             ResetFiltersCommand = new RelayCommand(ResetFilters);
             SortByColumnCommand = new RelayCommand<string>(SortByColumn);
@@ -95,6 +99,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             try
             {
                 _all = await _customers.GetAllAsync();
+                _balances = await _ledger.GetBalancesAsync(PartyKind.Customer);
                 ApplyFilter();
                 if (selectId != null) SelectedCustomer = Customers.FirstOrDefault(r => r.Id == selectId);
             }
@@ -133,7 +138,8 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 {
                     Id = c.Id, CustomerCode = c.Id, CustomerName = c.Name, Phone = c.Phone,
                     AccountNumber = c.Account?.AccountNumber,
-                    Status = c.IsActive ? "نشط" : "متوقف", Notes = c.Notes ?? string.Empty
+                    Status = c.IsActive ? "نشط" : "متوقف", Notes = c.Notes ?? string.Empty,
+                    Balance = _balances.TryGetValue(c.Id, out var bal) ? bal : 0m
                 });
         }
 
