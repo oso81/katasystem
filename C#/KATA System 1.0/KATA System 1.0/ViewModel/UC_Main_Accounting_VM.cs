@@ -21,7 +21,6 @@ namespace KATASystem_1_0.ViewModel
         public ICommand Open_DocumentsPostingCommand { get; }
         public ICommand Open_StockMovementsPostingCommand { get; }
         public ICommand Open_FinancialReportsCommand { get; }
-        public ICommand Open_AccountStatementCommand { get; }
 
         // =====================================================================
         // الشاشة الفرعية الحالية داخل قسم الحسابات
@@ -42,7 +41,6 @@ namespace KATASystem_1_0.ViewModel
             Open_DocumentsPostingCommand = new RelayCommand(Open_DocumentsPosting);
             Open_StockMovementsPostingCommand = new RelayCommand(Open_StockMovementsPosting);
             Open_FinancialReportsCommand = new RelayCommand(Open_FinancialReports);
-            Open_AccountStatementCommand = new RelayCommand(Open_AccountStatement);
         }
 
         // =====================================================================
@@ -72,11 +70,6 @@ namespace KATASystem_1_0.ViewModel
             NavigateTo(App.Services.GetRequiredService<UC_Payment_Voucher_VM>(), "سند الصرف والقبض", showActionToolbar: true);
         }
 
-        public void Open_AccountStatement()
-        {
-            NavigateTo(App.Services.GetRequiredService<UC_Account_Statement_VM>(), "كشف حساب عميل / مورد", showActionToolbar: false);
-        }
-
         public void Open_JournalPosting()
         {
             NavigateTo(new UC_Journal_Posting_VM(), "ترحيل القيود المالية", showActionToolbar: true);
@@ -94,7 +87,7 @@ namespace KATASystem_1_0.ViewModel
 
         public void Open_FinancialReports()
         {
-            NavigateTo(new UC_Financial_Reports_VM(), "التقارير المالية", showActionToolbar: false);
+            NavigateTo(App.Services.GetRequiredService<UC_Financial_Reports_VM>(), "التقارير المالية", showActionToolbar: false);
          
         }
     }
