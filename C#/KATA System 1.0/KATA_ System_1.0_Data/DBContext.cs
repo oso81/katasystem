@@ -1,4 +1,4 @@
-﻿using KATASystem_1_0.Core.Models;
+using KATASystem_1_0.Core.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 
@@ -55,6 +55,7 @@ namespace KATA__System_1._0_Data
             ConfigureB7(modelBuilder);
             ConfigureB8(modelBuilder);
             ConfigureB9(modelBuilder);
+            ConfigureB10(modelBuilder);
 
             ApplyDeleteRules(modelBuilder);
         }

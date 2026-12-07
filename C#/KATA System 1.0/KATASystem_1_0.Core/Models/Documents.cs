@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace KATASystem_1_0.Core.Models
 {
@@ -154,6 +154,25 @@ namespace KATASystem_1_0.Core.Models
         public JournalEntry? JournalEntry { get; set; }
         public int? CreatedByUserId { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
+        /// <summary>عند عكس السند المعتمد: قيد العكس وتاريخه وسببه (السند نفسه لا يُعدّل ولا يُحذف)</summary>
+        public int? ReversalJournalEntryId { get; set; }
+        public JournalEntry? ReversalJournalEntry { get; set; }
+        public DateTime? CancelledAt { get; set; }
+        [MaxLength(300)] public string? CancelReason { get; set; }
+        public List<VoucherAllocation> Allocations { get; set; } = new();
+    }
+
+    /// <summary>تخصيص جزء من سند قبض/صرف على فاتورة مفتوحة (بيع لسند القبض، شراء لسند الصرف). المتبقي بلا تخصيص يبقى دفعة على الحساب.</summary>
+    public class VoucherAllocation
+    {
+        public int Id { get; set; }
+        public int VoucherId { get; set; }
+        public Voucher Voucher { get; set; } = null!;
+        public int? SalesInvoiceId { get; set; }
+        public SalesInvoice? SalesInvoice { get; set; }
+        public int? PurchaseInvoiceId { get; set; }
+        public PurchaseInvoice? PurchaseInvoice { get; set; }
+        public decimal Amount { get; set; }
     }
 
     // ---------- التحويل والجرد ----------

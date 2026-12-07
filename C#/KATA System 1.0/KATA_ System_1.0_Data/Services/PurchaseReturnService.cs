@@ -360,6 +360,9 @@ namespace KATASystem_1_0_Data.Services
                         ret.Status = DocumentStatus.Posted;
                         ret.UpdatedAt = DateTime.Now;
                         await db.SaveChangesAsync(ct);
+                        // متبقي الفاتورة الأصلية يتأثر بتخفيض المرتجع (داخل نفس القفل والمعاملة)
+                        await PartyLedgerService.RecomputePurchaseInvoiceAsync(db, inv.Id, ct);
+                        await db.SaveChangesAsync(ct);
                     }
 
                     await _audit.LogAsync(post ? AuditAction.Post : (isNew ? AuditAction.Create : AuditAction.Update), Screen, nameof(PurchaseReturn), ret.Id.ToString(), old,

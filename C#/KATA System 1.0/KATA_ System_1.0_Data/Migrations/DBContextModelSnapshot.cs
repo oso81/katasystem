@@ -3221,6 +3221,13 @@ namespace KATASystem_1_0_Data.Migrations
                     b.Property<int>("BeneficiaryType")
                         .HasColumnType("int");
 
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("CashAccountId")
                         .HasColumnType("int");
 
@@ -3262,6 +3269,9 @@ namespace KATASystem_1_0_Data.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<int?>("ReversalJournalEntryId")
+                        .HasColumnType("int");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -3294,11 +3304,48 @@ namespace KATASystem_1_0_Data.Migrations
 
                     b.HasIndex("JournalEntryId");
 
+                    b.HasIndex("ReversalJournalEntryId");
+
                     b.HasIndex("SupplierId");
 
                     b.HasIndex("VoucherDate");
 
                     b.ToTable("Vouchers", (string)null);
+                });
+
+            modelBuilder.Entity("KATASystem_1_0.Core.Models.VoucherAllocation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("decimal(18,3)");
+
+                    b.Property<int?>("PurchaseInvoiceId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SalesInvoiceId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VoucherId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PurchaseInvoiceId");
+
+                    b.HasIndex("SalesInvoiceId");
+
+                    b.HasIndex("VoucherId");
+
+                    b.ToTable("VoucherAllocations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_VoucherAllocations_OneInvoice", "([SalesInvoiceId] IS NOT NULL AND [PurchaseInvoiceId] IS NULL) OR ([SalesInvoiceId] IS NULL AND [PurchaseInvoiceId] IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("KATASystem_1_0.Core.Models.Warehouse", b =>
@@ -4049,6 +4096,11 @@ namespace KATASystem_1_0_Data.Migrations
                         .HasForeignKey("JournalEntryId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("KATASystem_1_0.Core.Models.JournalEntry", "ReversalJournalEntry")
+                        .WithMany()
+                        .HasForeignKey("ReversalJournalEntryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("KATASystem_1_0.Core.Models.Supplier", "Supplier")
                         .WithMany()
                         .HasForeignKey("SupplierId")
@@ -4064,7 +4116,34 @@ namespace KATASystem_1_0_Data.Migrations
 
                     b.Navigation("JournalEntry");
 
+                    b.Navigation("ReversalJournalEntry");
+
                     b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("KATASystem_1_0.Core.Models.VoucherAllocation", b =>
+                {
+                    b.HasOne("KATASystem_1_0.Core.Models.PurchaseInvoice", "PurchaseInvoice")
+                        .WithMany()
+                        .HasForeignKey("PurchaseInvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("KATASystem_1_0.Core.Models.SalesInvoice", "SalesInvoice")
+                        .WithMany()
+                        .HasForeignKey("SalesInvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("KATASystem_1_0.Core.Models.Voucher", "Voucher")
+                        .WithMany("Allocations")
+                        .HasForeignKey("VoucherId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PurchaseInvoice");
+
+                    b.Navigation("SalesInvoice");
+
+                    b.Navigation("Voucher");
                 });
 
             modelBuilder.Entity("KATASystem_1_0.Core.Models.InventoryCount", b =>
@@ -4122,6 +4201,11 @@ namespace KATASystem_1_0_Data.Migrations
             modelBuilder.Entity("KATASystem_1_0.Core.Models.User", b =>
                 {
                     b.Navigation("UserRoles");
+                });
+
+            modelBuilder.Entity("KATASystem_1_0.Core.Models.Voucher", b =>
+                {
+                    b.Navigation("Allocations");
                 });
 #pragma warning restore 612, 618
         }
