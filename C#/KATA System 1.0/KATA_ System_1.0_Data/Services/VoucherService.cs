@@ -195,6 +195,7 @@ namespace KATASystem_1_0_Data.Services
                             foreach (var i in invs)
                             {
                                 CheckInvoice(i.Status, i.CustomerId == dto.PartyId, i.CurrencyId, i.ExchangeRate, cur.Id, rate, i.DocumentNumber);
+                                if (dto.Date.Date < i.DocumentDate.Date) throw new ValidationException($"تاريخ السند أقدم من تاريخ الفاتورة {i.DocumentNumber}.");
                                 remainings[i.Id] = (i.RemainingAmount, i.DocumentNumber);
                             }
                         }
@@ -204,6 +205,7 @@ namespace KATASystem_1_0_Data.Services
                             foreach (var i in invs)
                             {
                                 CheckInvoice(i.Status, i.SupplierId == dto.PartyId, i.CurrencyId, i.ExchangeRate, cur.Id, rate, i.DocumentNumber);
+                                if (dto.Date.Date < i.DocumentDate.Date) throw new ValidationException($"تاريخ السند أقدم من تاريخ الفاتورة {i.DocumentNumber}.");
                                 remainings[i.Id] = (i.RemainingAmount, i.DocumentNumber);
                             }
                         }
