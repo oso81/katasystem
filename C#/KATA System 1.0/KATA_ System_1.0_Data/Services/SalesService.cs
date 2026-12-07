@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
@@ -444,6 +444,7 @@ namespace KATASystem_1_0_Data.Services
                         localCost = MoneyMath.RoundAmount(localCost);
 
                         // 2) القيد: من العميل (المتبقي) + الصندوق (المستلم) إلى المبيعات + ضريبة المخرجات؛ ومن ح/ التكلفة إلى ح/ المخزون
+                        await PeriodGuard.EnsureOpenAsync(db, inv.DocumentDate, ct);
                         var je = new JournalEntry
                         {
                             DocumentNumber = jeNumber!, EntryDate = inv.DocumentDate, DocumentType = DocumentType.SalesInvoice,

@@ -56,6 +56,7 @@ namespace KATA__System_1._0_Data
             ConfigureB8(modelBuilder);
             ConfigureB9(modelBuilder);
             ConfigureB10(modelBuilder);
+            ConfigureB15(modelBuilder);
 
             ApplyDeleteRules(modelBuilder);
         }

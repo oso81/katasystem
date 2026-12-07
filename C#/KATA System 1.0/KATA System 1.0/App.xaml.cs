@@ -146,6 +146,7 @@ namespace KATASystem_1_0
             services.AddSingleton<ISalesService, SalesService>();
             services.AddSingleton<ISalesReturnService, SalesReturnService>();
             services.AddSingleton<IVoucherService, VoucherService>();
+            services.AddSingleton<IJournalService, KATASystem_1_0_Data.Services.JournalService>();
             services.AddSingleton<IStockService, KATASystem_1_0_Data.Services.StockService>();
             services.AddSingleton<IPartyLedgerService, PartyLedgerService>();
             services.AddTransient<KATASystem_1_0.ViewModel.Sales_VM.UC_Sales_Invoice_VM>();

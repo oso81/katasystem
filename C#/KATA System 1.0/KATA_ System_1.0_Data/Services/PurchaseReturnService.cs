@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
@@ -335,6 +335,7 @@ namespace KATASystem_1_0_Data.Services
                         var localRefund = MoneyMath.ToLocal(refunded, rate);
                         var localReduce = localNet - localRefund;
                         var localInventory = localNet - localTax;
+                        await PeriodGuard.EnsureOpenAsync(db, ret.DocumentDate, ct);
                         var je = new JournalEntry
                         {
                             DocumentNumber = jeNumber!, EntryDate = ret.DocumentDate, DocumentType = DocumentType.PurchaseReturn,

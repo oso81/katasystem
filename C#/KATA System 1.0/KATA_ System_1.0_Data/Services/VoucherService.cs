@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
@@ -252,6 +252,7 @@ namespace KATASystem_1_0_Data.Services
                     {
                         var local = MoneyMath.ToLocal(amount, rate);
                         var desc = $"{Label(dto.Type)} رقم {v.DocumentNumber} - {partyName}";
+                        await PeriodGuard.EnsureOpenAsync(db, v.VoucherDate, ct);
                         var je = new JournalEntry
                         {
                             DocumentNumber = jeNumber!, EntryDate = v.VoucherDate, DocumentType = DocOf(dto.Type),
@@ -334,6 +335,7 @@ namespace KATASystem_1_0_Data.Services
                     if (v.Status != DocumentStatus.Posted || v.JournalEntryId == null) throw new ValidationException("يُعكس السند المعتمد فقط. المسودة تُحذف.");
                     var orig = await db.JournalEntries.AsNoTracking().Include(j => j.Lines).FirstAsync(j => j.Id == v.JournalEntryId, ct);
                     var today = DateTime.Today;
+                    await PeriodGuard.EnsureOpenAsync(db, DateTime.Today > v.VoucherDate ? DateTime.Today : v.VoucherDate, ct);
                     var rev = new JournalEntry
                     {
                         DocumentNumber = jeNumber, EntryDate = today > v.VoucherDate ? today : v.VoucherDate, DocumentType = orig.DocumentType,

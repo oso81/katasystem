@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
@@ -377,7 +377,8 @@ namespace KATASystem_1_0_Data.Services
                                 DebitLocal = debit ? amt : 0, DebitForeign = debit ? amt : 0, CreditLocal = debit ? 0 : amt, CreditForeign = debit ? 0 : amt,
                                 Description = net > 0 ? "زيادة جرد" : "عجز جرد"
                             };
-                            var je = new JournalEntry
+                            await PeriodGuard.EnsureOpenAsync(db, c.CountDate, ct);
+                        var je = new JournalEntry
                             {
                                 DocumentNumber = jeNumber!, EntryDate = c.CountDate, DocumentType = DocumentType.InventoryCount, SourceDocumentId = c.Id, ReferenceNumber = c.DocumentNumber,
                                 Description = $"تسوية جرد رقم {c.DocumentNumber} - {wh.Name}", IsPosted = true, CreatedByUserId = _user.Id, CreatedAt = DateTime.Now,

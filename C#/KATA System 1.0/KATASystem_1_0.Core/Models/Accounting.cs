@@ -49,3 +49,35 @@ namespace KATASystem_1_0.Core.Models
         public int? InventoryAdjustmentAccountId { get; set; }
     }
 }
+
+namespace KATASystem_1_0.Core.Models
+{
+    /// <summary>سنة مالية. تُنشأ بفتراتها الشهرية، وإقفالها يقفل كل فتراتها.</summary>
+    public class FiscalYear
+    {
+        public int Id { get; set; }
+        [MaxLength(50)] public string Name { get; set; } = string.Empty;
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+        public bool IsClosed { get; set; }
+        public DateTime? ClosedAt { get; set; }
+        public int? ClosedByUserId { get; set; }
+        public List<FiscalPeriod> Periods { get; set; } = new();
+        public override string ToString() => Name;
+    }
+
+    /// <summary>فترة مالية (شهر). لا يُرحَّل أي قيد بتاريخ داخل فترة مقفلة.</summary>
+    public class FiscalPeriod
+    {
+        public int Id { get; set; }
+        public int FiscalYearId { get; set; }
+        public FiscalYear FiscalYear { get; set; } = null!;
+        [MaxLength(50)] public string Name { get; set; } = string.Empty;
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+        public bool IsClosed { get; set; }
+        public DateTime? ClosedAt { get; set; }
+        public int? ClosedByUserId { get; set; }
+        public override string ToString() => Name;
+    }
+}
