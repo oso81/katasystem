@@ -52,7 +52,6 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 else if (e.PropertyName == nameof(SelectedWarehouse)) _ = LoadCatalogAsync();
             };
             _ = LoadCatalogAsync();
-            LiveData.Register(this, static vm => _ = vm.LoadCatalogAsync());
         }
 
         public IRelayCommand<SalesLineRow> IncreaseQtyCommand { get; }
@@ -111,6 +110,12 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         }
 
         partial void OnCatalogSearchTextChanged(string value) => ApplyCatalogFilter();
+
+        protected override async Task OnLiveRefreshAsync()
+        {
+            await base.OnLiveRefreshAsync();
+            await LoadCatalogAsync();
+        }
 
         private int _catalogVersion;
         private async Task LoadCatalogAsync()

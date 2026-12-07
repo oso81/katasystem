@@ -83,7 +83,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 RecalcTotals();
             };
             _ = InitAsync();
-            LiveData.Register(this, static vm => _ = vm.RefreshLookupsAsync());
+            LiveData.Register(this, static vm => _ = vm.OnLiveRefreshAsync());
         }
 
         // ---- الأوامر (أسماء الشريط العلوي: New/Save/Delete/First/Previous/Next/Last/Search) ----
@@ -174,6 +174,9 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             if (FullyPaidMethod && !_loading) PaidAmount = GrandTotal;
             RemainingAmount = Math.Max(0, GrandTotal - PaidAmount);
         }
+
+        /// <summary>تسجيل LiveData واحد فقط (في الأساس). الفئات المشتقة تتجاوز هذه الدالة بدل التسجيل مرة ثانية (التسجيل المزدوج يرمي استثناء).</summary>
+        protected virtual Task OnLiveRefreshAsync() => RefreshLookupsAsync();
 
         // تحديث القوائم بعد أي حفظ في أي شاشة (مورد جديد، صنف جديد...) دون مسح الفاتورة الجارية
         private async Task RefreshLookupsAsync()
