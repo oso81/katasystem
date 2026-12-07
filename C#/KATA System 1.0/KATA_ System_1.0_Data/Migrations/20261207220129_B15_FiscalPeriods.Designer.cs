@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace KATASystem_1_0_Data.Migrations
 {
     [DbContext(typeof(DBContext))]
-    [Migration("20261207215804_B15_FiscalPeriods")]
+    [Migration("20261207220129_B15_FiscalPeriods")]
     partial class B15_FiscalPeriods
     {
         /// <inheritdoc />
@@ -1106,7 +1106,8 @@ namespace KATASystem_1_0_Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("StartDate");
+                    b.HasIndex("StartDate")
+                        .IsUnique();
 
                     b.ToTable("FiscalYears", (string)null);
                 });

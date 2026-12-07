@@ -1103,7 +1103,8 @@ namespace KATASystem_1_0_Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("StartDate");
+                    b.HasIndex("StartDate")
+                        .IsUnique();
 
                     b.ToTable("FiscalYears", (string)null);
                 });

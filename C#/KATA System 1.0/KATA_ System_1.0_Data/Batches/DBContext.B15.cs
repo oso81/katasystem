@@ -11,7 +11,7 @@ namespace KATA__System_1._0_Data
 
         private static void ConfigureB15(ModelBuilder mb)
         {
-            mb.Entity<FiscalYear>(e => { e.ToTable("FiscalYears"); e.HasIndex(x => x.StartDate); });
+            mb.Entity<FiscalYear>(e => { e.ToTable("FiscalYears"); e.HasIndex(x => x.StartDate).IsUnique(); });
             mb.Entity<FiscalPeriod>(e =>
             {
                 e.ToTable("FiscalPeriods");

@@ -67,7 +67,8 @@ namespace KATASystem_1_0_Data.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_FiscalYears_StartDate",
                 table: "FiscalYears",
-                column: "StartDate");
+                column: "StartDate",
+                unique: true);
         }
 
         /// <inheritdoc />

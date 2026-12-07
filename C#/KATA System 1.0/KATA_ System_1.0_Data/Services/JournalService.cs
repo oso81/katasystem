@@ -13,8 +13,14 @@ namespace KATASystem_1_0_Data.Services
         public static async Task EnsureOpenAsync(DBContext db, DateTime date, CancellationToken ct)
         {
             var d = date.Date;
-            var p = await db.FiscalPeriods.AsNoTracking().Where(x => x.IsClosed && x.StartDate <= d && x.EndDate >= d).Select(x => x.Name).FirstOrDefaultAsync(ct);
-            if (p != null) throw new ValidationException($"الفترة المالية «{p}» مقفلة، ولا يمكن الترحيل بتاريخ {d:yyyy/MM/dd}.");
+            var p = await db.FiscalPeriods.AsNoTracking().Where(x => x.StartDate <= d && x.EndDate >= d).Select(x => new { x.Name, x.IsClosed }).FirstOrDefaultAsync(ct);
+            if (p == null)
+            {
+                // تاريخ خارج الفترات المعرفة: تُنشأ فترات سنته مفتوحة ثم يُفحص كالمعتاد (لا فراغ يمر بلا فحص)
+                await JournalService.EnsureYearAsync(db, d.Year, ct);
+                p = await db.FiscalPeriods.AsNoTracking().Where(x => x.StartDate <= d && x.EndDate >= d).Select(x => new { x.Name, x.IsClosed }).FirstOrDefaultAsync(ct);
+            }
+            if (p != null && p.IsClosed) throw new ValidationException($"الفترة المالية «{p.Name}» مقفلة، ولا يمكن الترحيل بتاريخ {d:yyyy/MM/dd}.");
         }
     }
 
@@ -23,7 +29,7 @@ namespace KATASystem_1_0_Data.Services
         private const string EntryScreen = "Accounting.JournalEntry";
         private const string PostScreen = "Accounting.JournalPosting";
         private const string LockSql = "DECLARE @r int; EXEC @r = sp_getapplock @Resource = N'KATA_Stock', @LockMode = N'Exclusive', @LockOwner = N'Transaction', @LockTimeout = 10000; IF @r < 0 RAISERROR('تعذر الحصول على قفل المخزون والحسابات، حاول بعد لحظات.', 16, 1);";
-        private static readonly string[] Months = { "كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول" };
+        internal static readonly string[] Months = { "كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول" };
         private readonly IDbContextFactory<DBContext> _factory;
         private readonly IPermissionService _perm;
         private readonly IAuditService _audit;
@@ -239,16 +245,19 @@ namespace KATASystem_1_0_Data.Services
         {
             Need(PostScreen, PermissionAction.View, "ليست لديك صلاحية عرض الفترات المالية.");
             await using var db = await _factory.CreateDbContextAsync(ct);
-            var year = DateTime.Today.Year;
-            if (!await db.FiscalYears.AnyAsync(y => y.StartDate.Year == year, ct))
-            {
-                var y = new FiscalYear { Name = $"السنة المالية {year}", StartDate = new DateTime(year, 1, 1), EndDate = new DateTime(year, 12, 31) };
-                for (int m = 1; m <= 12; m++)
-                    y.Periods.Add(new FiscalPeriod { Name = $"{Months[m - 1]} {year}", StartDate = new DateTime(year, m, 1), EndDate = new DateTime(year, m, DateTime.DaysInMonth(year, m)) });
-                db.FiscalYears.Add(y);
-                try { await db.SaveChangesAsync(ct); } catch (DbUpdateException) { /* أنشأها مستخدم آخر للتو */ }
-            }
+            await EnsureYearAsync(db, DateTime.Today.Year, ct);
             return await db.FiscalPeriods.AsNoTracking().OrderByDescending(p => p.StartDate).ToListAsync(ct);
+        }
+
+        internal static async Task EnsureYearAsync(DBContext db, int year, CancellationToken ct)
+        {
+            if (await db.FiscalYears.AnyAsync(y => y.StartDate.Year == year, ct)) return;
+            var y = new FiscalYear { Name = $"السنة المالية {year}", StartDate = new DateTime(year, 1, 1), EndDate = new DateTime(year, 12, 31) };
+            for (int m = 1; m <= 12; m++)
+                y.Periods.Add(new FiscalPeriod { Name = $"{Months[m - 1]} {year}", StartDate = new DateTime(year, m, 1), EndDate = new DateTime(year, m, DateTime.DaysInMonth(year, m)) });
+            db.FiscalYears.Add(y);
+            try { await db.SaveChangesAsync(ct); }
+            catch (DbUpdateException) { db.Entry(y).State = EntityState.Detached; foreach (var p in y.Periods) db.Entry(p).State = EntityState.Detached; }
         }
 
         public async Task SetPeriodClosedAsync(int periodId, bool closed, CancellationToken ct = default)
