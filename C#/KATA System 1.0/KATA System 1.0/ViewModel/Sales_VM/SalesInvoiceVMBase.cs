@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
@@ -52,8 +52,8 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         private readonly ISalesService _svc;
         private readonly SalesInvoiceType _type;
         protected abstract string ScreenTitle { get; }
-        private readonly IMessageService _msg;
-        private List<Item> _items = new();
+        protected readonly IMessageService _msg;
+        protected List<Item> _items = new();
         private List<int> _ids = new();
         private int _currentId;
         private byte[]? _rowVersion;
@@ -210,7 +210,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             catch (Exception ex) { Fail(ex); }
         }
 
-        private Task NewAsync() => NewCoreAsync();
+        protected Task NewAsync() => NewCoreAsync();
 
         private async Task NewCoreAsync()
         {
@@ -275,7 +275,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             return false;
         }
 
-        private void AddLine(Item item, ItemUnit unit, decimal qty)
+        protected void AddLine(Item item, ItemUnit unit, decimal qty)
         {
             var existing = InvoiceItems.FirstOrDefault(r => r.ItemUnitId == unit.Id);
             if (existing != null) { existing.OrderedQuantity += qty; return; }
@@ -337,7 +337,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             { ItemId = r.ItemId, ItemUnitId = r.ItemUnitId, Quantity = r.OrderedQuantity, UnitPrice = r.UnitPrice, Discount = r.Discount, Tax = r.Tax }).ToList()
         };
 
-        private async Task SaveDraftAsync()
+        protected async Task SaveDraftAsync()
         {
             if (!GuardEditable()) return;
             try
@@ -351,7 +351,10 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             catch (Exception ex) { Fail(ex); }
         }
 
-        private async Task ApproveAsync()
+        /// <summary>بعد اعتماد ناجح (يُستعمل في البيع السريع للطباعة)</summary>
+        protected virtual Task OnApprovedAsync(SalesInvoice inv) => Task.CompletedTask;
+
+        protected async Task ApproveAsync()
         {
             if (!GuardEditable()) return;
             try
@@ -365,7 +368,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 var res = await _svc.PostAsync(BuildDto());
                 _ids = await _svc.GetIdsAsync(_type);
                 var inv = await _svc.GetAsync(res.Id);
-                if (inv != null) LoadInvoice(inv);
+                if (inv != null) { LoadInvoice(inv); await OnApprovedAsync(inv); }
                 _msg.Show($"تم اعتماد الفاتورة {res.DocumentNumber} وإنشاء القيد {res.JournalNumber}.", ScreenTitle, MessageType.Success);
             }
             catch (Exception ex) { Fail(ex); }
@@ -422,7 +425,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             catch (Exception ex) { Fail(ex); }
         }
 
-        private async Task ViewJournalAsync()
+        protected async Task ViewJournalAsync()
         {
             try
             {
