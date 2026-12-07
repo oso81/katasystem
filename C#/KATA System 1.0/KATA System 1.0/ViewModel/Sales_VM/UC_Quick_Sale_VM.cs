@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -89,13 +89,21 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 try
                 {
                     decimal left = d;
-                    for (int i = 0; i < InvoiceItems.Count; i++)
+                    var caps = InvoiceItems.Select(r => MoneyMath.RoundAmount(r.OrderedQuantity * r.UnitPrice)).ToList();
+                    var shares = new decimal[InvoiceItems.Count];
+                    for (int i = 0; i < shares.Length; i++)
                     {
-                        var r = InvoiceItems[i];
-                        var lineGross = MoneyMath.RoundAmount(r.OrderedQuantity * r.UnitPrice);
-                        var share = i == InvoiceItems.Count - 1 ? left : Math.Min(left, MoneyMath.RoundAmount(d * lineGross / gross));
-                        r.Discount = share; left -= share;
+                        shares[i] = Math.Min(caps[i], MoneyMath.RoundAmount(d * caps[i] / gross));
+                        left -= shares[i];
                     }
+                    // باقي التقريب على السطور التي ما زال فيها سعة (الأكبر أولاً) بحيث لا يتجاوز خصم السطر قيمته
+                    foreach (var i in Enumerable.Range(0, shares.Length).OrderByDescending(i => caps[i] - shares[i]))
+                    {
+                        if (left <= 0) break;
+                        var add = Math.Min(left, caps[i] - shares[i]);
+                        shares[i] += add; left -= add;
+                    }
+                    for (int i = 0; i < shares.Length; i++) InvoiceItems[i].Discount = shares[i];
                 }
                 finally { _distributing = false; }
                 OnPropertyChanged();
@@ -104,14 +112,17 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
 
         partial void OnCatalogSearchTextChanged(string value) => ApplyCatalogFilter();
 
+        private int _catalogVersion;
         private async Task LoadCatalogAsync()
         {
+            var version = ++_catalogVersion;
             try
             {
                 var items = _items.Count > 0 ? _items : new List<Item>();
                 var qty = new Dictionary<int, decimal>();
                 var wh = SelectedWarehouse?.Id;
                 foreach (var b in await _stock.GetBalancesAsync(wh, null, null)) qty[b.ItemId] = qty.GetValueOrDefault(b.ItemId) + b.Quantity;
+                if (version != _catalogVersion) return;   // نتيجة قديمة (تغيّر المستودع أثناء التحميل)
                 _allCards = items.Select(i =>
                 {
                     var u = i.Units.OrderByDescending(x => x.IsSaleUnit).ThenByDescending(x => x.IsDefault).FirstOrDefault();
