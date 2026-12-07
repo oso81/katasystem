@@ -54,7 +54,7 @@
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="اسم المستودع"
                            Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}"
-                          ItemsSource="{Binding Warehouses}" SelectedItem="{Binding SelectedWarehouse}" DisplayMemberPath="Name"/>
+                          ItemsSource="{Binding Warehouses}" SelectedItem="{Binding SelectedWarehouse}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                 <TextBlock Grid.Row="0" Grid.Column="3" Text="التاريخ"
                            Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>

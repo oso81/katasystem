@@ -309,7 +309,7 @@
                           Style="{StaticResource KataFilterComboBoxStyle}"
                           ItemsSource="{Binding Suppliers}"
                           SelectedItem="{Binding SelectedSupplier}"
-                          DisplayMemberPath="Name"/>
+                         ><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                 <TextBlock Grid.Row="0" Grid.Column="3"
                            Text="طريقة الدفع"
@@ -330,7 +330,7 @@
                           Style="{StaticResource KataFilterComboBoxStyle}"
                           ItemsSource="{Binding Warehouses}"
                           SelectedItem="{Binding SelectedWarehouse}"
-                          DisplayMemberPath="Name"/>
+                         ><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                 <!-- الصف 2: التاريخ | الحالة | زر إنزال البيانات -->
                 <TextBlock Grid.Row="2" Grid.Column="0"

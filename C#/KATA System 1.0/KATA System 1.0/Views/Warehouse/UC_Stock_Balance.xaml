@@ -62,13 +62,13 @@
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Grid.Column="0" Text="اسم المستودع" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <ComboBox Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Warehouses}" SelectedItem="{Binding SelectedWarehouse}" DisplayMemberPath="Name"/>
+                <ComboBox Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Warehouses}" SelectedItem="{Binding SelectedWarehouse}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                 <TextBlock Grid.Column="3" Text="التصنيف" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <ComboBox Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Name"/>
+                <ComboBox Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                 <TextBlock Grid.Column="6" Text="الصنف" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <ComboBox Grid.Column="7" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}" DisplayMemberPath="Name"/>
+                <ComboBox Grid.Column="7" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                 <Button Grid.Column="9" Content="إنزال البيانات" Height="36" MinWidth="145" Style="{StaticResource KataAccentButton}" Command="{Binding LoadStockCommand}"/>
             </Grid>

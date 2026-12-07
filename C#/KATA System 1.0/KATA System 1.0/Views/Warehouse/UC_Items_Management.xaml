@@ -139,7 +139,7 @@
                 </Border>
 
                 <TextBlock Grid.Row="0" Grid.Column="6" Text="التصنيف" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <ComboBox Grid.Row="0" Grid.Column="7" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Name"/>
+                <ComboBox Grid.Row="0" Grid.Column="7" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                 <!-- الصف 2 -->
                 <TextBlock Grid.Row="2" Grid.Column="0" Text="الفرز حسب" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>

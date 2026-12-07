@@ -76,7 +76,7 @@
 
                         <!-- الصف 1: الحساب الرئيسي | رقم الحساب + توليد تلقائي -->
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="الحساب الرئيسي" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding ParentAccounts}" SelectedItem="{Binding SelectedParentAccount}" DisplayMemberPath="DisplayName"/>
+                        <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding ParentAccounts}" SelectedItem="{Binding SelectedParentAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                         <TextBlock Grid.Row="0" Grid.Column="3" Text="رقم الحساب" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <Grid Grid.Row="0" Grid.Column="4">
@@ -95,14 +95,14 @@
 
                         <!-- الصف 3: الرتبة | نوع الحساب (رئيسي / فرعي) -->
                         <TextBlock Grid.Row="4" Grid.Column="0" Text="الرتبة" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                        <TextBox Grid.Row="4" Grid.Column="1" Height="36" Style="{StaticResource KataTextBoxStyle}" IsReadOnly="True" Text="{Binding AccountLevel, Mode=OneWay}"/>
+                        <TextBox Grid.Row="4" Grid.Column="1" Height="36" Style="{StaticResource KataTextBoxStyle}" IsReadOnly="True" IsTabStop="False" Focusable="False" Text="{Binding AccountLevel, Mode=OneWay}"/>
 
                         <TextBlock Grid.Row="4" Grid.Column="3" Text="نوع الحساب" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Row="4" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding AccountTypes}" SelectedItem="{Binding SelectedAccountType}" DisplayMemberPath="Name"/>
+                        <ComboBox Grid.Row="4" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding AccountTypes}" SelectedItem="{Binding SelectedAccountType}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                         <!-- الصف 4: تصنيف الحساب | توقيف الحساب -->
                         <TextBlock Grid.Row="6" Grid.Column="0" Text="تصنيف الحساب" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Row="6" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding AccountCategories}" SelectedItem="{Binding SelectedAccountCategory}" DisplayMemberPath="Name"/>
+                        <ComboBox Grid.Row="6" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding AccountCategories}" SelectedItem="{Binding SelectedAccountCategory}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                         <TextBlock Grid.Row="6" Grid.Column="3" Text="حالة الحساب" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <Border Grid.Row="6" Grid.Column="4" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Height="36" Padding="12,0">
@@ -111,7 +111,7 @@
 
                         <!-- الصف 5: التقرير الختامي | طبيعة الحساب (مدين / دائن) -->
                         <TextBlock Grid.Row="8" Grid.Column="0" Text="التقرير الختامي" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                        <ComboBox Grid.Row="8" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding FinalReportTypes}" SelectedItem="{Binding SelectedFinalReportType}" DisplayMemberPath="Name"/>
+                        <ComboBox Grid.Row="8" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding FinalReportTypes}" SelectedItem="{Binding SelectedFinalReportType}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                         <TextBlock Grid.Row="8" Grid.Column="3" Text="طبيعة الحساب" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <Border Grid.Row="8" Grid.Column="4" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Height="36" Padding="12,0">

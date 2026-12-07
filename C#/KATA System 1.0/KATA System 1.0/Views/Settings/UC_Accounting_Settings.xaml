@@ -205,14 +205,14 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Row="0" Grid.Column="0" Text="حساب الصندوق" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding CashAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding CashAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                                     <TextBlock Grid.Row="0" Grid.Column="3" Text="حساب العملاء" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding CustomersAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding CustomersAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                                     <TextBlock Grid.Row="2" Grid.Column="0" Text="حساب البنك" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding BankAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding BankAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                                     <TextBlock Grid.Row="2" Grid.Column="3" Text="حساب الموردين" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="2" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SuppliersAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SuppliersAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -237,19 +237,19 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Row="0" Grid.Column="0" Text="حساب المبيعات" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SalesAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SalesAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                                     <TextBlock Grid.Row="0" Grid.Column="3" Text="مردود المبيعات" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SalesReturnsAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SalesReturnsAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                                     <TextBlock Grid.Row="2" Grid.Column="0" Text="حساب المشتريات" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding PurchasesAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding PurchasesAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                                     <TextBlock Grid.Row="2" Grid.Column="3" Text="مردود المشتريات" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="2" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding PurchaseReturnsAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding PurchaseReturnsAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                                     <TextBlock Grid.Row="4" Grid.Column="0" Text="حساب المخزون" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="4" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding InventoryAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="4" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding InventoryAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                                     <TextBlock Grid.Row="4" Grid.Column="3" Text="تكلفة البضاعة المباعة" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="4" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding CogsAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="4" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding CogsAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                                 </Grid>
                             </StackPanel>
                         </Border>
@@ -274,17 +274,17 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Row="0" Grid.Column="0" Text="حساب فروق العملة" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding CurrencyDiffAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding CurrencyDiffAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                                     <TextBlock Grid.Row="0" Grid.Column="3" Text="ضريبة القيمة المضافة" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding VatAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding VatAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                                     <TextBlock Grid.Row="2" Grid.Column="0" Text="الأرباح والخسائر" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding ProfitLossAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding ProfitLossAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                                     <TextBlock Grid.Row="2" Grid.Column="3" Text="الخصم الممنوح" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="2" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding AllowedDiscountAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="2" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding AllowedDiscountAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                                     <TextBlock Grid.Row="4" Grid.Column="0" Text="الخصم المكتسب" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                                    <ComboBox Grid.Row="4" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding EarnedDiscountAccount}" DisplayMemberPath="DisplayName"/>
+                                    <ComboBox Grid.Row="4" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Accounts}" SelectedItem="{Binding EarnedDiscountAccount}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                                 </Grid>
                             </StackPanel>
                         </Border>

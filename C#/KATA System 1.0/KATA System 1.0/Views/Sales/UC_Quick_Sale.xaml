@@ -161,12 +161,12 @@
 
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="المستودع" Foreground="{DynamicResource TextBrush}" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                            <ComboBox Style="{StaticResource KataComboBoxStyle}" Height="34" ItemsSource="{Binding Warehouses}" SelectedItem="{Binding SelectedWarehouse}" DisplayMemberPath="Name"/>
+                            <ComboBox Style="{StaticResource KataComboBoxStyle}" Height="34" ItemsSource="{Binding Warehouses}" SelectedItem="{Binding SelectedWarehouse}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                         </StackPanel>
 
                         <StackPanel Grid.Column="4">
                             <TextBlock Text="العميل" Foreground="{DynamicResource TextBrush}" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                            <ComboBox Style="{StaticResource KataComboBoxStyle}" Height="34" ItemsSource="{Binding Customers}" SelectedItem="{Binding SelectedCustomer}" DisplayMemberPath="Name"/>
+                            <ComboBox Style="{StaticResource KataComboBoxStyle}" Height="34" ItemsSource="{Binding Customers}" SelectedItem="{Binding SelectedCustomer}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                         </StackPanel>
 
                         <StackPanel Grid.Column="6">

@@ -124,7 +124,7 @@
                                 <TextBlock Text="إعدادات المشتريات" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,12"/>
 
                                 <TextBlock Text="مستودع الشراء الافتراضي" Style="{StaticResource KataLabelText}"/>
-                                <ComboBox Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Warehouses}" SelectedItem="{Binding DefaultPurchaseWarehouse}" DisplayMemberPath="Name" Margin="0,0,0,12"/>
+                                <ComboBox Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Warehouses}" SelectedItem="{Binding DefaultPurchaseWarehouse}" Margin="0,0,0,12"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                                 <Border Style="{StaticResource SettingRowBorder}">
                                     <CheckBox Content="اشتراط تحديد المورد في فاتورة الشراء" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding RequireSupplierOnPurchase, Mode=TwoWay}"/>
@@ -141,10 +141,10 @@
                                 <TextBlock Text="إعدادات المبيعات" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,12"/>
 
                                 <TextBlock Text="مستودع البيع الافتراضي" Style="{StaticResource KataLabelText}"/>
-                                <ComboBox Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Warehouses}" SelectedItem="{Binding DefaultSalesWarehouse}" DisplayMemberPath="Name" Margin="0,0,0,12"/>
+                                <ComboBox Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Warehouses}" SelectedItem="{Binding DefaultSalesWarehouse}" Margin="0,0,0,12"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                                 <TextBlock Text="العميل الافتراضي (للبيع السريع)" Style="{StaticResource KataLabelText}"/>
-                                <ComboBox Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Customers}" SelectedItem="{Binding DefaultCustomer}" DisplayMemberPath="Name" Margin="0,0,0,12"/>
+                                <ComboBox Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Customers}" SelectedItem="{Binding DefaultCustomer}" Margin="0,0,0,12"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                                 <Border Style="{StaticResource SettingRowBorder}">
                                     <CheckBox Content="اشتراط تحديد العميل في الفاتورة الآجلة" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding RequireCustomerOnCreditSale, Mode=TwoWay}"/>

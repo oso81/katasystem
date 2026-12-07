@@ -180,7 +180,7 @@
                             <TextBox Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataTextBoxStyle}" Text="{Binding FullName, UpdateSourceTrigger=PropertyChanged}"/>
 
                             <TextBlock Grid.Row="0" Grid.Column="6" Text="الدور / الصلاحية *" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                            <ComboBox Grid.Row="0" Grid.Column="7" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}" DisplayMemberPath="Name"/>
+                            <ComboBox Grid.Row="0" Grid.Column="7" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                             <TextBlock Grid.Row="2" Grid.Column="0" Text="كلمة المرور *" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
                             <PasswordBox x:Name="NewUserPasswordBox" PasswordChanged="PwChanged" Grid.Row="2" Grid.Column="1" Style="{StaticResource KataPasswordBoxStyle}"/>
@@ -274,7 +274,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="الدور / المجموعة" Style="{StaticResource KataLabelText}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <ComboBox Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedPermissionRole}" DisplayMemberPath="Name"/>
+                            <ComboBox Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedPermissionRole}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                             <Button Grid.Column="3" Content="+ دور جديد" Height="36" Style="{StaticResource KataLightButton}" Command="{Binding AddRoleCommand}"/>
                             <StackPanel Grid.Column="5" Orientation="Horizontal">
                                 <Button Content="تحديد الكل" Style="{StaticResource KataSecondaryButton}" Height="36" Margin="0,0,8,0" Command="{Binding SelectAllPermissionsCommand}"/>
@@ -360,7 +360,7 @@
                         <TextBlock Text="تغيير أو إعادة تعيين كلمة المرور" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,14"/>
 
                         <TextBlock Text="المستخدم" Style="{StaticResource KataLabelText}"/>
-                        <ComboBox Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedPasswordUser}" DisplayMemberPath="FullName" Margin="0,0,0,12"/>
+                        <ComboBox Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedPasswordUser}" Margin="0,0,0,12"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding FullName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
                         <TextBlock Text="كلمة المرور الحالية" Style="{StaticResource KataLabelText}"/>
                         <PasswordBox x:Name="CurrentPasswordBox" PasswordChanged="PwChanged" Height="38" Style="{StaticResource KataPasswordBoxStyle}" Margin="0,0,0,12"/>
