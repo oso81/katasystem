@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Windows;
 using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
@@ -149,6 +149,7 @@ namespace KATASystem_1_0
             services.AddSingleton<IJournalService, KATASystem_1_0_Data.Services.JournalService>();
             services.AddSingleton<IStockService, KATASystem_1_0_Data.Services.StockService>();
             services.AddSingleton<IPartyLedgerService, PartyLedgerService>();
+            services.AddSingleton<IFinancialReportService, KATASystem_1_0_Data.Services.FinancialReportService>();
             services.AddTransient<KATASystem_1_0.ViewModel.Sales_VM.UC_Sales_Invoice_VM>();
             services.AddTransient<KATASystem_1_0.ViewModel.Sales_VM.UC_Quick_Sale_VM>();
             services.AddTransient<KATASystem_1_0.ViewModel.Accounting_VM.UC_Payment_Voucher_VM>();
