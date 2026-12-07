@@ -1109,6 +1109,10 @@ namespace KATASystem_1_0_Data.Migrations
                     b.Property<int>("ItemUnitId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<decimal>("SystemQuantity")
                         .HasPrecision(18, 6)
                         .HasColumnType("decimal(18,6)");
@@ -2850,6 +2854,10 @@ namespace KATASystem_1_0_Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("AverageCost")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
                     b.Property<int>("ItemId")
                         .HasColumnType("int");
 
@@ -3004,6 +3012,10 @@ namespace KATASystem_1_0_Data.Migrations
                     b.Property<decimal>("NetQuantity")
                         .HasPrecision(18, 6)
                         .HasColumnType("decimal(18,6)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<decimal>("Quantity")
                         .HasPrecision(18, 6)
