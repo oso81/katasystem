@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
@@ -225,7 +225,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
 
         private async Task UpdateBalanceAsync(int? partyId)
         {
-            if (partyId == null) { PartyBalanceText = string.Empty; return; }
+            if (partyId == null || partyId <= 0) { PartyBalanceText = string.Empty; return; }
             try
             {
                 var kind = IsReceipt ? PartyKind.Customer : PartyKind.Supplier;
@@ -313,9 +313,9 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             }
             _currentId = v.Id; _rowVersion = v.RowVersion; _status = v.Status;
             VoucherNumber = v.DocumentNumber; VoucherDate = v.VoucherDate;
-            var pid = receipt ? v.CustomerId : v.SupplierId;
+            int? pid = receipt ? v.CustomerId : (v.BeneficiaryType == BeneficiaryType.Account && v.AccountId != null ? -v.AccountId : v.SupplierId);
             SelectedParty = Parties.FirstOrDefault(p => p.Id == pid);
-            if (SelectedParty == null && pid != null) { var po = new PartyOption { Id = pid.Value, Name = v.BeneficiaryName ?? string.Empty }; Parties.Add(po); SelectedParty = po; }
+            if (SelectedParty == null && pid != null) { var po = new PartyOption { Id = pid.Value, Name = (pid < 0 ? "مصروف: " : string.Empty) + (v.BeneficiaryName ?? string.Empty) }; Parties.Add(po); SelectedParty = po; }
             SelectedCashBox = CashBoxes.FirstOrDefault(a => a.Id == v.CashAccountId);
             if (SelectedCashBox == null && v.CashAccount != null) { CashBoxes.Add(v.CashAccount); SelectedCashBox = v.CashAccount; }
             SelectedCurrency = Currencies.FirstOrDefault(c => c.Id == v.CurrencyId);

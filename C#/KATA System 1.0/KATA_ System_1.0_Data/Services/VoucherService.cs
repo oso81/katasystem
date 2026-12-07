@@ -25,6 +25,14 @@ namespace KATASystem_1_0_Data.Services
             if (!_perm.Can(Screen, PermissionAction.View)) throw new ValidationException("ليست لديك صلاحية عرض السندات.");
         }
 
+        // حسابات «مصروف» المسموح الصرف عليها من سند الصرف: فرعية نشطة غير موقوفة، تصنيفها مصروفات (عدا الحسابات التي يولدها النظام: التكلفة والخصم والجرد)
+        // أو حقوق ملكية باسم يحوي «مسحوب» (المسحوبات الشخصية). المعرّف في القائمة سالب = -معرّف الحساب.
+        private static readonly string[] SystemExpenseNumbers = { "5101", "5102", "5104" };
+        private static bool IsAllowedExpenseAccount(Account a) =>
+            a.AccountType == AccountType.Sub && a.IsActive && !a.IsSuspended
+            && !SystemExpenseNumbers.Contains(a.AccountNumber)
+            && (a.Category == AccountCategory.Expenses || (a.Category == AccountCategory.Equity && a.Name.Contains("مسحوب")));
+
         private static DocumentType DocOf(VoucherType t) => t == VoucherType.Receipt ? DocumentType.ReceiptVoucher : DocumentType.PaymentVoucher;
         private static string Label(VoucherType t) => t == VoucherType.Receipt ? "سند قبض" : "سند صرف";
 
@@ -41,12 +49,19 @@ namespace KATASystem_1_0_Data.Services
                 CashBoxes = await SalesService.CashBoxesAsync(db, ct)
             };
             res.BaseCurrencyId = res.Currencies.FirstOrDefault(c => c.IsBase)?.Id;
+            if (type == VoucherType.Payment)
+            {
+                var exp = (await db.Accounts.AsNoTracking().Where(a => a.AccountType == AccountType.Sub && a.IsActive && !a.IsSuspended).ToListAsync(ct))
+                    .Where(IsAllowedExpenseAccount).OrderBy(a => a.AccountNumber, StringComparer.Ordinal);
+                foreach (var a in exp) res.Parties.Add(new PartyOption { Id = -a.Id, Name = (a.Category == AccountCategory.Equity ? "مسحوبات: " : "مصروف: ") + a.Name });
+            }
             return res;
         }
 
         public async Task<List<OpenInvoiceInfo>> GetOpenInvoicesAsync(VoucherType type, int partyId, CancellationToken ct = default)
         {
             RequireView();
+            if (partyId <= 0) return new List<OpenInvoiceInfo>();   // حساب مصروف: لا فواتير
             await using var db = await _factory.CreateDbContextAsync(ct);
             if (type == VoucherType.Receipt)
                 return await db.SalesInvoices.AsNoTracking()
@@ -68,7 +83,7 @@ namespace KATASystem_1_0_Data.Services
         }
 
         private static IQueryable<Voucher> Graph(IQueryable<Voucher> q) => q
-            .Include(v => v.Customer).Include(v => v.Supplier).Include(v => v.CashAccount)
+            .Include(v => v.Customer).Include(v => v.Supplier).Include(v => v.CashAccount).Include(v => v.Account)
             .Include(v => v.Allocations).ThenInclude(a => a.SalesInvoice)
             .Include(v => v.Allocations).ThenInclude(a => a.PurchaseInvoice);
 
@@ -137,7 +152,10 @@ namespace KATASystem_1_0_Data.Services
             if (receiver.Length > 150) throw new ValidationException("اسم المستلم/الدافع لا يزيد عن 150 خانة.");
             if (dto.Date.Date > DateTime.Today) throw new ValidationException("لا يمكن أن يكون تاريخ السند في المستقبل.");
             if (!isNew && dto.RowVersion == null) throw new ValidationException("أعد فتح السند قبل الحفظ.");
-            if (dto.PartyId <= 0) throw new ValidationException(isReceipt ? "اختر العميل." : "اختر المورد.");
+            var isExpense = !isReceipt && dto.PartyId < 0;
+            if (dto.PartyId == 0 || (isReceipt && dto.PartyId < 0)) throw new ValidationException(isReceipt ? "اختر العميل." : "اختر المورد أو حساب المصروف.");
+            if (isExpense && notes.Length == 0) throw new ValidationException("البيان مطلوب في سند صرف المصروفات (اكتب سبب الصرف).");
+            if (isExpense && dto.Allocations.Any(a => a.Amount != 0)) throw new ValidationException("سند المصروف لا يخصص على فواتير.");
             if (dto.CashAccountId <= 0) throw new ValidationException("اختر الصندوق أو البنك.");
             if (dto.ExchangeRate <= 0) throw new ValidationException("سعر الصرف يجب أن يكون أكبر من صفر.");
             var amount = MoneyMath.RoundAmount(dto.Amount);
@@ -163,7 +181,13 @@ namespace KATASystem_1_0_Data.Services
 
                     // ---- الطرف وحسابه ----
                     string partyName; int? partyAccId; bool active;
-                    if (isReceipt)
+                    if (isExpense)
+                    {
+                        var ea = await db.Accounts.AsNoTracking().FirstOrDefaultAsync(x => x.Id == -dto.PartyId, ct) ?? throw new ValidationException("حساب المصروف غير موجود.");
+                        if (!IsAllowedExpenseAccount(ea)) throw new ValidationException("الحساب المختار غير مسموح في سند المصروفات (يجب أن يكون حساب مصروف أو مسحوبات فرعياً نشطاً).");
+                        partyName = ea.Name; partyAccId = ea.Id; active = true;
+                    }
+                    else if (isReceipt)
                     {
                         var c = await db.Customers.AsNoTracking().FirstOrDefaultAsync(x => x.Id == dto.PartyId, ct) ?? throw new ValidationException("العميل غير موجود.");
                         partyName = c.Name; partyAccId = c.AccountId; active = c.IsActive;
@@ -234,8 +258,9 @@ namespace KATASystem_1_0_Data.Services
                     }
                     v.VoucherDate = dto.Date.Date;
                     v.CashAccountId = cash.Id; v.CurrencyId = cur.Id; v.ExchangeRate = rate;
-                    v.BeneficiaryType = isReceipt ? BeneficiaryType.Customer : BeneficiaryType.Supplier;
-                    v.CustomerId = isReceipt ? dto.PartyId : null; v.SupplierId = isReceipt ? null : dto.PartyId;
+                    v.BeneficiaryType = isReceipt ? BeneficiaryType.Customer : (isExpense ? BeneficiaryType.Account : BeneficiaryType.Supplier);
+                    v.CustomerId = isReceipt ? dto.PartyId : null; v.SupplierId = (isReceipt || isExpense) ? null : dto.PartyId;
+                    v.AccountId = isExpense ? partyAccId : null;
                     v.BeneficiaryName = partyName; v.ReceiverName = receiver.Length == 0 ? null : receiver;
                     v.Amount = amount; v.PaymentMethod = dto.PaymentMethod;
                     v.Description = notes.Length == 0 ? null : notes; { var rm = (dto.Remarks ?? string.Empty).Trim(); v.Notes = rm.Length == 0 ? null : (rm.Length > 500 ? rm[..500] : rm); }
@@ -274,8 +299,8 @@ namespace KATASystem_1_0_Data.Services
                         }
                         else
                         {
-                            je.Lines.Add(L(partyAccId!.Value, true, null, dto.PartyId, $"مورد: {partyName}"));
-                            je.Lines.Add(L(cash.Id, false, null, null, "دفع للمورد"));
+                            je.Lines.Add(L(partyAccId!.Value, true, null, isExpense ? null : dto.PartyId, isExpense ? $"مصروف: {partyName}" : $"مورد: {partyName}"));
+                            je.Lines.Add(L(cash.Id, false, null, null, isExpense ? "صرف مصروف" : "دفع للمورد"));
                         }
                         db.JournalEntries.Add(je);
                         await db.SaveChangesAsync(ct);
