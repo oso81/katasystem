@@ -408,6 +408,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
                 var v = await _svc.GetAsync(res.Id);
                 if (v != null) await LoadVoucherAsync(v);
                 _msg.Show($"تم اعتماد السند {res.DocumentNumber} وإنشاء القيد {res.JournalNumber}.", TypeTitle, MessageType.Success);
+                if (res.Warnings.Count > 0) _msg.Show(string.Join("\n", res.Warnings), TypeTitle, MessageType.Warning);
             }
             catch (Exception ex) { Fail(ex); }
         }

@@ -1,4 +1,4 @@
-using KATASystem_1_0.Core.Models;
+﻿using KATASystem_1_0.Core.Models;
 
 namespace KATASystem_1_0.Core.Services
 {
@@ -65,6 +65,8 @@ namespace KATASystem_1_0.Core.Services
         public DocumentStatus Status { get; set; }
         public string? JournalNumber { get; set; }
         public byte[]? RowVersion { get; set; }
+        /// <summary>تحذيرات غير مانعة (مثل: رصيد الصندوق صار سالباً)</summary>
+        public List<string> Warnings { get; set; } = new();
     }
 
     /// <summary>سندات القبض والصرف: مسودة، اعتماد (قيد + تخصيص على الفواتير)، عكس سند معتمد بقيد عكسي. المعتمد لا يعدل ولا يحذف.</summary>

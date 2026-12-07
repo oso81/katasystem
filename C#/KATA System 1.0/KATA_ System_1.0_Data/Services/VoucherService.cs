@@ -315,11 +315,20 @@ namespace KATASystem_1_0_Data.Services
                         await db.SaveChangesAsync(ct);
                     }
 
+                    // تحذير فقط (قرار المستخدم: الصرف لا يُمنع): رصيد الصندوق/البنك بالعملة المحلية بعد هذا السند
+                    var warnings = new List<string>();
+                    if (post && !isReceipt)
+                    {
+                        var cashNet = await db.JournalEntryLines.Where(l => l.AccountId == cash.Id && l.JournalEntry.IsPosted)
+                            .SumAsync(l => (decimal?)(l.DebitLocal - l.CreditLocal), ct) ?? 0m;
+                        var cashBal = (cash.Nature == AccountNature.Debit ? cash.OpeningBalance : -cash.OpeningBalance) + cashNet;
+                        if (cashBal < 0) warnings.Add($"تنبيه: رصيد {cash.Name} صار سالباً ({cashBal:N2}) بعد هذا السند. راجع الصندوق.");
+                    }
                     await _audit.LogAsync(post ? AuditAction.Post : (isNew ? AuditAction.Create : AuditAction.Update), Screen, nameof(Voucher), v.Id.ToString(), old,
                         JsonSerializer.Serialize(new { v.DocumentNumber, v.Amount, v.CustomerId, v.SupplierId, Allocated = allocSum, v.Status }));
                     await tx.CommitAsync(ct);
                     DataChangeHub.Publish(null);
-                    return new VoucherSaveResult { Id = v.Id, DocumentNumber = v.DocumentNumber, Status = v.Status, JournalNumber = jeNumber, RowVersion = v.RowVersion };
+                    return new VoucherSaveResult { Id = v.Id, DocumentNumber = v.DocumentNumber, Status = v.Status, JournalNumber = jeNumber, RowVersion = v.RowVersion, Warnings = warnings };
                 });
             }
             catch (DbUpdateConcurrencyException)
