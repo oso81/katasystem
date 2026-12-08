@@ -57,6 +57,6 @@ namespace KATASystem_1_0.ViewModel
         public void Open_WarehouseSettings() => NavigateTo(new UC_Warehouse_Settings_VM(), "إعدادات المستودعات");
         public void Open_SalesPurchasesSettings() => NavigateTo(new UC_Sales_Purchases_Settings_VM(), "إعدادات المبيعات والمشتريات");
         public void Open_UsersPermissions() => NavigateTo(App.Services.GetRequiredService<UC_Users_Permissions_VM>(), "المستخدمون والصلاحيات");
-        public void Open_AuditLog() => NavigateTo(new UC_Audit_Log_VM(), "سجل العمليات والرقابة");
+        public void Open_AuditLog() => NavigateTo(App.Services.GetRequiredService<UC_Audit_Log_VM>(), "سجل العمليات والرقابة");
     }
 }

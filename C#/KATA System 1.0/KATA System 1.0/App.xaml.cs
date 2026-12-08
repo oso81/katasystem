@@ -150,6 +150,8 @@ namespace KATASystem_1_0
             services.AddSingleton<IStockService, KATASystem_1_0_Data.Services.StockService>();
             services.AddSingleton<IPartyLedgerService, PartyLedgerService>();
             services.AddSingleton<IFinancialReportService, KATASystem_1_0_Data.Services.FinancialReportService>();
+            services.AddSingleton<IAuditQueryService, KATASystem_1_0_Data.Services.AuditQueryService>();
+            services.AddTransient<UC_Audit_Log_VM>();
             services.AddTransient<KATASystem_1_0.ViewModel.Sales_VM.UC_Sales_Invoice_VM>();
             services.AddTransient<KATASystem_1_0.ViewModel.Sales_VM.UC_Quick_Sale_VM>();
             services.AddTransient<KATASystem_1_0.ViewModel.Accounting_VM.UC_Payment_Voucher_VM>();
