@@ -137,12 +137,13 @@ namespace KATASystem_1_0_Data.Services
                 }
                 if (opt.MaxCopies > 0)
                 {
+                    var prefix = folder.TrimEnd('\\', '/') + "\\";
                     await using var db = await _factory.CreateDbContextAsync(ct);
-                    var old = await db.BackupLogs.AsNoTracking().Where(x => x.Status == BackupStatus.Success && x.Type == BackupType.Manual && x.FilePath != null && x.FilePath.StartsWith(folder))
+                    var old = await db.BackupLogs.AsNoTracking().Where(x => x.Status == BackupStatus.Success && x.Type == BackupType.Manual && x.FilePath != null && x.FilePath.StartsWith(prefix))
                         .OrderByDescending(x => x.CreatedAt).Skip(opt.MaxCopies).Select(x => x.FilePath!).ToListAsync(ct);
                     foreach (var f in old)
                     {
-                        try { if (File.Exists(f) && f.EndsWith(".bak", StringComparison.OrdinalIgnoreCase)) File.Delete(f); }
+                        try { var full = Path.GetFullPath(f); if (full.StartsWith(Path.GetFullPath(prefix), StringComparison.OrdinalIgnoreCase) && full.EndsWith(".bak", StringComparison.OrdinalIgnoreCase) && File.Exists(full)) File.Delete(full); }
                         catch (Exception ex) { r.Warnings.Add("تعذر حذف نسخة قديمة: " + ex.Message); }
                     }
                 }

@@ -1,4 +1,4 @@
-using KATA__System_1._0_Data;
+﻿using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
 using Microsoft.Data.SqlClient;
@@ -74,6 +74,7 @@ namespace KATASystem_1_0_Data.Services
                 try
                 {
                     await using var cn = new SqlConnection(DBContext.DefaultConnectionString);
+                    cn.FireInfoMessageEventOnUserErrors = true;
                     cn.InfoMessage += (_, e) => { foreach (SqlError er in e.Errors) if (er.Class > 10) msgs.Add(er.Message); };
                     await cn.OpenAsync(ct);
                     await using var cmd = cn.CreateCommand();
@@ -124,7 +125,7 @@ namespace KATASystem_1_0_Data.Services
                     await cn.OpenAsync(ct);
                     long before, after; string name;
                     await using (var c = cn.CreateCommand()) { c.CommandText = "SELECT TOP 1 name, CAST(size AS bigint) * 8 / 1024 FROM sys.database_files WHERE type = 1"; await using var r = await c.ExecuteReaderAsync(ct); if (!await r.ReadAsync(ct)) throw new ValidationException("لم يتم العثور على ملف السجل."); name = r.GetString(0); before = r.GetInt64(1); }
-                    await using (var c = cn.CreateCommand()) { c.CommandTimeout = 0; c.CommandText = $"DBCC SHRINKFILE (N'{name.Replace("'", "''")}', 1)"; await c.ExecuteNonQueryAsync(ct); }
+                    await using (var c = cn.CreateCommand()) { c.CommandTimeout = 0; c.CommandText = $"DBCC SHRINKFILE (N'{name.Replace("'", "''")}', 64)"; await c.ExecuteNonQueryAsync(ct); }
                     await using (var c = cn.CreateCommand()) { c.CommandText = "SELECT CAST(size AS bigint) * 8 / 1024 FROM sys.database_files WHERE type = 1 AND name = @n"; var p = c.CreateParameter(); p.ParameterName = "@n"; p.Value = name; c.Parameters.Add(p); after = Convert.ToInt64(await c.ExecuteScalarAsync(ct)); }
                     await StampAsync($"تقليص ملف السجل من {before} إلى {after} MB", ct);
                     return $"حجم ملف السجل: من {before:N0} MB إلى {after:N0} MB.";
