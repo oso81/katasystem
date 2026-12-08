@@ -463,10 +463,37 @@
                         </Grid>
                     </Border>
 
-                    <!-- أدوات المستخدم والثيم والإشعارات -->
+                    <!-- أدوات المستخدم والثيم والإشعارات وفتح نافذة جديدة -->
                     <StackPanel Grid.Column="3"
                                 Orientation="Horizontal"
                                 VerticalAlignment="Center">
+
+                        <Button Height="38"
+                                Margin="0,0,8,0"
+                                Command="{Binding OpenNewWindowCommand}"
+                                ToolTip="فتح تبويب / نافذة جديدة للعمل على أكثر من شاشة في نفس الوقت">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource KataTopbarIconButtonStyle}">
+                                    <Setter Property="Width" Value="Auto"/>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="11,0">
+                                <Path FlowDirection="LeftToRight"
+                                      Data="M3,4 H14 V15 H3 Z M8.5,7 V12 M6,9.5 H11 M17,8 V18 H7"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.7"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Width="16"
+                                      Height="16"
+                                      Stretch="Uniform"
+                                      Margin="0,0,7,0"/>
+                                <TextBlock Text="نافذة جديدة"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
 
                         <Button FontSize="18"
                                 Margin="0,0,8,0"
@@ -556,11 +583,20 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Button Content="{Binding Title}"
-            Command="{Binding DataContext.ExecuteSubNavActionCommand, Source={x:Reference KATA_HOME}}"
-            CommandParameter="{Binding}"
-            IsEnabled="{Binding IsEnabled}"
-            ToolTip="{Binding ToolTip}"
-            Style="{StaticResource KataSubNavButtonStyle}"/>
+                                        Tag="{Binding DataContext, Source={x:Reference KATA_HOME}}"
+                                        Command="{Binding DataContext.ExecuteSubNavActionCommand, Source={x:Reference KATA_HOME}}"
+                                        CommandParameter="{Binding}"
+                                        IsEnabled="{Binding IsEnabled}"
+                                        ToolTip="{Binding ToolTip}"
+                                        Style="{StaticResource KataSubNavButtonStyle}">
+                                    <Button.ContextMenu>
+                                        <ContextMenu FlowDirection="RightToLeft">
+                                            <MenuItem Header="فتح في نافذة جديدة"
+                                                      Command="{Binding PlacementTarget.Tag.OpenSubNavInNewWindowCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                      CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                        </ContextMenu>
+                                    </Button.ContextMenu>
+                                </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

@@ -34,11 +34,13 @@ namespace KATASystem_1_0.ViewModel
         public ICommand OpenBackupCommand { get; }
         public ICommand ToggleThemeCommand { get; }
 
-        // أوامر مسار التنقل (Breadcrumb) والشريط الفرعي
+        // أوامر مسار التنقل (Breadcrumb) والشريط الفرعي وفتح نافذة جديدة يدوياً
         public ICommand ReturnToModuleRootCommand { get; }
         public ICommand CloseSubScreenCommand { get; }
         public ICommand CloseModuleCommand { get; }
         public ICommand ExecuteSubNavActionCommand { get; }
+        public ICommand OpenNewWindowCommand { get; }
+        public ICommand OpenSubNavInNewWindowCommand { get; }
 
         // 2. متغيرات ViewModels للأقسام
         private SupplierViewModel? _supplierView;
@@ -156,8 +158,11 @@ namespace KATASystem_1_0.ViewModel
                     EnterHomeInternal();
             });
 
-            // أمر فتح الشاشات الفرعية من الشريط العلوي
+            // أمر فتح الشاشات الفرعية من الشريط العلوي (في نفس النافذة)
             ExecuteSubNavActionCommand = new RelayCommand<AdministrationAction>(ExecuteSubNavAction);
+            // أوامر فتح نافذة / تبويب جديد فقط عند رغبة المستخدم الصريحة
+            OpenNewWindowCommand = new RelayCommand(OpenFreshWindow);
+            OpenSubNavInNewWindowCommand = new RelayCommand<AdministrationAction>(OpenSubNavInNewWindow);
 
             // الوضع الليلي
             IsDarkMode = ThemeManager.IsDarkMode;
@@ -219,28 +224,11 @@ namespace KATASystem_1_0.ViewModel
         }
 
         // ==========================================================
-        // منطق فتح الشاشات في نافذة جديدة بدون تكرار
+        // التنقل داخل نفس النافذة افتراضياً، مع فتح نافذة جديدة فقط بالزر المخصص
         // ==========================================================
-        private bool TryActivateExistingWindow(string key)
-        {
-            CleanupClosedInstances();
-
-            var existing = _openInstances.FirstOrDefault(x =>
-                string.Equals(x.ViewModel._currentScreenKey, key, StringComparison.OrdinalIgnoreCase));
-
-            if (existing.Window != null)
-            {
-                if (existing.Window.WindowState == WindowState.Minimized)
-                    existing.Window.WindowState = WindowState.Normal;
-                existing.Window.Activate();
-                return true;
-            }
-
-            return false;
-        }
+        public void MarkAsActiveTarget() => _activeNavigationTarget = this;
 
         // رسالة من شاشة معروفة تُعالَج في النافذة التي تعرضها فعلاً. بدون مصدر نبقى على سلوك "النافذة النشطة".
-        // كان الاعتماد على النافذة النشطة وحدها يجعل أزرار جديد/تعديل تبدو معطلة عند تعدد النوافذ.
         private bool AcceptsNavigation(object? source)
         {
             if (source != null)
@@ -268,18 +256,10 @@ namespace KATASystem_1_0.ViewModel
         {
             if (!CanOpenModule(moduleKey)) { DenyAccess(ModuleTitleOf(moduleKey)); return; }
 
-            if (CurrentViewModel is HomeViewModel || CurrentViewModel == null)
-            {
-                _activeNavigationTarget = this;
-                _currentScreenKey = moduleKey;
-                moduleInitializer(this);
-                return;
-            }
-
-            if (TryActivateExistingWindow(moduleKey))
-                return;
-
-            OpenInNewMainWindow(moduleKey, moduleInitializer);
+            // التنقل دائماً في نفس النافذة بدون إنشاء نوافذ جديدة تلقائياً
+            _activeNavigationTarget = this;
+            _currentScreenKey = moduleKey;
+            moduleInitializer(this);
         }
 
         private void ExecuteSubNavAction(AdministrationAction? action)
@@ -290,26 +270,38 @@ namespace KATASystem_1_0.ViewModel
 
             if (!CanOpenAction(action.Key)) { DenyAccess(action.Title); return; }
 
-            // إذا كانت الشاشة مفتوحة مسبقاً، فعّل نافذتها مباشرة دون فتح نسخة مكررة
-            if (TryActivateExistingWindow(screenKey))
-                return;
+            // فتح الشاشة الفرعية في نفس النافذة دائماً
+            _activeNavigationTarget = this;
+            _currentScreenKey = screenKey;
+            action.ICommand?.Execute(null);
 
-            if (!HasSubScreen)
+            if (!string.IsNullOrWhiteSpace(action.Title))
             {
-                _activeNavigationTarget = this;
-                _currentScreenKey = screenKey;
-                action.ICommand?.Execute(null);
-
-                if (!string.IsNullOrWhiteSpace(action.Title))
-                {
-                    Title = action.Title;
-                    CurrentSubScreenTitle = action.Title;
-                }
-                return;
+                Title = action.Title;
+                CurrentSubScreenTitle = action.Title;
             }
+        }
+
+        /// <summary>فتح نافذة جديدة نظيفة (لوحة التحكم) فقط عندما يضغط المستخدم على زر «نافذة جديدة»</summary>
+        private void OpenFreshWindow()
+        {
+            var key = $"NewWindow:{Guid.NewGuid():N}";
+            OpenInNewMainWindow(key, vm => vm.EnterHomeInternal());
+        }
+
+        /// <summary>فتح شاشة فرعية محددة في نافذة جديدة من القائمة المنبثقة للتبويب</summary>
+        private void OpenSubNavInNewWindow(AdministrationAction? action)
+        {
+            if (action == null) return;
+            string screenKey = !string.IsNullOrWhiteSpace(action.Key) ? action.Key : action.Title;
+            if (!CanOpenAction(action.Key)) { DenyAccess(action.Title); return; }
 
             var initializer = _currentModuleInitializer;
-            if (initializer == null) return;
+            if (initializer == null)
+            {
+                OpenFreshWindow();
+                return;
+            }
 
             OpenInNewMainWindow(screenKey, nextVM =>
             {
@@ -332,28 +324,51 @@ namespace KATASystem_1_0.ViewModel
         }
 
         /// <summary>
-        /// يفتح بطاقة (إضافة/تعديل) في نافذتها الخاصة بدل استبدال شاشة الإدارة.
-        /// المفتاح يمنع التكرار: نفس البطاقة المفتوحة تُفعَّل بدل فتح نسخة ثانية.
+        /// يفتح بطاقة (إضافة/تعديل) داخل النافذة النشطة نفسها مع العودة تلقائياً للشاشة السابقة عند الإغلاق.
         /// </summary>
         public static void OpenCardWindow(string cardKey, string moduleKey, string title, Func<object> factory)
         {
             if (!CanOpenModule(moduleKey)) { DenyAccess(ModuleTitleOf(moduleKey)); return; }
-            if (!_openInstances.Any(x => ReferenceEquals(x.Window, Application.Current?.MainWindow)) &&
-                Application.Current?.MainWindow?.DataContext is MainViewModel primary)
-                _openInstances.Insert(0, (primary, Application.Current.MainWindow));
             CleanupClosedInstances();
-
-            var existing = _openInstances.FirstOrDefault(x =>
-                string.Equals(x.ViewModel._currentScreenKey, cardKey, StringComparison.OrdinalIgnoreCase));
-            if (existing.Window != null)
-            {
-                if (existing.Window.WindowState == WindowState.Minimized) existing.Window.WindowState = WindowState.Normal;
-                existing.Window.Activate();
-                return;
-            }
 
             object card = factory();
             if (!CanOpenScreenVm(card)) { DenyAccess(title); return; }
+
+            var target = _activeNavigationTarget
+                ?? (Application.Current?.MainWindow?.DataContext as MainViewModel);
+
+            if (target != null)
+            {
+                var prevVm = target.CurrentViewModel;
+                var prevToolbarVisible = target.IsActionToolbarVisible;
+                var prevToolbarVm = target.ActiveToolbarVM;
+                var prevTitle = target.Title;
+                var prevSub = target.CurrentSubScreenTitle;
+                var prevKey = target._currentScreenKey;
+
+                target._activeNavigationTarget_Set();
+                target._currentScreenKey = cardKey;
+                target.CurrentViewModel = card;
+                target.IsActionToolbarVisible = false;
+                target.ActiveToolbarVM = null;
+                target.Title = title;
+                target.CurrentSubScreenTitle = title;
+
+                if (card is ICardHost ch)
+                {
+                    ch.CloseRequested = () =>
+                    {
+                        target._activeNavigationTarget_Set();
+                        target._currentScreenKey = prevKey;
+                        target.CurrentViewModel = prevVm;
+                        target.IsActionToolbarVisible = prevToolbarVisible;
+                        target.ActiveToolbarVM = prevToolbarVm;
+                        target.Title = prevTitle;
+                        target.CurrentSubScreenTitle = prevSub;
+                    };
+                }
+                return;
+            }
 
             var host = new MainViewModel(isSecondary: true);
             host.OpenInNewMainWindow(cardKey, vm =>
@@ -390,16 +405,14 @@ namespace KATASystem_1_0.ViewModel
             _activeNavigationTarget = nextVM;
             configureNewVM(nextVM);
 
-            var nextWindow = new MainWindow();
+            var nextWindow = new MainWindow(nextVM);
             _activeNavigationTarget = nextVM;
-            nextWindow.DataContext = nextVM;
 
             nextVM.RequestClose = () => nextWindow.Close();
 
             _openInstances.Add((nextVM, nextWindow));
             nextWindow.Closed += (_, _) => _openInstances.RemoveAll(x => ReferenceEquals(x.Window, nextWindow));
 
-            // إظهار معاينة كل الشاشات المفتوحة تحت أيقونة التطبيق في شريط مهام Windows
             nextWindow.ShowInTaskbar = true;
             nextWindow.Show();
             nextWindow.Activate();

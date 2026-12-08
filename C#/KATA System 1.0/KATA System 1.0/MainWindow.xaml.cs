@@ -9,14 +9,18 @@ namespace KATASystem_1_0
     {
         private bool _isSidebarCollapsed = false;
 
-        public MainWindow()
+        public MainWindow() : this(null)
+        {
+        }
+
+        public MainWindow(MainViewModel? viewModel)
         {
             InitializeComponent();
             Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
             Thread.CurrentThread.CurrentUICulture = new CultureInfo("en-US");
 
-
-            DataContext = new MainViewModel();
+            DataContext = viewModel ?? new MainViewModel();
+            Activated += (_, _) => (DataContext as MainViewModel)?.MarkAsActiveTarget();
         }
 
         private void SidebarToggleButton_Click(object sender, RoutedEventArgs e)
