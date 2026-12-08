@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -160,7 +160,7 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
                 if (rows.Count == 0) { _msg.Show("لا توجد عمليات للتصدير بهذه الفلاتر.", "سجل العمليات", MessageType.Warning); return; }
                 var dlg = new Microsoft.Win32.SaveFileDialog { Filter = "CSV|*.csv", FileName = $"audit-log-{DateTime.Now:yyyyMMdd-HHmm}.csv" };
                 if (dlg.ShowDialog() != true) return;
-                static string Q(string? v) => "\"" + (v ?? string.Empty).Replace("\"", "\"\"") + "\"";
+                static string Q(string? v) { var t = v ?? string.Empty; if (t.Length > 0 && "=+-@\t\r".IndexOf(t[0]) >= 0) t = "'" + t; return "\"" + t.Replace("\"", "\"\"") + "\""; }
                 var sb = new StringBuilder();
                 sb.AppendLine("التاريخ,المستخدم,الشاشة,العملية,المستند,التفاصيل");
                 int n = 0;
