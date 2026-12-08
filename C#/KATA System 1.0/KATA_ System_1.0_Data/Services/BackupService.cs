@@ -14,12 +14,15 @@ namespace KATASystem_1_0_Data.Services
         private readonly IPermissionService _perm;
         private readonly IAuditService _audit;
         private readonly ICurrentUser _user;
+        private readonly ISettingsService _settings;
+        private const string SetGroup = "Backup";
         private static readonly SemaphoreSlim Gate = new(1, 1);
 
-        public BackupService(IDbContextFactory<DBContext> factory, IPermissionService perm, IAuditService audit, ICurrentUser user)
-        { _factory = factory; _perm = perm; _audit = audit; _user = user; }
+        public BackupService(IDbContextFactory<DBContext> factory, IPermissionService perm, IAuditService audit, ICurrentUser user, ISettingsService settings)
+        { _factory = factory; _perm = perm; _audit = audit; _user = user; _settings = settings; }
 
         private void Need(PermissionAction a, string msg) { if (!_perm.Can(Screen, a)) throw new ValidationException(msg); }
+        private void Need(string screen, PermissionAction a, string msg) { if (!_perm.Can(screen, a)) throw new ValidationException(msg); }
 
         private static string DbName => new SqlConnectionStringBuilder(DBContext.DefaultConnectionString).InitialCatalog;
         private static string Q(string name) => "[" + name.Replace("]", "]]") + "]";
@@ -27,6 +30,8 @@ namespace KATASystem_1_0_Data.Services
         public async Task<string> GetDefaultFolderAsync(CancellationToken ct = default)
         {
             Need(PermissionAction.View, "ليست لديك صلاحية شاشة النسخ الاحتياطي.");
+            var saved = (await _settings.GetGroupAsync(SetGroup, ct)).GetValueOrDefault("PrimaryPath");
+            if (!string.IsNullOrWhiteSpace(saved)) return saved;
             try
             {
                 await using var db = await _factory.CreateDbContextAsync(ct);
@@ -56,8 +61,21 @@ namespace KATASystem_1_0_Data.Services
             {
                 await using var db = await _factory.CreateDbContextAsync(ct);
                 db.Database.SetCommandTimeout(TimeSpan.FromMinutes(30));
-                await db.Database.ExecuteSqlRawAsync($"BACKUP DATABASE {Q(DbName)} TO DISK = @p0 WITH INIT, CHECKSUM, NAME = N'KATA full backup'",
-                    new object[] { new SqlParameter("@p0", path) }, ct);
+                var opt = await GetSettingsInternalAsync(ct);
+                bool done = false;
+                if (opt.Compress)
+                {
+                    try
+                    {
+                        await db.Database.ExecuteSqlRawAsync($"BACKUP DATABASE {Q(DbName)} TO DISK = @p0 WITH INIT, CHECKSUM, COMPRESSION, NAME = N'KATA full backup'",
+                            new object[] { new SqlParameter("@p0", path) }, ct);
+                        done = true;
+                    }
+                    catch (Exception) { /* الإصدار لا يدعم الضغط: نكمل بدونه */ }
+                }
+                if (!done)
+                    await db.Database.ExecuteSqlRawAsync($"BACKUP DATABASE {Q(DbName)} TO DISK = @p0 WITH INIT, CHECKSUM, NAME = N'KATA full backup'",
+                        new object[] { new SqlParameter("@p0", path) }, ct);
                 try { var fi = new FileInfo(path); if (fi.Exists) log.SizeBytes = fi.Length; } catch { /* الخادم على جهاز آخر */ }
                 db.BackupLogs.Add(log);
                 await db.SaveChangesAsync(ct);
@@ -82,6 +100,56 @@ namespace KATASystem_1_0_Data.Services
             catch { /* لا نخفي الخطأ الأصلي */ }
         }
 
+        private async Task<BackupSettingsDto> GetSettingsInternalAsync(CancellationToken ct)
+        {
+            var g = await _settings.GetGroupAsync(SetGroup, ct);
+            string V(string k) => g.TryGetValue(k, out var v) ? v : string.Empty;
+            return new BackupSettingsDto { PrimaryPath = V("PrimaryPath"), SecondaryPath = V("SecondaryPath"), Compress = V("Compress") == "1", MaxCopies = int.TryParse(V("MaxCopies"), out var n) ? n : 0 };
+        }
+
+        public async Task<BackupSettingsDto> GetSettingsAsync(CancellationToken ct = default)
+        {
+            Need("Backup.Settings", PermissionAction.View, "ليست لديك صلاحية عرض إعدادات النسخ الاحتياطي.");
+            return await GetSettingsInternalAsync(ct);
+        }
+
+        public async Task SaveSettingsAsync(BackupSettingsDto s, CancellationToken ct = default)
+        {
+            Need("Backup.Settings", PermissionAction.Edit, "ليست لديك صلاحية تعديل إعدادات النسخ الاحتياطي.");
+            if (s.MaxCopies < 0 || s.MaxCopies > 1000) throw new ValidationException("عدد النسخ المحتفظ بها يجب أن يكون بين 0 و1000 (0 = بلا حد).");
+            await _settings.SaveGroupAsync(SetGroup, new Dictionary<string, string>
+            {
+                ["PrimaryPath"] = s.PrimaryPath?.Trim() ?? string.Empty, ["SecondaryPath"] = s.SecondaryPath?.Trim() ?? string.Empty,
+                ["Compress"] = s.Compress ? "1" : "0", ["MaxCopies"] = s.MaxCopies.ToString()
+            }, ct);
+            await _audit.LogAsync(AuditAction.Update, "Backup.Settings", "AppSettings", SetGroup, null, null, "تعديل إعدادات النسخ الاحتياطي");
+        }
+
+        private async Task ApplyCopyAndRetentionAsync(BackupResult r, string folder, CancellationToken ct)
+        {
+            try
+            {
+                var opt = await GetSettingsInternalAsync(ct);
+                if (!string.IsNullOrWhiteSpace(opt.SecondaryPath))
+                {
+                    try { Directory.CreateDirectory(opt.SecondaryPath); File.Copy(r.FilePath, Path.Combine(opt.SecondaryPath, r.FileName), true); }
+                    catch (Exception ex) { r.Warnings.Add("تعذر نسخ الملف إلى المسار البديل: " + ex.Message); }
+                }
+                if (opt.MaxCopies > 0)
+                {
+                    await using var db = await _factory.CreateDbContextAsync(ct);
+                    var old = await db.BackupLogs.AsNoTracking().Where(x => x.Status == BackupStatus.Success && x.Type == BackupType.Manual && x.FilePath != null && x.FilePath.StartsWith(folder))
+                        .OrderByDescending(x => x.CreatedAt).Skip(opt.MaxCopies).Select(x => x.FilePath!).ToListAsync(ct);
+                    foreach (var f in old)
+                    {
+                        try { if (File.Exists(f) && f.EndsWith(".bak", StringComparison.OrdinalIgnoreCase)) File.Delete(f); }
+                        catch (Exception ex) { r.Warnings.Add("تعذر حذف نسخة قديمة: " + ex.Message); }
+                    }
+                }
+            }
+            catch (Exception ex) { r.Warnings.Add("تعذر تطبيق إعدادات النسخ: " + ex.Message); }
+        }
+
         public async Task<BackupResult> CreateBackupAsync(string? folder, string? note, CancellationToken ct = default)
         {
             Need(PermissionAction.Add, "ليست لديك صلاحية إنشاء نسخة احتياطية.");
@@ -92,6 +160,7 @@ namespace KATASystem_1_0_Data.Services
             try
             {
                 var r = await RunBackupAsync(folder.Trim(), note?.Trim(), BackupType.Manual, ct);
+                await ApplyCopyAndRetentionAsync(r, folder.Trim(), ct);
                 await _audit.LogAsync(AuditAction.Backup, Screen, "BackupLog", null, null, null, $"نسخة احتياطية: {r.FileName}", force: true);
                 return r;
             }

@@ -3,6 +3,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using KATASystem_1_0.ViewModel.Database_VM;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace KATASystem_1_0.ViewModel
 {
@@ -24,7 +25,7 @@ namespace KATASystem_1_0.ViewModel
             Open_DatabaseMaintenanceCommand = new RelayCommand(Open_DatabaseMaintenance);
 
             // تهيئة العرض الافتراضي داخل التبويب الرئيسي دون إرسال رسائل فتح تبويب فرعي أثناء الإنشاء
-            CurrentViewModel_db = new UC_Database_Settings_VM();
+            CurrentViewModel_db = App.Services.GetRequiredService<UC_Database_Settings_VM>();
         }
 
         private void NavigateTo(object viewModel, string title)
@@ -33,7 +34,7 @@ namespace KATASystem_1_0.ViewModel
             WeakReferenceMessenger.Default.Send(new ToolbarMessage(false, viewModel));
         }
 
-        public void Open_DatabaseConnection() => NavigateTo(new UC_Database_Settings_VM(), "الاتصال بقاعدة البيانات");
-        public void Open_DatabaseMaintenance() => NavigateTo(new UC_Database_Maintenance_VM(), "ملفات وصيانة قاعدة البيانات");
+        public void Open_DatabaseConnection() => NavigateTo(App.Services.GetRequiredService<UC_Database_Settings_VM>(), "الاتصال بقاعدة البيانات");
+        public void Open_DatabaseMaintenance() => NavigateTo(App.Services.GetRequiredService<UC_Database_Maintenance_VM>(), "ملفات وصيانة قاعدة البيانات");
     }
 }

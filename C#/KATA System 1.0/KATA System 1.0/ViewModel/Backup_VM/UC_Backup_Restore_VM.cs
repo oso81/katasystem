@@ -95,7 +95,7 @@ namespace KATASystem_1_0.ViewModel.Backup_VM
                 var r = await _svc.CreateBackupAsync(BackupFolderPath, BackupNote);
                 BackupNote = string.Empty;
                 await LoadAsync();
-                _msg.Show($"تم إنشاء النسخة:\n{r.FilePath}", Title, MessageType.Success);
+                _msg.Show($"تم إنشاء النسخة:\n{r.FilePath}" + (r.Warnings.Count > 0 ? "\n\nتنبيهات:\n" + string.Join("\n", r.Warnings) : ""), Title, r.Warnings.Count > 0 ? MessageType.Warning : MessageType.Success);
             }
             catch (ValidationException ex) { _msg.Show(ex.Message, Title, MessageType.Warning); await LoadAsync(); }
             catch (Exception ex) { _msg.Show("تعذر إنشاء النسخة.", Title, MessageType.Error, details: ex.GetBaseException().Message); }

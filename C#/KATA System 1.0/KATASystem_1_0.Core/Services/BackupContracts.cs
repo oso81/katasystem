@@ -1,4 +1,4 @@
-using KATASystem_1_0.Core.Models;
+﻿using KATASystem_1_0.Core.Models;
 
 namespace KATASystem_1_0.Core.Services
 {
@@ -7,6 +7,16 @@ namespace KATASystem_1_0.Core.Services
         public string FileName { get; set; } = string.Empty;
         public string FilePath { get; set; } = string.Empty;
         public long SizeBytes { get; set; }
+        public List<string> Warnings { get; set; } = new();
+    }
+
+    public class BackupSettingsDto
+    {
+        public string PrimaryPath { get; set; } = string.Empty;
+        public string SecondaryPath { get; set; } = string.Empty;
+        public bool Compress { get; set; }
+        /// <summary>0 = بلا حد. وإلا يُحذف الأقدم من ملفات النسخ المسجلة في المجلد الأساسي.</summary>
+        public int MaxCopies { get; set; }
     }
 
     /// <summary>نسخ احتياطي واستعادة لقاعدة البيانات عبر SQL Server (BACKUP/RESTORE). الملفات تُكتب على جهاز الخادم نفسه.</summary>
@@ -19,5 +29,7 @@ namespace KATASystem_1_0.Core.Services
         Task<BackupResult> CreateBackupAsync(string? folder, string? note, CancellationToken ct = default);
         /// <summary>يستعيد النسخة بعد فحصها، ويأخذ نسخة أمان قبلها. يستبدل كل البيانات الحالية.</summary>
         Task RestoreAsync(string filePath, CancellationToken ct = default);
+        Task<BackupSettingsDto> GetSettingsAsync(CancellationToken ct = default);
+        Task SaveSettingsAsync(BackupSettingsDto s, CancellationToken ct = default);
     }
 }

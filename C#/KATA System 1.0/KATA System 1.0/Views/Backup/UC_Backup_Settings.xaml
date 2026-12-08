@@ -110,11 +110,11 @@
                             </StackPanel>
 
                             <Border Style="{StaticResource SettingRowBorder}">
-                                <CheckBox Content="تفعيل النسخ الاحتياطي التلقائي" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding EnableAutoBackup, Mode=TwoWay}"/>
+                                <CheckBox Content="تفعيل النسخ الاحتياطي التلقائي" Style="{StaticResource KataToggleSwitchStyle}" IsEnabled="False" IsChecked="{Binding EnableAutoBackup, Mode=TwoWay}"/>
                             </Border>
 
                             <Border Style="{StaticResource SettingRowBorder}">
-                                <CheckBox Content="أخذ نسخة احتياطية عند إغلاق النظام" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding BackupOnExit, Mode=TwoWay}"/>
+                                <CheckBox Content="أخذ نسخة احتياطية عند إغلاق النظام" Style="{StaticResource KataToggleSwitchStyle}" IsEnabled="False" IsChecked="{Binding BackupOnExit, Mode=TwoWay}"/>
                             </Border>
 
                             <Border Style="{StaticResource SettingRowBorder}">
@@ -122,7 +122,7 @@
                             </Border>
 
                             <Border Padding="0,11,0,0">
-                                <CheckBox Content="تنبيه المدير فورًا عند فشل النسخ الاحتياطي" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AlertOnBackupFailure, Mode=TwoWay}"/>
+                                <CheckBox Content="تنبيه المدير فورًا عند فشل النسخ الاحتياطي" Style="{StaticResource KataToggleSwitchStyle}" IsEnabled="False" IsChecked="{Binding AlertOnBackupFailure, Mode=TwoWay}"/>
                             </Border>
                         </StackPanel>
                     </Border>
@@ -147,7 +147,7 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="تكرار النسخ التلقائي" Style="{StaticResource KataLabelText}"/>
-                                    <ComboBox Style="{StaticResource KataComboBoxStyle}" Height="38" ItemsSource="{Binding BackupFrequencies}" SelectedItem="{Binding SelectedBackupFrequency}"/>
+                                    <ComboBox Style="{StaticResource KataComboBoxStyle}" Height="38" IsEnabled="False" ItemsSource="{Binding BackupFrequencies}" SelectedItem="{Binding SelectedBackupFrequency}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="الاحتفاظ بآخر (نسخ)" Style="{StaticResource KataLabelText}"/>

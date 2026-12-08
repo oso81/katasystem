@@ -34,6 +34,6 @@ namespace KATASystem_1_0.ViewModel.Backup_VM
         }
 
         public void Open_BackupRestore() => NavigateTo(App.Services.GetRequiredService<UC_Backup_Restore_VM>(), "النسخ الاحتياطي والاستعادة");
-        public void Open_BackupSettings() => NavigateTo(new UC_Backup_Settings_VM(), "إعدادات النسخ الاحتياطي");
+        public void Open_BackupSettings() => NavigateTo(App.Services.GetRequiredService<UC_Backup_Settings_VM>(), "إعدادات النسخ الاحتياطي");
     }
 }
