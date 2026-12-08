@@ -52,7 +52,7 @@ namespace KATASystem_1_0.ViewModel
         }
 
         public void Open_GeneralSettings() => NavigateTo(App.Services.GetRequiredService<UC_General_Settings_VM>(), "الإعدادات العامة");
-        public void Open_Initialization() => NavigateTo(new UC_Initialization_Management_VM(), "إدارة التهيئة");
+        public void Open_Initialization() => NavigateTo(App.Services.GetRequiredService<UC_Initialization_Management_VM>(), "إدارة التهيئة");
         public void Open_AccountingSettings() => NavigateTo(App.Services.GetRequiredService<UC_Accounting_Settings_VM>(), "إعدادات الحسابات");
         public void Open_WarehouseSettings() => NavigateTo(new UC_Warehouse_Settings_VM(), "إعدادات المستودعات");
         public void Open_SalesPurchasesSettings() => NavigateTo(new UC_Sales_Purchases_Settings_VM(), "إعدادات المبيعات والمشتريات");

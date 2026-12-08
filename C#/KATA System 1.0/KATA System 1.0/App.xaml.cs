@@ -153,6 +153,8 @@ namespace KATASystem_1_0
             services.AddSingleton<IAuditQueryService, KATASystem_1_0_Data.Services.AuditQueryService>();
             services.AddTransient<UC_Audit_Log_VM>();
             services.AddTransient<UC_Accounting_Settings_VM>();
+            services.AddSingleton<ICurrencyService, KATASystem_1_0_Data.Services.CurrencyService>();
+            services.AddTransient<UC_Initialization_Management_VM>();
             services.AddSingleton<IDatabaseService, KATASystem_1_0_Data.Services.DatabaseService>();
             services.AddTransient<KATASystem_1_0.ViewModel.Database_VM.UC_Database_Settings_VM>();
             services.AddTransient<KATASystem_1_0.ViewModel.Database_VM.UC_Database_Maintenance_VM>();

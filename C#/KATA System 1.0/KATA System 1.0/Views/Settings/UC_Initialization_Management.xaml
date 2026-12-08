@@ -141,7 +141,7 @@
                             <TextBlock Grid.Row="2" Grid.Column="0" Text="التصنيف الأب" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
                             <ComboBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding ParentCategories}" SelectedItem="{Binding SelectedParentCategory}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
                             <TextBlock Grid.Row="2" Grid.Column="3" Text="الوصف" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                            <TextBox Grid.Row="2" Grid.Column="4" Grid.ColumnSpan="3" Height="36" Style="{StaticResource KataTextBoxStyle}" Text="{Binding CategoryDescription, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox Grid.Row="2" Grid.Column="4" Grid.ColumnSpan="3" Height="36" Style="{StaticResource KataTextBoxStyle}" IsEnabled="False" Text="{Binding CategoryDescription, UpdateSourceTrigger=PropertyChanged}"/>
                         </Grid>
                     </Border>
                     <Border Grid.Row="1" CornerRadius="10" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}">
@@ -193,9 +193,9 @@
                             <Button Grid.Row="0" Grid.Column="6" Content="+ حفظ الوحدة" Height="36" Style="{StaticResource KataAccentButton}" Command="{Binding SaveUnitCommand}"/>
 
                             <TextBlock Grid.Row="2" Grid.Column="0" Text="رمز الوحدة" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                            <TextBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataTextBoxStyle}" Tag="مثل: PCS / KG" Text="{Binding UnitSymbol, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataTextBoxStyle}" Tag="مثل: PCS / KG" IsEnabled="False" Text="{Binding UnitSymbol, UpdateSourceTrigger=PropertyChanged}"/>
                             <TextBlock Grid.Row="2" Grid.Column="3" Text="الوصف" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
-                            <TextBox Grid.Row="2" Grid.Column="4" Grid.ColumnSpan="3" Height="36" Style="{StaticResource KataTextBoxStyle}" Text="{Binding UnitDescription, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox Grid.Row="2" Grid.Column="4" Grid.ColumnSpan="3" Height="36" Style="{StaticResource KataTextBoxStyle}" IsEnabled="False" Text="{Binding UnitDescription, UpdateSourceTrigger=PropertyChanged}"/>
                         </Grid>
                     </Border>
                     <Border Grid.Row="1" CornerRadius="10" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}">
@@ -419,7 +419,7 @@
                             <TextBox Grid.Column="4" Height="36" Style="{StaticResource KataTextBoxStyle}" Text="{Binding CurrencyName, UpdateSourceTrigger=PropertyChanged}"/>
                             <TextBlock Grid.Column="6" Text="سعر الصرف" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
                             <TextBox Grid.Column="7" Height="36" Style="{StaticResource KataTextBoxStyle}" Text="{Binding CurrencyRate, StringFormat=N2, UpdateSourceTrigger=PropertyChanged}"/>
-                            <CheckBox Grid.Column="9" Content="عملة أساسية" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding IsBaseCurrency, Mode=TwoWay}"/>
+                            <CheckBox Grid.Column="9" Content="عملة أساسية" Style="{StaticResource KataToggleSwitchStyle}" IsEnabled="False" IsChecked="{Binding IsBaseCurrency, Mode=TwoWay}"/>
                             <Button Grid.Column="11" Content="+ حفظ العملة" Height="36" Style="{StaticResource KataAccentButton}" Command="{Binding SaveCurrencyCommand}"/>
                         </Grid>
                     </Border>

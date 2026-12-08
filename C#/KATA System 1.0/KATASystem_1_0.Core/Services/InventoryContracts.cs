@@ -1,4 +1,4 @@
-using KATASystem_1_0.Core.Models;
+﻿using KATASystem_1_0.Core.Models;
 
 namespace KATASystem_1_0.Core.Services
 {
@@ -15,6 +15,7 @@ namespace KATASystem_1_0.Core.Services
     {
         Task<List<ItemCategory>> GetAllAsync(CancellationToken ct = default);
         Task<int> AddAsync(string name, int? parentId, CancellationToken ct = default);
+        Task RenameAsync(int id, string name, int? parentId, CancellationToken ct = default);
         Task DeleteAsync(int id, CancellationToken ct = default);
     }
 
@@ -23,6 +24,7 @@ namespace KATASystem_1_0.Core.Services
     {
         Task<List<Unit>> GetAllAsync(CancellationToken ct = default);
         Task<int> AddAsync(string name, CancellationToken ct = default);
+        Task RenameAsync(int id, string name, CancellationToken ct = default);
         Task DeleteAsync(int id, CancellationToken ct = default);
     }
 

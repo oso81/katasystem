@@ -1,4 +1,4 @@
-using System.Numerics;
+﻿using System.Numerics;
 using System.Text.Json;
 using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
@@ -171,6 +171,29 @@ namespace KATASystem_1_0_Data.Services
             return cat.Id;
         }
 
+        public async Task RenameAsync(int id, string name, int? parentId, CancellationToken ct = default)
+        {
+            if (!_perm.Can(Screen, PermissionAction.Edit)) throw new ValidationException("ليست لديك صلاحية تعديل التصنيفات.");
+            name = (name ?? string.Empty).Trim();
+            if (name.Length == 0) throw new ValidationException("اسم التصنيف مطلوب.");
+            if (name.Length > 150) throw new ValidationException("اسم التصنيف لا يزيد عن 150 خانة.");
+            await using var db = await _factory.CreateDbContextAsync(ct);
+            var cat = await db.ItemCategories.FirstOrDefaultAsync(c => c.Id == id, ct) ?? throw new ValidationException("التصنيف غير موجود.");
+            if (await db.ItemCategories.AnyAsync(c => c.Name == name && c.Id != id, ct)) throw new ValidationException("اسم التصنيف موجود من قبل.");
+            if (parentId != null)
+            {
+                if (parentId == id) throw new ValidationException("لا يمكن أن يكون التصنيف أباً لنفسه.");
+                var all = await db.ItemCategories.AsNoTracking().Select(c => new { c.Id, c.ParentId }).ToListAsync(ct);
+                if (!all.Any(c => c.Id == parentId)) throw new ValidationException("التصنيف الأب غير موجود.");
+                var cur = parentId; int guard = 0;
+                while (cur != null && guard++ < 1000) { if (cur == id) throw new ValidationException("لا يمكن نقل التصنيف تحت أحد فروعه."); cur = all.FirstOrDefault(c => c.Id == cur)?.ParentId; }
+            }
+            var old = JsonSerializer.Serialize(new { cat.Name, cat.ParentId });
+            cat.Name = name; cat.ParentId = parentId;
+            await db.SaveChangesAsync(ct);
+            await _audit.LogAsync(AuditAction.Update, Screen, nameof(ItemCategory), id.ToString(), old, JsonSerializer.Serialize(new { cat.Name, cat.ParentId }));
+        }
+
         public async Task DeleteAsync(int id, CancellationToken ct = default)
         {
             if (!_perm.Can(Screen, PermissionAction.Delete)) throw new ValidationException("ليست لديك صلاحية حذف التصنيفات.");
@@ -213,6 +236,21 @@ namespace KATASystem_1_0_Data.Services
             await db.SaveChangesAsync(ct);
             await _audit.LogAsync(AuditAction.Create, Screen, nameof(Unit), unit.Id.ToString(), null, JsonSerializer.Serialize(new { unit.Name }));
             return unit.Id;
+        }
+
+        public async Task RenameAsync(int id, string name, CancellationToken ct = default)
+        {
+            if (!_perm.Can(Screen, PermissionAction.Edit)) throw new ValidationException("ليست لديك صلاحية تعديل الوحدات.");
+            name = (name ?? string.Empty).Trim();
+            if (name.Length == 0) throw new ValidationException("اسم الوحدة مطلوب.");
+            if (name.Length > 50) throw new ValidationException("اسم الوحدة لا يزيد عن 50 خانة.");
+            await using var db = await _factory.CreateDbContextAsync(ct);
+            var unit = await db.Units.FirstOrDefaultAsync(u => u.Id == id, ct) ?? throw new ValidationException("الوحدة غير موجودة.");
+            if (await db.Units.AnyAsync(u => u.Name == name && u.Id != id, ct)) throw new ValidationException("اسم الوحدة موجود من قبل.");
+            var old = unit.Name;
+            unit.Name = name;
+            await db.SaveChangesAsync(ct);
+            await _audit.LogAsync(AuditAction.Update, Screen, nameof(Unit), id.ToString(), JsonSerializer.Serialize(new { Name = old }), JsonSerializer.Serialize(new { unit.Name }));
         }
 
         public async Task DeleteAsync(int id, CancellationToken ct = default)
