@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
+using KATASystem_1_0.Helpers;
 using KATASystem_1_0.Views.Services;
 
 namespace KATASystem_1_0.ViewModel
@@ -70,6 +71,9 @@ namespace KATASystem_1_0.ViewModel
             NextCommand = new AsyncRelayCommand(() => GoAsync(1, false));
             PreviousCommand = new AsyncRelayCommand(() => GoAsync(-1, false));
             SearchCommand = new AsyncRelayCommand(SearchAsync);
+            PrintCommand = new AsyncRelayCommand(PrintA4Async);
+            ExportCommand = new AsyncRelayCommand(ExportPdfAsync);
+            ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             ViewJournalEntryCommand = new AsyncRelayCommand(ViewJournalAsync);
             ReturnItems.CollectionChanged += (_, e) =>
             {
@@ -90,6 +94,9 @@ namespace KATASystem_1_0.ViewModel
         public IAsyncRelayCommand NextCommand { get; }
         public IAsyncRelayCommand PreviousCommand { get; }
         public IAsyncRelayCommand SearchCommand { get; }
+        public IAsyncRelayCommand PrintCommand { get; }
+        public IAsyncRelayCommand ExportCommand { get; }
+        public IAsyncRelayCommand ListCommand { get; }
         public IAsyncRelayCommand ViewJournalEntryCommand { get; }
 
         public ObservableCollection<Supplier> Suppliers { get; } = new();
@@ -129,6 +136,73 @@ namespace KATASystem_1_0.ViewModel
         partial void OnSelectedPurchaseInvoiceChanged(ReturnInvoiceOption? value) { if (!_loading) _ = OnInvoicePickedAsync(value); }
 
         private bool FullRefundMethod => PurchaseLabels.ParsePayment(SelectedPaymentMethod) is PaymentMethod.Cash or PaymentMethod.Transfer;
+
+        private async Task<CompanySetting?> GetCompanySafeAsync()
+        {
+            if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                try { return await st.GetCompanyAsync(); } catch { }
+            return null;
+        }
+
+        private List<PrintableInvoiceLine> BuildReturnPrintLines() => ReturnItems
+            .Where(r => r.ReturnQuantity > 0)
+            .Select(r => new PrintableInvoiceLine
+            {
+                ItemName = r.ItemName, UnitName = r.UnitName, Quantity = r.ReturnQuantity,
+                UnitPrice = r.UnitPrice, Discount = r.Discount, Tax = r.Tax, LineTotal = r.LineTotal
+            }).ToList();
+
+        private async Task PrintA4Async()
+        {
+            try
+            {
+                var lines = BuildReturnPrintLines();
+                if (lines.Count == 0) { _msg.Show("لا توجد أصناف مرجعة للطباعة.", "مرتجع مشتريات", MessageType.Information); return; }
+                var comp = await GetCompanySafeAsync();
+                DocumentPrinter.PrintInvoiceA4(
+                    comp, "مرتجع مشتريات", ReturnNumber, ReturnDate ?? DateTime.Today,
+                    "المورد", SelectedSupplier?.Name ?? "-",
+                    SelectedWarehouse?.Name ?? "-", SelectedPaymentMethod, SelectedStatus, Notes,
+                    lines, SubtotalBeforeDiscount, TotalDiscount, TotalTax, GrandTotal, RefundedAmount, BalanceReduction,
+                    SelectedCurrency?.DisplayName, "المبلغ المسترد", "تخفيض الرصيد");
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportPdfAsync()
+        {
+            try
+            {
+                var lines = BuildReturnPrintLines();
+                if (lines.Count == 0) { _msg.Show("لا توجد أصناف مرجعة للتصدير.", "مرتجع مشتريات", MessageType.Information); return; }
+                var comp = await GetCompanySafeAsync();
+                var path = DocumentPrinter.ExportInvoicePdf(
+                    comp, "مرتجع مشتريات", "PurchaseReturn", ReturnNumber, ReturnDate ?? DateTime.Today,
+                    "المورد", SelectedSupplier?.Name ?? "-",
+                    SelectedWarehouse?.Name ?? "-", SelectedPaymentMethod, SelectedStatus, Notes,
+                    lines, SubtotalBeforeDiscount, TotalDiscount, TotalTax, GrandTotal, RefundedAmount, BalanceReduction,
+                    SelectedCurrency?.DisplayName, "المبلغ المسترد", "تخفيض الرصيد");
+                if (path != null) _msg.Show($"تم تصدير المرتجع إلى PDF بنجاح:\n{path}", "مرتجع مشتريات", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportExcelAsync()
+        {
+            try
+            {
+                var lines = BuildReturnPrintLines();
+                if (lines.Count == 0) { _msg.Show("لا توجد أصناف مرجعة للتصدير.", "مرتجع مشتريات", MessageType.Information); return; }
+                var comp = await GetCompanySafeAsync();
+                var path = DocumentPrinter.ExportInvoiceExcel(
+                    comp, "مرتجع مشتريات", "PurchaseReturn", ReturnNumber, ReturnDate ?? DateTime.Today,
+                    "المورد", SelectedSupplier?.Name ?? "-",
+                    SelectedWarehouse?.Name ?? "-", SelectedPaymentMethod, SelectedStatus,
+                    lines, SubtotalBeforeDiscount, TotalDiscount, TotalTax, GrandTotal, RefundedAmount, BalanceReduction);
+                if (path != null) _msg.Show($"تم تصدير المرتجع إلى Excel بنجاح:\n{path}", "مرتجع مشتريات", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
 
         private void Fail(Exception ex)
         {

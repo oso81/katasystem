@@ -118,6 +118,8 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             PreviousCommand = new AsyncRelayCommand(() => GoAsync(-1, false));
             SearchCommand = new AsyncRelayCommand(SearchAsync);
             PrintCommand = new AsyncRelayCommand(PrintA4Async);
+            ExportCommand = new AsyncRelayCommand(ExportPdfAsync);
+            ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             PreviewJournalCommand = new RelayCommand(Preview);
             LoadFromRecurringCommand = new RelayCommand(() => _msg.Show("القيود الدورية لم تُبنَ بعد. حدد «قيد دوري» للعلم فقط.", Title, MessageType.Information));
             JournalLines.CollectionChanged += (_, e) =>
@@ -140,6 +142,8 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         public IAsyncRelayCommand PreviousCommand { get; }
         public IAsyncRelayCommand SearchCommand { get; }
         public IAsyncRelayCommand PrintCommand { get; }
+        public IAsyncRelayCommand ExportCommand { get; }
+        public IAsyncRelayCommand ListCommand { get; }
         public IRelayCommand PreviewJournalCommand { get; }
         public IRelayCommand LoadFromRecurringCommand { get; }
 
@@ -175,25 +179,61 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             IsBalanced = TotalDebit > 0 && BalanceDifference == 0;
         }
 
+        private async Task<CompanySetting?> GetCompanySafeAsync()
+        {
+            if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                try { return await st.GetCompanyAsync(); } catch { }
+            return null;
+        }
+
+        private List<PrintableJournalLine> BuildJournalPrintLines() => JournalLines
+            .Where(l => !string.IsNullOrWhiteSpace(l.AccountCode) || l.LocalDebit > 0 || l.LocalCredit > 0)
+            .Select(l => new PrintableJournalLine
+            {
+                AccountNumber = l.AccountCode, AccountName = l.AccountName,
+                Debit = l.LocalDebit, Credit = l.LocalCredit, Description = l.LineDescription
+            }).ToList();
+
         private async Task PrintA4Async()
         {
             try
             {
-                var active = JournalLines.Where(l => !string.IsNullOrWhiteSpace(l.AccountCode) || l.LocalDebit > 0 || l.LocalCredit > 0).ToList();
-                if (active.Count == 0) { _msg.Show("لا توجد سطور في القيد للطباعة.", Title, MessageType.Information); return; }
-                CompanySetting? comp = null;
-                if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
-                    try { comp = await st.GetCompanyAsync(); } catch { }
-
-                var lines = active.Select(l => new PrintableJournalLine
-                {
-                    AccountNumber = l.AccountCode, AccountName = l.AccountName,
-                    Debit = l.LocalDebit, Credit = l.LocalCredit, Description = l.LineDescription
-                }).ToList();
-
+                var lines = BuildJournalPrintLines();
+                if (lines.Count == 0) { _msg.Show("لا توجد سطور في القيد للطباعة.", Title, MessageType.Information); return; }
+                var comp = await GetCompanySafeAsync();
                 DocumentPrinter.PrintJournalA4(
                     comp, EntryNumber, EntryDate ?? DateTime.Today, ReferenceNumber,
                     Description, IsPosted ? "مرحل" : "غير مرحل (مسودة)", lines, TotalDebit, TotalCredit);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportPdfAsync()
+        {
+            try
+            {
+                var lines = BuildJournalPrintLines();
+                if (lines.Count == 0) { _msg.Show("لا توجد سطور في القيد للتصدير.", Title, MessageType.Information); return; }
+                var comp = await GetCompanySafeAsync();
+                var path = DocumentPrinter.ExportJournalPdf(
+                    comp, EntryNumber, EntryDate ?? DateTime.Today, ReferenceNumber,
+                    Description, IsPosted ? "مرحل" : "غير مرحل (مسودة)", lines, TotalDebit, TotalCredit);
+                if (path != null) _msg.Show($"تم تصدير القيد إلى PDF بنجاح:\n{path}", Title, MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportExcelAsync()
+        {
+            try
+            {
+                var lines = BuildJournalPrintLines();
+                if (lines.Count == 0) { _msg.Show("لا توجد سطور في القيد للتصدير.", Title, MessageType.Information); return; }
+                var comp = await GetCompanySafeAsync();
+                var path = DocumentPrinter.ExportJournalExcel(
+                    comp, EntryNumber, EntryDate ?? DateTime.Today, ReferenceNumber,
+                    Description, IsPosted ? "مرحل" : "غير مرحل (مسودة)", lines, TotalDebit, TotalCredit);
+                if (path != null) _msg.Show($"تم تصدير القيد إلى Excel بنجاح:\n{path}", Title, MessageType.Success);
             }
             catch (Exception ex) { Fail(ex); }
         }

@@ -62,6 +62,8 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             PreviousCommand = new AsyncRelayCommand(() => GoAsync(-1, false));
             SearchCommand = new AsyncRelayCommand(SearchAsync);
             PrintCommand = new AsyncRelayCommand(PrintA4Async);
+            ExportCommand = new AsyncRelayCommand(ExportPdfAsync);
+            ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             ViewJournalEntryCommand = new AsyncRelayCommand(() => ViewJournalAsync(false));
             ViewReversalJournalCommand = new AsyncRelayCommand(() => ViewJournalAsync(true));
             ReverseCommand = new AsyncRelayCommand(ReverseAsync);
@@ -89,6 +91,8 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         public IAsyncRelayCommand PreviousCommand { get; }
         public IAsyncRelayCommand SearchCommand { get; }
         public IAsyncRelayCommand PrintCommand { get; }
+        public IAsyncRelayCommand ExportCommand { get; }
+        public IAsyncRelayCommand ListCommand { get; }
         public IAsyncRelayCommand ViewJournalEntryCommand { get; }
         public IAsyncRelayCommand ViewReversalJournalCommand { get; }
         public IAsyncRelayCommand ReverseCommand { get; }
@@ -155,20 +159,56 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
 
         private VoucherType Type => IsReceipt ? VoucherType.Receipt : VoucherType.Payment;
 
+        private async Task<CompanySetting?> GetCompanySafeAsync()
+        {
+            if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                try { return await st.GetCompanyAsync(); } catch { }
+            return null;
+        }
+
         private async Task PrintA4Async()
         {
             try
             {
                 if (Amount <= 0) { _msg.Show("أدخل مبلغ السند قبل الطباعة.", TypeTitle, MessageType.Information); return; }
-                CompanySetting? comp = null;
-                if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
-                    try { comp = await st.GetCompanyAsync(); } catch { }
-
+                var comp = await GetCompanySafeAsync();
                 DocumentPrinter.PrintVoucherA4(
-                    comp, TypeTitle, VoucherNumber, VoucherDate ?? DateTime.Today,
+                    comp, TypeTitle, VoucherNumber, VoucherDate ?? DateTime.Today, StatusText,
                     SelectedParty?.Name ?? "-", SelectedCashBox?.Name ?? "-",
                     SelectedPaymentMethod, Amount, SelectedCurrency?.DisplayName ?? string.Empty,
                     ReceiverName, Notes, Remarks);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportPdfAsync()
+        {
+            try
+            {
+                if (Amount <= 0) { _msg.Show("أدخل مبلغ السند قبل التصدير.", TypeTitle, MessageType.Information); return; }
+                var comp = await GetCompanySafeAsync();
+                var path = DocumentPrinter.ExportVoucherPdf(
+                    comp, TypeTitle, VoucherNumber, VoucherDate ?? DateTime.Today, StatusText,
+                    SelectedParty?.Name ?? "-", SelectedCashBox?.Name ?? "-",
+                    SelectedPaymentMethod, Amount, SelectedCurrency?.DisplayName ?? string.Empty,
+                    ReceiverName, Notes, Remarks);
+                if (path != null) _msg.Show($"تم تصدير السند إلى PDF بنجاح:\n{path}", TypeTitle, MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportExcelAsync()
+        {
+            try
+            {
+                if (Amount <= 0) { _msg.Show("أدخل مبلغ السند قبل التصدير.", TypeTitle, MessageType.Information); return; }
+                var comp = await GetCompanySafeAsync();
+                var path = DocumentPrinter.ExportVoucherExcel(
+                    comp, TypeTitle, VoucherNumber, VoucherDate ?? DateTime.Today, StatusText,
+                    SelectedParty?.Name ?? "-", SelectedCashBox?.Name ?? "-",
+                    SelectedPaymentMethod, Amount, SelectedCurrency?.DisplayName ?? string.Empty,
+                    ReceiverName, Notes, Remarks);
+                if (path != null) _msg.Show($"تم تصدير السند إلى Excel بنجاح:\n{path}", TypeTitle, MessageType.Success);
             }
             catch (Exception ex) { Fail(ex); }
         }

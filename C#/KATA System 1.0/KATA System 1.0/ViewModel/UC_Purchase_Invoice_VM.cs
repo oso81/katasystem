@@ -72,6 +72,8 @@ namespace KATASystem_1_0.ViewModel
             PreviousCommand = new AsyncRelayCommand(() => GoAsync(-1, false));
             SearchCommand = new AsyncRelayCommand(SearchAsync);
             PrintCommand = new AsyncRelayCommand(PrintA4Async);
+            ExportCommand = new AsyncRelayCommand(ExportPdfAsync);
+            ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             ViewJournalEntryCommand = new AsyncRelayCommand(ViewJournalAsync);
             AddByBarcodeCommand = new RelayCommand(AddByBarcode);
             AddPickedItemCommand = new RelayCommand(AddPicked);
@@ -97,6 +99,8 @@ namespace KATASystem_1_0.ViewModel
         public IAsyncRelayCommand PreviousCommand { get; }
         public IAsyncRelayCommand SearchCommand { get; }
         public IAsyncRelayCommand PrintCommand { get; }
+        public IAsyncRelayCommand ExportCommand { get; }
+        public IAsyncRelayCommand ListCommand { get; }
         public IAsyncRelayCommand ViewJournalEntryCommand { get; }
         public IRelayCommand AddByBarcodeCommand { get; }
         public IRelayCommand AddPickedItemCommand { get; }
@@ -435,26 +439,64 @@ namespace KATASystem_1_0.ViewModel
             catch (Exception ex) { Fail(ex); }
         }
 
+        private async Task<CompanySetting?> GetCompanySafeAsync()
+        {
+            if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                try { return await st.GetCompanyAsync(); } catch { }
+            return null;
+        }
+
+        private List<PrintableInvoiceLine> BuildPrintLines() => InvoiceItems.Select(r => new PrintableInvoiceLine
+        {
+            ItemName = r.ItemName, UnitName = r.UnitName, Quantity = r.OrderedQuantity,
+            UnitPrice = r.UnitPrice, Discount = r.Discount, Tax = r.Tax, LineTotal = r.LineTotal
+        }).ToList();
+
         private async Task PrintA4Async()
         {
             try
             {
                 if (InvoiceItems.Count == 0) { _msg.Show("لا توجد أصناف في الفاتورة للطباعة.", "فاتورة مشتريات", MessageType.Information); return; }
-                CompanySetting? comp = null;
-                if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
-                    try { comp = await st.GetCompanyAsync(); } catch { }
-
-                var lines = InvoiceItems.Select(r => new PrintableInvoiceLine
-                {
-                    ItemName = r.ItemName, UnitName = r.UnitName, Quantity = r.OrderedQuantity,
-                    UnitPrice = r.UnitPrice, Discount = r.Discount, Tax = r.Tax, LineTotal = r.LineTotal
-                }).ToList();
-
+                var comp = await GetCompanySafeAsync();
                 DocumentPrinter.PrintInvoiceA4(
                     comp, "فاتورة مشتريات", InvoiceNumber, InvoiceDate ?? DateTime.Today,
                     "المورد", SelectedSupplier?.Name ?? "-",
                     SelectedWarehouse?.Name ?? "-", SelectedPaymentMethod, SelectedStatus, Notes,
-                    lines, SubtotalBeforeDiscount, TotalDiscount, TotalTax, GrandTotal, PaidAmount, RemainingAmount);
+                    BuildPrintLines(), SubtotalBeforeDiscount, TotalDiscount, TotalTax, GrandTotal, PaidAmount, RemainingAmount,
+                    SelectedCurrency?.DisplayName);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportPdfAsync()
+        {
+            try
+            {
+                if (InvoiceItems.Count == 0) { _msg.Show("لا توجد أصناف في الفاتورة للتصدير.", "فاتورة مشتريات", MessageType.Information); return; }
+                var comp = await GetCompanySafeAsync();
+                var path = DocumentPrinter.ExportInvoicePdf(
+                    comp, "فاتورة مشتريات", "PurchaseInvoice", InvoiceNumber, InvoiceDate ?? DateTime.Today,
+                    "المورد", SelectedSupplier?.Name ?? "-",
+                    SelectedWarehouse?.Name ?? "-", SelectedPaymentMethod, SelectedStatus, Notes,
+                    BuildPrintLines(), SubtotalBeforeDiscount, TotalDiscount, TotalTax, GrandTotal, PaidAmount, RemainingAmount,
+                    SelectedCurrency?.DisplayName);
+                if (path != null) _msg.Show($"تم تصدير الفاتورة إلى PDF بنجاح:\n{path}", "فاتورة مشتريات", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportExcelAsync()
+        {
+            try
+            {
+                if (InvoiceItems.Count == 0) { _msg.Show("لا توجد أصناف في الفاتورة للتصدير.", "فاتورة مشتريات", MessageType.Information); return; }
+                var comp = await GetCompanySafeAsync();
+                var path = DocumentPrinter.ExportInvoiceExcel(
+                    comp, "فاتورة مشتريات", "PurchaseInvoice", InvoiceNumber, InvoiceDate ?? DateTime.Today,
+                    "المورد", SelectedSupplier?.Name ?? "-",
+                    SelectedWarehouse?.Name ?? "-", SelectedPaymentMethod, SelectedStatus,
+                    BuildPrintLines(), SubtotalBeforeDiscount, TotalDiscount, TotalTax, GrandTotal, PaidAmount, RemainingAmount);
+                if (path != null) _msg.Show($"تم تصدير الفاتورة إلى Excel بنجاح:\n{path}", "فاتورة مشتريات", MessageType.Success);
             }
             catch (Exception ex) { Fail(ex); }
         }

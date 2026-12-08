@@ -22,26 +22,30 @@ namespace KATASystem_1_0.Helpers
     }
 
     /// <summary>
-    /// تصدير وطباعة التقارير المالية والتشغيلية بترويسة وتذييل موحدين واحترافيين:
-    /// 1) Excel حقيقي (.xlsx بصيغة OpenXML مع دعم كامل للعربية RTL وترويسة المنشأة وبيانات التوثيق).
-    /// 2) PDF قياسي متعدد الصفحات A4 مع ترويسة متوسطة (الشعار + اسم الشركة + عنوان التقرير)
-    ///    وتذييل متكرر في أسفل كل صفحة (المستخدم + تاريخ ووقت التصدير + صفحة X من Y + اسم النظام).
-    /// 3) طباعة مباشرة بنفس التصميم الموحد.
+    /// محرك التصدير والطباعة الموحد عالي الاحترافية لنظام KATA ERP:
+    /// - Excel (.xlsx OpenXML RTL) بترويسة المنشأة وبيانات التوثيق.
+    /// - PDF قياسي متعدد الصفحات A4 (192 DPI) بترويسة تنفيذية متوسطة وتذييل متكرر أسفل كل صفحة.
+    /// - طباعة مباشرة بنفس التصميم الموحد وترقيم الصفحات (صفحة X من Y).
     /// </summary>
     public static class ReportExporter
     {
-        private static readonly Brush HeaderBg = new SolidColorBrush(Color.FromRgb(14, 42, 71));
-        private static readonly Brush AccentBr = new SolidColorBrush(Color.FromRgb(202, 138, 4));
-        private static readonly Brush BannerBg = new SolidColorBrush(Color.FromRgb(241, 245, 249));
-        private static readonly Brush AltRowBg = new SolidColorBrush(Color.FromRgb(248, 250, 252));
-        private static readonly Brush BorderBr = new SolidColorBrush(Color.FromRgb(203, 213, 225));
-        private static readonly Brush MutedBr = new SolidColorBrush(Color.FromRgb(100, 116, 139));
-        private static readonly Brush TextDarkBr = new SolidColorBrush(Color.FromRgb(30, 41, 59));
+        internal static readonly Brush NavyDark = new SolidColorBrush(Color.FromRgb(11, 37, 69));
+        internal static readonly Brush NavyMid = new SolidColorBrush(Color.FromRgb(22, 58, 99));
+        internal static readonly Brush GoldAccent = new SolidColorBrush(Color.FromRgb(197, 155, 39));
+        internal static readonly Brush TitlePillBg = new SolidColorBrush(Color.FromRgb(238, 244, 250));
+        internal static readonly Brush SoftSlateBg = new SolidColorBrush(Color.FromRgb(248, 250, 252));
+        internal static readonly Brush SummaryBg = new SolidColorBrush(Color.FromRgb(235, 242, 249));
+        internal static readonly Brush BorderLight = new SolidColorBrush(Color.FromRgb(216, 224, 234));
+        internal static readonly Brush MutedText = new SolidColorBrush(Color.FromRgb(100, 116, 139));
+        internal static readonly Brush TextPrimary = new SolidColorBrush(Color.FromRgb(15, 23, 42));
 
-        /// <summary>عزل نص رقمي/تاريخي باتجاه LTR داخل فقرة عربية RTL لمنع تداخل أو انقلاب التاريخ والوقت</summary>
+        public const double A4WidthDip = 793.7;
+        public const double A4HeightDip = 1122.5;
+        public const double FooterHeightDip = 44.0;
+
+        /// <summary>عزل نص رقمي/تاريخي باتجاه LTR داخل فقرة عربية RTL لمنع انقلاب أو تداخل التاريخ والوقت</summary>
         public static string Ltr(string value) => $"\u2066{value}\u2069";
 
-        /// <summary>تنسيق فترة تقرير بشكل مرتب ومقروء باتجاه RTL سليم</summary>
         public static string FormatPeriod(DateTime? from, DateTime? to, string? prefix = null)
         {
             string range;
@@ -54,10 +58,10 @@ namespace KATASystem_1_0.Helpers
             else
                 range = "كامل الفترة";
 
-            return string.IsNullOrWhiteSpace(prefix) ? $"فترة التقرير: {range}" : $"{prefix}  |  فترة التقرير: {range}";
+            return string.IsNullOrWhiteSpace(prefix) ? $"فترة التقرير: {range}" : $"{prefix}   |   فترة التقرير: {range}";
         }
 
-        private static string ResolveUserName(string? explicitUser)
+        internal static string ResolveUserName(string? explicitUser)
         {
             if (!string.IsNullOrWhiteSpace(explicitUser)) return explicitUser.Trim();
             if (App.Services?.GetService(typeof(ICurrentUser)) is ICurrentUser cur && !string.IsNullOrWhiteSpace(cur.UserName))
@@ -65,7 +69,7 @@ namespace KATASystem_1_0.Helpers
             return "المستخدم";
         }
 
-        private static string ResolveCompanyName(CompanySetting? company)
+        internal static string ResolveCompanyName(CompanySetting? company)
         {
             var name = company?.CompanyName?.Trim();
             if (string.IsNullOrWhiteSpace(name) || name.Length < 2)
@@ -77,7 +81,7 @@ namespace KATASystem_1_0.Helpers
             return name;
         }
 
-        private static (string DateStr, string TimeStr) FormatExportStamp(CompanySetting? company, DateTime now)
+        internal static (string DateStr, string TimeStr) FormatExportStamp(CompanySetting? company, DateTime now)
         {
             var dateStr = now.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture);
             var timeStr = company?.Use24HourClock == true
@@ -86,7 +90,23 @@ namespace KATASystem_1_0.Helpers
             return (dateStr, timeStr);
         }
 
-        /// <summary>تصدير جدول إلى ملف Excel (.xlsx) حقيقي عبر SaveFileDialog. يرجع المسار أو null عند الإلغاء.</summary>
+        internal static Image? TryLoadLogo(CompanySetting? company, double height = 52)
+        {
+            if (company?.ShowLogo != true || string.IsNullOrWhiteSpace(company.LogoPath) || !File.Exists(company.LogoPath))
+                return null;
+            try
+            {
+                var bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.UriSource = new Uri(company.LogoPath, UriKind.Absolute);
+                bmp.EndInit();
+                return new Image { Source = bmp, Height = height, MaxWidth = 170, Stretch = Stretch.Uniform };
+            }
+            catch { return null; }
+        }
+
+        /// <summary>تصدير جدول إلى ملف Excel (.xlsx) حقيقي عبر SaveFileDialog.</summary>
         public static string? ExportToExcel(
             string reportTitle,
             string defaultFileName,
@@ -143,9 +163,8 @@ namespace KATASystem_1_0.Helpers
             AddEntry("xl/workbook.xml",
                 $"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="{Xml(safeSheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>""");
 
-            // Styles: 0=default, 1=title(centered bold), 2=header(navy/white bold), 3=data, 4=numeric, 5=summary(bold tinted), 6=meta(centered muted)
             AddEntry("xl/styles.xml",
-                """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="5"><font><sz val="11"/><name val="Segoe UI"/></font><font><b/><sz val="14"/><color rgb="FF0E2A47"/><name val="Segoe UI"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Segoe UI"/></font><font><b/><sz val="11"/><color rgb="FF0E2A47"/><name val="Segoe UI"/></font><font><sz val="10"/><color rgb="FF64748B"/><name val="Segoe UI"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0E2A47"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF1F8"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="4" fontId="0" fillId="0" borderId="1" xfId="0"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="4" fontId="3" fillId="3" borderId="1" xfId="0"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0"><alignment horizontal="center" vertical="center"/></xf></cellXfs></styleSheet>""");
+                """<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="5"><font><sz val="11"/><name val="Segoe UI"/></font><font><b/><sz val="14"/><color rgb="FF0B2545"/><name val="Segoe UI"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Segoe UI"/></font><font><b/><sz val="11"/><color rgb="FF0B2545"/><name val="Segoe UI"/></font><font><sz val="10"/><color rgb="FF64748B"/><name val="Segoe UI"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B2545"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEBF2F9"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD8E0EA"/></left><right style="thin"><color rgb="FFD8E0EA"/></right><top style="thin"><color rgb="FFD8E0EA"/></top><bottom style="thin"><color rgb="FFD8E0EA"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="4" fontId="0" fillId="0" borderId="1" xfId="0"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="4" fontId="3" fillId="3" borderId="1" xfId="0"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0"><alignment horizontal="center" vertical="center"/></xf></cellXfs></styleSheet>""");
 
             var now = DateTime.Now;
             var (dateStr, timeStr) = FormatExportStamp(company, now);
@@ -166,17 +185,14 @@ namespace KATASystem_1_0.Helpers
             sb.Append("</cols><sheetData>");
 
             int rIndex = 1;
-            // اسم الشركة
             sb.Append($"<row r=\"{rIndex}\" ht=\"26\" customHeight=\"1\"><c r=\"A{rIndex}\" t=\"inlineStr\" s=\"1\"><is><t>{Xml(compName)}</t></is></c></row>");
             if (columns.Count > 1) merges.Add($"A{rIndex}:{lastCol}{rIndex}");
             rIndex++;
 
-            // عنوان التقرير
             sb.Append($"<row r=\"{rIndex}\" ht=\"24\" customHeight=\"1\"><c r=\"A{rIndex}\" t=\"inlineStr\" s=\"1\"><is><t>{Xml(sheetTitle)}</t></is></c></row>");
             if (columns.Count > 1) merges.Add($"A{rIndex}:{lastCol}{rIndex}");
             rIndex++;
 
-            // الفترة والبيانات الوصفية
             var cleanSub = (subtitle ?? string.Empty).Replace("\u2066", "").Replace("\u2069", "").Trim();
             var metaLine = string.IsNullOrWhiteSpace(cleanSub)
                 ? $"تاريخ التصدير: {dateStr} | الوقت: {timeStr} | المستخدم: {user}"
@@ -185,7 +201,6 @@ namespace KATASystem_1_0.Helpers
             if (columns.Count > 1) merges.Add($"A{rIndex}:{lastCol}{rIndex}");
             rIndex += 2;
 
-            // رأس الجدول
             sb.Append($"<row r=\"{rIndex}\" ht=\"24\" customHeight=\"1\">");
             for (int c = 0; c < columns.Count; c++)
                 sb.Append($"<c r=\"{ColRef(c)}{rIndex}\" t=\"inlineStr\" s=\"2\"><is><t>{Xml(columns[c].Header)}</t></is></c>");
@@ -265,7 +280,7 @@ namespace KATASystem_1_0.Helpers
 
         private static string Xml(string s) => SecurityElement.Escape(s) ?? string.Empty;
 
-        // ==================== بناء مستند التقرير الموحد (PDF + طباعة) ====================
+        // ==================== الترويسة التنفيذية الموحدة للتقارير ====================
 
         private static FlowDocument BuildReportDocument(
             double pageWidth,
@@ -280,7 +295,7 @@ namespace KATASystem_1_0.Helpers
             DateTime exportTime)
         {
             const double padX = 28;
-            const double padTop = 22;
+            const double padTop = 20;
             const double padBottom = 14;
             var innerWidth = Math.Max(300, pageWidth - padX * 2);
 
@@ -288,7 +303,7 @@ namespace KATASystem_1_0.Helpers
             {
                 FlowDirection = FlowDirection.RightToLeft,
                 FontFamily = new FontFamily("Segoe UI"),
-                FontSize = 10.5,
+                FontSize = 10.2,
                 PageWidth = pageWidth,
                 PageHeight = contentHeight,
                 ColumnWidth = pageWidth,
@@ -299,45 +314,29 @@ namespace KATASystem_1_0.Helpers
             var compName = ResolveCompanyName(company);
             var (dateStr, timeStr) = FormatExportStamp(company, exportTime);
 
-            // 1. بطاقة الترويسة المتوسطة الأنيقة (بعرض كامل للصفحة لمنع أي انضغاط أو ظهور حرف منفرد)
-            var headerStack = new StackPanel
+            var topStack = new StackPanel
             {
+                Margin = new Thickness(18, 14, 18, 12),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 FlowDirection = FlowDirection.RightToLeft
             };
 
-            // الشعار في أعلى المنتصف إن وجد
-            if (company?.ShowLogo == true && !string.IsNullOrWhiteSpace(company.LogoPath) && File.Exists(company.LogoPath))
+            var logo = TryLoadLogo(company, 50);
+            if (logo != null)
             {
-                try
-                {
-                    var bmp = new BitmapImage();
-                    bmp.BeginInit();
-                    bmp.CacheOption = BitmapCacheOption.OnLoad;
-                    bmp.UriSource = new Uri(company.LogoPath, UriKind.Absolute);
-                    bmp.EndInit();
-                    headerStack.Children.Add(new Image
-                    {
-                        Source = bmp,
-                        Height = 48,
-                        MaxWidth = 160,
-                        Stretch = Stretch.Uniform,
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        Margin = new Thickness(0, 0, 0, 6)
-                    });
-                }
-                catch { /* تجاهل تعذر تحميل الشعار */ }
+                logo.HorizontalAlignment = HorizontalAlignment.Center;
+                logo.Margin = new Thickness(0, 0, 0, 6);
+                topStack.Children.Add(logo);
             }
 
-            // اسم الشركة (وسط وبخط كبير وعريض)
             if (company == null || company.ShowCompanyInHeader)
             {
-                headerStack.Children.Add(new TextBlock
+                topStack.Children.Add(new TextBlock
                 {
                     Text = compName,
-                    FontSize = 19,
+                    FontSize = 20,
                     FontWeight = FontWeights.Bold,
-                    Foreground = HeaderBg,
+                    Foreground = NavyDark,
                     TextAlignment = TextAlignment.Center,
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                     TextWrapping = TextWrapping.Wrap
@@ -346,12 +345,12 @@ namespace KATASystem_1_0.Helpers
                 if (!string.IsNullOrWhiteSpace(company?.TradeName) &&
                     !string.Equals(company.TradeName.Trim(), compName, StringComparison.OrdinalIgnoreCase))
                 {
-                    headerStack.Children.Add(new TextBlock
+                    topStack.Children.Add(new TextBlock
                     {
                         Text = company.TradeName.Trim(),
                         FontSize = 11,
                         FontWeight = FontWeights.Medium,
-                        Foreground = MutedBr,
+                        Foreground = MutedText,
                         TextAlignment = TextAlignment.Center,
                         HorizontalAlignment = HorizontalAlignment.Stretch,
                         Margin = new Thickness(0, 2, 0, 0)
@@ -365,11 +364,11 @@ namespace KATASystem_1_0.Helpers
 
                 if (contactParts.Count > 0)
                 {
-                    headerStack.Children.Add(new TextBlock
+                    topStack.Children.Add(new TextBlock
                     {
                         Text = string.Join("   •   ", contactParts),
-                        FontSize = 9.5,
-                        Foreground = MutedBr,
+                        FontSize = 9.3,
+                        Foreground = MutedText,
                         TextAlignment = TextAlignment.Center,
                         HorizontalAlignment = HorizontalAlignment.Stretch,
                         Margin = new Thickness(0, 3, 0, 0),
@@ -378,35 +377,29 @@ namespace KATASystem_1_0.Helpers
                 }
             }
 
-            // خط فاصل ذهبي قصير أنيق
-            headerStack.Children.Add(new Border
+            // شارة عنوان التقرير المتوسطة بلمسة ذهبية احترافية
+            var titlePill = new Border
             {
-                Height = 2.5,
-                Width = 110,
-                CornerRadius = new CornerRadius(1.5),
-                Background = AccentBr,
+                Background = TitlePillBg,
+                BorderBrush = GoldAccent,
+                BorderThickness = new Thickness(0, 0, 0, 2.5),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(24, 6, 24, 6),
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = new Thickness(0, 8, 0, 8)
-            });
-
-            // عنوان التقرير (وسط وبخط كبير وواضح)
-            headerStack.Children.Add(new TextBlock
-            {
-                Text = reportTitle,
-                FontSize = 16.5,
-                FontWeight = FontWeights.Bold,
-                Foreground = TextDarkBr,
-                TextAlignment = TextAlignment.Center,
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                TextWrapping = TextWrapping.Wrap
-            });
-
-            // شريط البيانات الوصفية (الفترة + تاريخ/وقت التصدير + المستخدم) باتجاه RTL منظم بدون تداخل
-            var metaGrid = new Grid
-            {
                 Margin = new Thickness(0, 10, 0, 0),
-                FlowDirection = FlowDirection.RightToLeft
+                Child = new TextBlock
+                {
+                    Text = reportTitle,
+                    FontSize = 16,
+                    FontWeight = FontWeights.Bold,
+                    Foreground = NavyDark,
+                    TextAlignment = TextAlignment.Center
+                }
             };
+            topStack.Children.Add(titlePill);
+
+            // شريط البيانات الوصفية المنظم
+            var metaGrid = new Grid { FlowDirection = FlowDirection.RightToLeft };
             metaGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             metaGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
@@ -414,10 +407,10 @@ namespace KATASystem_1_0.Helpers
             var rightMeta = new TextBlock
             {
                 Text = periodText,
-                FontSize = 9.8,
+                FontSize = 9.5,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = HeaderBg,
-                HorizontalAlignment = HorizontalAlignment.Left, // في RTL: Left تعني بداية السطر (يمين الصفحة)
+                Foreground = NavyMid,
+                HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Center,
                 TextWrapping = TextWrapping.Wrap
             };
@@ -427,9 +420,9 @@ namespace KATASystem_1_0.Helpers
             var leftMeta = new TextBlock
             {
                 Text = $"تاريخ التصدير: {Ltr(dateStr)}   |   الوقت: {Ltr(timeStr)}   |   المستخدم: {exportedBy}",
-                FontSize = 9.5,
-                Foreground = MutedBr,
-                HorizontalAlignment = HorizontalAlignment.Right, // في RTL: Right تعني نهاية السطر (يسار الصفحة)
+                FontSize = 9.2,
+                Foreground = MutedText,
+                HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center,
                 TextWrapping = TextWrapping.Wrap
             };
@@ -439,27 +432,24 @@ namespace KATASystem_1_0.Helpers
             var metaBar = new Border
             {
                 Child = metaGrid,
-                Background = BannerBg,
-                BorderBrush = BorderBr,
+                Background = SoftSlateBg,
+                BorderBrush = BorderLight,
                 BorderThickness = new Thickness(0, 1, 0, 0),
                 CornerRadius = new CornerRadius(0, 0, 7, 7),
-                Padding = new Thickness(12, 7, 12, 7)
+                Padding = new Thickness(14, 7, 14, 7)
             };
 
-            var topStack = new StackPanel
+            var topAccentBar = new Border
             {
-                Margin = new Thickness(14, 12, 14, 10),
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                FlowDirection = FlowDirection.RightToLeft
+                Height = 5,
+                Background = NavyDark,
+                CornerRadius = new CornerRadius(7, 7, 0, 0)
             };
-            while (headerStack.Children.Count > 0)
-            {
-                var ch = headerStack.Children[0];
-                headerStack.Children.RemoveAt(0);
-                topStack.Children.Add(ch);
-            }
+            var goldLine = new Border { Height = 2, Background = GoldAccent };
 
             var outerStack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Stretch };
+            outerStack.Children.Add(topAccentBar);
+            outerStack.Children.Add(goldLine);
             outerStack.Children.Add(topStack);
             outerStack.Children.Add(metaBar);
 
@@ -468,22 +458,21 @@ namespace KATASystem_1_0.Helpers
                 Width = innerWidth,
                 Child = outerStack,
                 Background = Brushes.White,
-                BorderBrush = HeaderBg,
-                BorderThickness = new Thickness(0.8, 0.8, 0.8, 2.5),
-                CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(0)
+                BorderBrush = BorderLight,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(8)
             };
 
-            doc.Blocks.Add(new BlockUIContainer(headerCard) { Margin = new Thickness(0, 0, 0, 12) });
+            doc.Blocks.Add(new BlockUIContainer(headerCard) { Margin = new Thickness(0, 0, 0, 14) });
 
-            // 2. جدول البيانات (مع الحفاظ التام على تنسيق الأعمدة الحالي)
+            // جدول التقرير بنفس الأعمدة مع تحسين بصري متناسق
             var table = new Table { CellSpacing = 0 };
             foreach (var col in columns)
                 table.Columns.Add(new TableColumn { Width = new GridLength(Math.Max(0.5, col.Weight), GridUnitType.Star) });
 
             var rg = new TableRowGroup();
 
-            TableCell MakeCell(string text, bool bold, Brush bg, Brush fg) => new(new Paragraph(new Run(text))
+            TableCell MakeCell(string text, bool bold, Brush bg, Brush fg, double topBorder = 0.5) => new(new Paragraph(new Run(text))
             {
                 Margin = new Thickness(0),
                 TextAlignment = TextAlignment.Center,
@@ -492,21 +481,21 @@ namespace KATASystem_1_0.Helpers
             })
             {
                 Background = bg,
-                BorderBrush = BorderBr,
-                BorderThickness = new Thickness(0.5),
-                Padding = new Thickness(4, 4.5, 4, 4.5)
+                BorderBrush = BorderLight,
+                BorderThickness = new Thickness(0.5, topBorder, 0.5, 0.5),
+                Padding = new Thickness(5, 5.5, 5, 5.5)
             };
 
             var hr = new TableRow();
-            foreach (var col in columns) hr.Cells.Add(MakeCell(col.Header, true, HeaderBg, Brushes.White));
+            foreach (var col in columns) hr.Cells.Add(MakeCell(col.Header, true, NavyDark, Brushes.White));
             rg.Rows.Add(hr);
 
             for (int i = 0; i < rows.Count; i++)
             {
-                var bg = i % 2 == 1 ? AltRowBg : Brushes.Transparent;
+                var bg = i % 2 == 1 ? SoftSlateBg : Brushes.White;
                 var tr = new TableRow();
                 for (int c = 0; c < columns.Count; c++)
-                    tr.Cells.Add(MakeCell(c < rows[i].Count ? rows[i][c] : string.Empty, false, bg, Brushes.Black));
+                    tr.Cells.Add(MakeCell(c < rows[i].Count ? rows[i][c] : string.Empty, false, bg, TextPrimary));
                 rg.Rows.Add(tr);
             }
 
@@ -514,7 +503,11 @@ namespace KATASystem_1_0.Helpers
             {
                 var sr = new TableRow();
                 for (int c = 0; c < columns.Count; c++)
-                    sr.Cells.Add(MakeCell(c < summaryRow.Count ? summaryRow[c] : string.Empty, true, BannerBg, HeaderBg));
+                {
+                    var cell = MakeCell(c < summaryRow.Count ? summaryRow[c] : string.Empty, true, SummaryBg, NavyDark, topBorder: 1.5);
+                    cell.BorderBrush = NavyDark;
+                    sr.Cells.Add(cell);
+                }
                 rg.Rows.Add(sr);
             }
 
@@ -523,13 +516,9 @@ namespace KATASystem_1_0.Helpers
             return doc;
         }
 
-        /// <summary>
-        /// مغلّف DocumentPaginator يضيف تذييلاً موحداً أسفل كل صفحة (المستخدم + تاريخ/وقت التصدير + صفحة X من Y + اسم النظام)
-        /// ويعمل بتطابق تام في كلٍ من التصدير إلى PDF والطباعة المباشرة.
-        /// </summary>
-        private sealed class ReportFooterPaginator : DocumentPaginator
+        /// <summary>تذييل متكرر موحد أسفل كل صفحة (المستخدم + تاريخ/وقت التصدير + صفحة X من Y + اسم النظام)</summary>
+        internal sealed class ReportFooterPaginator : DocumentPaginator
         {
-            private const double FooterHeight = 42;
             private const double MarginX = 28;
             private readonly DocumentPaginator _inner;
             private readonly Size _fullPageSize;
@@ -544,7 +533,7 @@ namespace KATASystem_1_0.Helpers
                 _exportedBy = exportedBy;
                 _dateStr = dateStr;
                 _timeStr = timeStr;
-                _inner.PageSize = new Size(fullPageSize.Width, Math.Max(200, fullPageSize.Height - FooterHeight));
+                _inner.PageSize = new Size(fullPageSize.Width, Math.Max(200, fullPageSize.Height - FooterHeightDip));
             }
 
             public override bool IsPageCountValid => _inner.IsPageCountValid;
@@ -552,7 +541,7 @@ namespace KATASystem_1_0.Helpers
             public override Size PageSize
             {
                 get => _fullPageSize;
-                set => _inner.PageSize = new Size(value.Width, Math.Max(200, value.Height - FooterHeight));
+                set => _inner.PageSize = new Size(value.Width, Math.Max(200, value.Height - FooterHeightDip));
             }
             public override IDocumentPaginatorSource Source => _inner.Source;
 
@@ -561,47 +550,40 @@ namespace KATASystem_1_0.Helpers
                 var innerPage = _inner.GetPage(pageNumber);
                 var container = new ContainerVisual();
 
-                // خلفية بيضاء صافية للصفحة بالكامل
                 var bg = new DrawingVisual();
                 using (var dc = bg.RenderOpen())
                     dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, _fullPageSize.Width, _fullPageSize.Height));
                 container.Children.Add(bg);
 
-                // محتوى الصفحة الأصلي
                 container.Children.Add(innerPage.Visual);
 
-                // شريط التذييل أسفل الصفحة
                 var footer = new DrawingVisual();
                 using (var dc = footer.RenderOpen())
                 {
-                    double yLine = _fullPageSize.Height - FooterHeight + 6;
-                    double yText = yLine + 7;
-                    double usableW = Math.Max(200, _fullPageSize.Width - MarginX * 2);
+                    double yLine = _fullPageSize.Height - FooterHeightDip + 6;
+                    double yText = yLine + 8;
 
-                    dc.DrawLine(new Pen(BorderBr, 1.0), new Point(MarginX, yLine), new Point(_fullPageSize.Width - MarginX, yLine));
+                    dc.DrawLine(new Pen(GoldAccent, 1.2), new Point(MarginX, yLine), new Point(_fullPageSize.Width - MarginX, yLine));
 
                     var tfNormal = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
                     var tfBold = new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
                     var culture = CultureInfo.CurrentCulture;
                     const double ppd = 1.0;
 
-                    // يمين الصفحة (في العربية): بيانات المستخدم وتاريخ/وقت التصدير
                     var rightText = new FormattedText(
                         $"المستخدم: {_exportedBy}   |   التصدير: {Ltr(_dateStr)}  {Ltr(_timeStr)}",
-                        culture, FlowDirection.RightToLeft, tfNormal, 9.0, MutedBr, ppd);
+                        culture, FlowDirection.RightToLeft, tfNormal, 8.8, MutedText, ppd);
                     dc.DrawText(rightText, new Point(_fullPageSize.Width - MarginX, yText));
 
-                    // منتصف الصفحة: ترقيم الصفحات (صفحة X من Y)
                     int total = Math.Max(1, _inner.PageCount);
                     var pageLabel = new FormattedText(
                         $"صفحة {pageNumber + 1} من {total}",
-                        culture, FlowDirection.RightToLeft, tfBold, 9.5, HeaderBg, ppd);
+                        culture, FlowDirection.RightToLeft, tfBold, 9.4, NavyDark, ppd);
                     dc.DrawText(pageLabel, new Point((_fullPageSize.Width + pageLabel.Width) / 2.0, yText - 0.5));
 
-                    // يسار الصفحة: اسم النظام
                     var leftText = new FormattedText(
                         "KATA System 1.0 — نظام محاسبي وإداري",
-                        culture, FlowDirection.RightToLeft, tfNormal, 9.0, MutedBr, ppd);
+                        culture, FlowDirection.RightToLeft, tfNormal, 8.8, MutedText, ppd);
                     dc.DrawText(leftText, new Point(MarginX + leftText.Width, yText));
                 }
                 container.Children.Add(footer);
@@ -610,16 +592,13 @@ namespace KATASystem_1_0.Helpers
             }
         }
 
-        /// <summary>تصدير التقرير مباشرة إلى ملف PDF (A4 متعدد الصفحات) عبر SaveFileDialog بدون فتح نافذة الطابعة.</summary>
-        public static string? ExportToPdfFile(
-            CompanySetting? company,
-            string reportTitle,
+        /// <summary>تصدير أي FlowDocument (تقرير أو فاتورة أو سند أو قيد) مباشرة إلى ملف PDF A4 متعدد الصفحات عبر SaveFileDialog.</summary>
+        internal static string? RenderFlowDocumentToPdfFile(
+            FlowDocument doc,
             string defaultFileName,
-            string? subtitle,
-            IReadOnlyList<ExportColumn> columns,
-            IReadOnlyList<IReadOnlyList<string>> rows,
-            IReadOnlyList<string>? summaryRow = null,
-            string? exportedBy = null)
+            CompanySetting? company,
+            string? exportedBy = null,
+            DateTime? exportTime = null)
         {
             var dlg = new SaveFileDialog
             {
@@ -629,23 +608,19 @@ namespace KATASystem_1_0.Helpers
             };
             if (dlg.ShowDialog() != true) return null;
 
-            const double a4WidthDip = 793.7;
-            const double a4HeightDip = 1122.5;
-            const double footerHeight = 42.0;
             const double dpi = 192.0;
-            int pxW = (int)Math.Round(a4WidthDip * dpi / 96.0);
-            int pxH = (int)Math.Round(a4HeightDip * dpi / 96.0);
+            int pxW = (int)Math.Round(A4WidthDip * dpi / 96.0);
+            int pxH = (int)Math.Round(A4HeightDip * dpi / 96.0);
 
-            var now = DateTime.Now;
+            var now = exportTime ?? DateTime.Now;
             var user = ResolveUserName(exportedBy);
             var (dateStr, timeStr) = FormatExportStamp(company, now);
 
-            var doc = BuildReportDocument(a4WidthDip, a4HeightDip - footerHeight, company, reportTitle, subtitle, columns, rows, summaryRow, user, now);
             var innerPaginator = ((IDocumentPaginatorSource)doc).DocumentPaginator;
-            innerPaginator.PageSize = new Size(a4WidthDip, a4HeightDip - footerHeight);
+            innerPaginator.PageSize = new Size(A4WidthDip, A4HeightDip - FooterHeightDip);
             innerPaginator.ComputePageCount();
 
-            var wrapped = new ReportFooterPaginator(innerPaginator, new Size(a4WidthDip, a4HeightDip), user, dateStr, timeStr);
+            var wrapped = new ReportFooterPaginator(innerPaginator, new Size(A4WidthDip, A4HeightDip), user, dateStr, timeStr);
 
             var jpegPages = new List<byte[]>();
             for (int p = 0; p < wrapped.PageCount; p++)
@@ -663,6 +638,61 @@ namespace KATASystem_1_0.Helpers
 
             WritePdfFromJpegs(dlg.FileName, jpegPages, pxW, pxH);
             return dlg.FileName;
+        }
+
+        internal static bool PrintFlowDocumentWithFooter(
+            PrintDialog dlg,
+            FlowDocument doc,
+            string jobTitle,
+            CompanySetting? company,
+            string? exportedBy = null,
+            DateTime? exportTime = null)
+        {
+            var now = exportTime ?? DateTime.Now;
+            var user = ResolveUserName(exportedBy);
+            var (dateStr, timeStr) = FormatExportStamp(company, now);
+
+            var inner = ((IDocumentPaginatorSource)doc).DocumentPaginator;
+            inner.PageSize = new Size(dlg.PrintableAreaWidth, Math.Max(200, dlg.PrintableAreaHeight - FooterHeightDip));
+            inner.ComputePageCount();
+
+            var wrapped = new ReportFooterPaginator(inner, new Size(dlg.PrintableAreaWidth, dlg.PrintableAreaHeight), user, dateStr, timeStr);
+            dlg.PrintDocument(wrapped, jobTitle);
+            return true;
+        }
+
+        public static string? ExportToPdfFile(
+            CompanySetting? company,
+            string reportTitle,
+            string defaultFileName,
+            string? subtitle,
+            IReadOnlyList<ExportColumn> columns,
+            IReadOnlyList<IReadOnlyList<string>> rows,
+            IReadOnlyList<string>? summaryRow = null,
+            string? exportedBy = null)
+        {
+            var now = DateTime.Now;
+            var user = ResolveUserName(exportedBy);
+            var doc = BuildReportDocument(A4WidthDip, A4HeightDip - FooterHeightDip, company, reportTitle, subtitle, columns, rows, summaryRow, user, now);
+            return RenderFlowDocumentToPdfFile(doc, defaultFileName, company, user, now);
+        }
+
+        public static bool PrintReport(
+            CompanySetting? company,
+            string reportTitle,
+            string? subtitle,
+            IReadOnlyList<ExportColumn> columns,
+            IReadOnlyList<IReadOnlyList<string>> rows,
+            IReadOnlyList<string>? summaryRow = null,
+            string? exportedBy = null)
+        {
+            var dlg = new PrintDialog();
+            if (dlg.ShowDialog() != true) return false;
+
+            var now = DateTime.Now;
+            var user = ResolveUserName(exportedBy);
+            var doc = BuildReportDocument(dlg.PrintableAreaWidth, Math.Max(200, dlg.PrintableAreaHeight - FooterHeightDip), company, reportTitle, subtitle, columns, rows, summaryRow, user, now);
+            return PrintFlowDocumentWithFooter(dlg, doc, reportTitle, company, user, now);
         }
 
         private static void WritePdfFromJpegs(string filePath, IReadOnlyList<byte[]> pages, int pxW, int pxH)
@@ -718,34 +748,6 @@ namespace KATASystem_1_0.Helpers
                 WriteAscii($"{offsets[id]:D10} 00000 n \n");
 
             WriteAscii($"trailer\n<< /Size {totalObjs + 1} /Root 1 0 R >>\nstartxref\n{xrefPos}\n%%EOF\n");
-        }
-
-        /// <summary>طباعة التقرير مباشرة عبر نافذة الطباعة في ويندوز بنفس الترويسة والتذييل الموحدين.</summary>
-        public static bool PrintReport(
-            CompanySetting? company,
-            string reportTitle,
-            string? subtitle,
-            IReadOnlyList<ExportColumn> columns,
-            IReadOnlyList<IReadOnlyList<string>> rows,
-            IReadOnlyList<string>? summaryRow = null,
-            string? exportedBy = null)
-        {
-            var dlg = new PrintDialog();
-            if (dlg.ShowDialog() != true) return false;
-
-            const double footerHeight = 42.0;
-            var now = DateTime.Now;
-            var user = ResolveUserName(exportedBy);
-            var (dateStr, timeStr) = FormatExportStamp(company, now);
-
-            var doc = BuildReportDocument(dlg.PrintableAreaWidth, Math.Max(200, dlg.PrintableAreaHeight - footerHeight), company, reportTitle, subtitle, columns, rows, summaryRow, user, now);
-            var inner = ((IDocumentPaginatorSource)doc).DocumentPaginator;
-            inner.PageSize = new Size(dlg.PrintableAreaWidth, Math.Max(200, dlg.PrintableAreaHeight - footerHeight));
-            inner.ComputePageCount();
-
-            var wrapped = new ReportFooterPaginator(inner, new Size(dlg.PrintableAreaWidth, dlg.PrintableAreaHeight), user, dateStr, timeStr);
-            dlg.PrintDocument(wrapped, reportTitle);
-            return true;
         }
     }
 }
