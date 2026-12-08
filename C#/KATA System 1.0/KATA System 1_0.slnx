@@ -2,4 +2,5 @@
   <Project Path="KATA System 1.0/KATASystem_1_0.csproj" />
   <Project Path="KATASystem_1_0.Core/KATASystem_1_0.Core.csproj" Id="6b7ed09d-b1ac-4c13-93bb-54d5000f72aa" />
   <Project Path="KATA_ System_1.0_Data/KATASystem_1_0_Data.csproj" Id="45f897d3-cf7d-495a-bf8e-a4c8e64f363a" />
+  <Project Path="KATASystem_1_0.Tests/KATASystem_1_0.Tests.csproj" />
 </Solution>
