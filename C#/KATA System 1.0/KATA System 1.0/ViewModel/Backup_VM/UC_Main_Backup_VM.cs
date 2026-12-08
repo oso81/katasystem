@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Messaging;
 using System.Windows.Input;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace KATASystem_1_0.ViewModel.Backup_VM
 {
@@ -23,7 +24,7 @@ namespace KATASystem_1_0.ViewModel.Backup_VM
             Open_BackupSettingsCommand = new RelayCommand(Open_BackupSettings);
 
             // تهيئة الشاشة الافتراضية داخل التبويب الرئيسي دون إرسال رسالة تبويب أثناء الإنشاء
-            CurrentViewModel_backup = new UC_Backup_Restore_VM();
+            CurrentViewModel_backup = App.Services.GetRequiredService<UC_Backup_Restore_VM>();
         }
 
         private void NavigateTo(object viewModel, string title)
@@ -32,7 +33,7 @@ namespace KATASystem_1_0.ViewModel.Backup_VM
             WeakReferenceMessenger.Default.Send(new ToolbarMessage(false, viewModel));
         }
 
-        public void Open_BackupRestore() => NavigateTo(new UC_Backup_Restore_VM(), "النسخ الاحتياطي والاستعادة");
+        public void Open_BackupRestore() => NavigateTo(App.Services.GetRequiredService<UC_Backup_Restore_VM>(), "النسخ الاحتياطي والاستعادة");
         public void Open_BackupSettings() => NavigateTo(new UC_Backup_Settings_VM(), "إعدادات النسخ الاحتياطي");
     }
 }
