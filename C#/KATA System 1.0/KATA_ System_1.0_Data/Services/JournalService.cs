@@ -260,6 +260,18 @@ namespace KATASystem_1_0_Data.Services
             catch (DbUpdateException) { db.Entry(y).State = EntityState.Detached; foreach (var p in y.Periods) db.Entry(p).State = EntityState.Detached; }
         }
 
+        public async Task<bool> CreateYearAsync(int year, CancellationToken ct = default)
+        {
+            Need(PostScreen, PermissionAction.Post, "ليست لديك صلاحية إنشاء الفترات المالية.");
+            if (year < 2000 || year > 2100) throw new ValidationException("السنة خارج النطاق المسموح (2000 - 2100).");
+            await using var db = await _factory.CreateDbContextAsync(ct);
+            if (await db.FiscalYears.AnyAsync(y => y.StartDate.Year == year, ct)) return false;
+            await EnsureYearAsync(db, year, ct);
+            await _audit.LogAsync(AuditAction.Create, PostScreen, "FiscalYear", year.ToString(), null, null, $"إنشاء فترات السنة المالية {year}");
+            DataChangeHub.Publish(null);
+            return true;
+        }
+
         public async Task SetPeriodClosedAsync(int periodId, bool closed, CancellationToken ct = default)
         {
             Need(PostScreen, PermissionAction.Post, "ليست لديك صلاحية إقفال الفترات.");

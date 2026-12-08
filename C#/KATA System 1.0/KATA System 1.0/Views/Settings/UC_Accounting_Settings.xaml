@@ -78,11 +78,11 @@
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="إعدادات إدارة الحسابات" Style="{StaticResource KataPageTitleText}" FontSize="18.5"/>
-                        <TextBlock Text="ضبط سياسات القيود والترحيل، ربط الحسابات الافتراضية، وإدارة الفترات المالية" Style="{StaticResource KataMutedText}" FontSize="12"/>
+                        <TextBlock Text="إدارة الفترات المالية (مفعّلة). سياسات القيود وربط الحسابات للعرض فقط حالياً ولا تؤثر على النظام" Style="{StaticResource KataMutedText}" FontSize="12"/>
                     </StackPanel>
                 </StackPanel>
 
-                <Button DockPanel.Dock="Right" Height="38" MinWidth="185" Style="{StaticResource KataAccentButton}" Command="{Binding SaveAccountingSettingsCommand}">
+                <Button DockPanel.Dock="Right" Height="38" MinWidth="185" Visibility="Collapsed" Style="{StaticResource KataAccentButton}" Command="{Binding SaveAccountingSettingsCommand}">
                     <StackPanel Orientation="Horizontal">
                         <Path Data="M20,6 L9,17 L4,12" Stroke="#FFFFFF" StrokeThickness="2" StrokeStartLineCap="Round" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0"/>
                         <TextBlock Text="حفظ إعدادات الحسابات" VerticalAlignment="Center"/>
@@ -121,7 +121,7 @@
                         <TextBlock Text="سياسات القيود والترحيل" VerticalAlignment="Center"/>
                     </StackPanel>
                 </TabItem.Header>
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" IsEnabled="False" ToolTip="للعرض فقط حالياً: النظام لا يقرأ هذا الخيار بعد">
                     <UniformGrid Columns="3">
                         <Border Style="{StaticResource BentoSectionCard}" Margin="0,0,10,0" VerticalAlignment="Top">
                             <StackPanel>
@@ -185,7 +185,7 @@
                         <TextBlock Text="ربط الحسابات الافتراضية" VerticalAlignment="Center"/>
                     </StackPanel>
                 </TabItem.Header>
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" IsEnabled="False" ToolTip="للعرض فقط حالياً: النظام لا يقرأ هذا الخيار بعد">
                     <StackPanel>
                         <!-- المجموعة 1: النقدية والذمم -->
                         <Border Style="{StaticResource BentoSectionCard}" Margin="0,0,0,12">
@@ -333,14 +333,7 @@
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="الشهر" Binding="{Binding MonthName}" Width="1.5*" IsReadOnly="True" ElementStyle="{StaticResource CenterCellText}"/>
                                 <DataGridTextColumn Header="السنة" Binding="{Binding Year}" Width="1*" IsReadOnly="True" ElementStyle="{StaticResource CenterCellText}"/>
-                                <DataGridTemplateColumn Header="موقّف" Width="1*">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <CheckBox Style="{StaticResource KataToggleSwitchStyle}" HorizontalAlignment="Center" IsChecked="{Binding IsPaused, UpdateSourceTrigger=PropertyChanged}"/>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Header="مغلق" Width="1*">
+                                                                <DataGridTemplateColumn Header="مغلق" Width="1*">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <CheckBox Style="{StaticResource KataToggleSwitchStyle}" HorizontalAlignment="Center" IsChecked="{Binding IsClosed, UpdateSourceTrigger=PropertyChanged}"/>

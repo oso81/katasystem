@@ -1,4 +1,4 @@
-using KATASystem_1_0.Core.Models;
+﻿using KATASystem_1_0.Core.Models;
 
 namespace KATASystem_1_0.Core.Services
 {
@@ -85,5 +85,7 @@ namespace KATASystem_1_0.Core.Services
         Task<List<FiscalPeriod>> GetPeriodsAsync(CancellationToken ct = default);
         Task SetPeriodClosedAsync(int periodId, bool closed, CancellationToken ct = default);
         Task SetYearClosedAsync(int yearId, bool closed, CancellationToken ct = default);
+        /// <summary>ينشئ فترات السنة الميلادية المطلوبة (12 شهراً) إن لم توجد. يرجع false إن كانت موجودة.</summary>
+        Task<bool> CreateYearAsync(int year, CancellationToken ct = default);
     }
 }
