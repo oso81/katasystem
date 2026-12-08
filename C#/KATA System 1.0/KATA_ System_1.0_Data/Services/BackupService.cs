@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
@@ -130,6 +130,7 @@ namespace KATASystem_1_0_Data.Services
                 }
                 else throw new ValidationException("تعذر تحديد مجلد لنسخة الأمان قبل الاستعادة. أنشئ نسخة يدوية أولاً ثم أعد المحاولة.");
 
+                SqlConnection.ClearAllPools();
                 // 3) الاستعادة: وضع المستخدم الواحد ثم RESTORE ثم إرجاع الوضع دائماً
                 await using (var cn = new SqlConnection(master))
                 {
@@ -142,7 +143,26 @@ namespace KATASystem_1_0_Data.Services
                         await using var c2 = cn.CreateCommand();
                         c2.CommandTimeout = 0; c2.CommandText = $"RESTORE DATABASE {Q(db0)} FROM DISK = @p WITH REPLACE";
                         c2.Parameters.AddWithValue("@p", filePath);
-                        await c2.ExecuteNonQueryAsync(ct);
+                        await c2.ExecuteNonQueryAsync(CancellationToken.None);
+                    }
+                    catch (Exception rex)
+                    {
+                        // إن بقيت القاعدة في حالة RESTORING نعيدها للعمل حتى لا تتعطل
+                        string recovered = "";
+                        try
+                        {
+                            await using var st = cn.CreateCommand();
+                            st.CommandText = "SELECT state_desc FROM sys.databases WHERE name = @n"; st.Parameters.AddWithValue("@n", db0);
+                            if ((await st.ExecuteScalarAsync(CancellationToken.None)) as string == "RESTORING")
+                            {
+                                await using var rc = cn.CreateCommand();
+                                rc.CommandTimeout = 600; rc.CommandText = $"RESTORE DATABASE {Q(db0)} WITH RECOVERY";
+                                await rc.ExecuteNonQueryAsync(CancellationToken.None);
+                                recovered = " تمت إعادة القاعدة للعمل.";
+                            }
+                        }
+                        catch { recovered = " تنبيه: قد تكون القاعدة بحالة RESTORING، استعد نسخة الأمان يدوياً."; }
+                        throw new ValidationException("فشلت الاستعادة: " + rex.GetBaseException().Message + recovered + "\nنسخة الأمان: " + safety);
                     }
                     finally
                     {

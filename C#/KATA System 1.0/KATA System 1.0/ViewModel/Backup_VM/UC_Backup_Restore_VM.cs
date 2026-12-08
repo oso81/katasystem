@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
@@ -113,7 +113,14 @@ namespace KATASystem_1_0.ViewModel.Backup_VM
                 await _svc.RestoreAsync(RestoreFilePath);
                 RestoreFilePath = string.Empty;
                 await LoadAsync();
-                _msg.Show("تمت الاستعادة. أغلق البرنامج وافتحه من جديد قبل المتابعة.", Title, MessageType.Success);
+                _msg.Show("تمت الاستعادة. سيُعاد تشغيل البرنامج الآن.", Title, MessageType.Success);
+                try
+                {
+                    var exe = Environment.ProcessPath;
+                    if (!string.IsNullOrEmpty(exe)) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true });
+                }
+                catch { /* إن تعذر الفتح التلقائي يفتحه المستخدم يدوياً */ }
+                System.Windows.Application.Current.Shutdown();
             }
             catch (ValidationException ex) { _msg.Show(ex.Message, Title, MessageType.Warning); }
             catch (Exception ex) { _msg.Show("تعذرت الاستعادة.", Title, MessageType.Error, details: ex.GetBaseException().Message); }
