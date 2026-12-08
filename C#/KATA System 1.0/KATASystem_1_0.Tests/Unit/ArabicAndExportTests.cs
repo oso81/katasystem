@@ -146,5 +146,76 @@ namespace KATASystem_1_0.Tests.Unit
                 if (File.Exists(path)) File.Delete(path);
             }
         }
+
+        [TestMethod]
+        public void DocumentPrinter_ExportSalesInvoicePdfToPath_RendersValidClassicInvoicePdf()
+        {
+            var path = Path.Combine(Path.GetTempPath(), $"kata_sales_invoice_{Guid.NewGuid():N}.pdf");
+            Exception? staError = null;
+            var t = new Thread(() =>
+            {
+                try
+                {
+                    var comp = new CompanySetting
+                    {
+                        CompanyName = "بلال الصباحي - للمواد الغذائية",
+                        TradeName = "والبهارات والخضروات والفواكه\nجملة - تجزئة",
+                        Address = "- دمت - السوق المركزي\nسوق المريسي - جوار حراج القات",
+                        Phone = "774650747 - 713502650",
+                        Mobile = "02458616 - 734852134",
+                        ShowCompanyInHeader = true,
+                        ShowLogo = false
+                    };
+                    var lines = new List<PrintableInvoiceLine>
+                    {
+                        new() { ItemCode = "006-011", ItemName = "طابونه شجره 25 كيلو", WarehouseName = "المحل", UnitName = "قطمه", Quantity = 1m, UnitPrice = 7800m, LineTotal = 7800m },
+                        new() { ItemCode = "001-001", ItemName = "فاصوليا راقي", WarehouseName = "المحل", UnitName = "كرتون", Quantity = 0.5m, UnitPrice = 7400m, LineTotal = 3700m },
+                        new() { ItemCode = "001-002", ItemName = "بزاليا كنده", WarehouseName = "المحل", UnitName = "كرتون", Quantity = 0.5m, UnitPrice = 6200m, LineTotal = 3100m },
+                        new() { ItemCode = "001-071", ItemName = "صلصه الخريف *70", WarehouseName = "المحل", UnitName = "باكت", Quantity = 1m, UnitPrice = 2400m, LineTotal = 2400m },
+                        new() { ItemCode = "007-003", ItemName = "حليب بيبي ثمن *44", WarehouseName = "المحل", UnitName = "كرتون", Quantity = 1m, UnitPrice = 7000m, LineTotal = 7000m },
+                        new() { ItemCode = "011-009", ItemName = "مكرونه الفخامه طويل 1*20 ح", WarehouseName = "المحل", UnitName = "كرتون", Quantity = 1m, UnitPrice = 5800m, LineTotal = 5800m },
+                        new() { ItemCode = "010-002", ItemName = "شاهي الكبوس نص 1*20*500 ج", WarehouseName = "المحل", UnitName = "قرطاس", Quantity = 1m, UnitPrice = 1700m, LineTotal = 1700m },
+                        new() { ItemCode = "001-072", ItemName = "جبن سالم 1*24", WarehouseName = "المحل", UnitName = "باكت", Quantity = 2m, UnitPrice = 1100m, LineTotal = 2200m },
+                        new() { ItemCode = "011-029", ItemName = "بيض كبير", WarehouseName = "المحل", UnitName = "طبق", Quantity = 2m, UnitPrice = 1250m, LineTotal = 2500m },
+                        new() { ItemCode = "005-015", ItemName = "زبده 12*900ج", WarehouseName = "المحل", UnitName = "حبه", Quantity = 1m, UnitPrice = 1600m, LineTotal = 1600m },
+                        new() { ItemCode = "005-012", ItemName = "سمن قمريه 4*3 كيلو", WarehouseName = "المحل", UnitName = "ثمنه", Quantity = 1m, UnitPrice = 5200m, LineTotal = 5200m },
+                        new() { ItemCode = "001-060", ItemName = "طحينيه الفنار 6* 1 كيلو", WarehouseName = "المحل", UnitName = "حبه", Quantity = 1m, UnitPrice = 2300m, LineTotal = 2300m },
+                        new() { ItemCode = "010-063", ItemName = "حليب يومي 1*24*250ج", WarehouseName = "المحل", UnitName = "قرطاس", Quantity = 2m, UnitPrice = 1000m, LineTotal = 2000m },
+                        new() { ItemCode = "001-010", ItemName = "تونه اشاهين صغير 48*90 ج", WarehouseName = "المحل", UnitName = "كرتون", Quantity = 0.5m, UnitPrice = 20000m, LineTotal = 10000m }
+                    };
+
+                    DocumentPrinter.ExportSalesInvoicePdfToPath(
+                        path, comp, "فاتورة المبيعات", "4655", new DateTime(2026, 11, 10),
+                        "عبد الرحمان الجرادي", "المحل", "آجل", "معتمد", "عليكم فاتورة مبيعات",
+                        lines, 57300m, 0m, 0m, 57300m, 16250m, 73550m,
+                        "YER - الريال اليمني", "مدير النظام", new DateTime(2026, 11, 10, 19, 58, 9));
+                }
+                catch (Exception ex) { staError = ex; }
+            });
+            t.SetApartmentState(ApartmentState.STA);
+            t.Start();
+            t.Join();
+
+            try
+            {
+                Assert.IsNull(staError, staError?.ToString());
+                Assert.IsTrue(File.Exists(path));
+                var bytes = File.ReadAllBytes(path);
+                Assert.IsTrue(bytes.Length > 10_000, "Generated PDF should contain high-res rendered page.");
+                Assert.AreEqual("%PDF-1.4", Encoding.ASCII.GetString(bytes, 0, 8));
+                StringAssert.Contains(Encoding.ASCII.GetString(bytes, Math.Max(0, bytes.Length - 64), Math.Min(64, bytes.Length)), "%%EOF");
+
+                var previewPath = Environment.GetEnvironmentVariable("KATA_PREVIEW_PDF");
+                if (!string.IsNullOrWhiteSpace(previewPath))
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(previewPath)!);
+                    File.Copy(path, previewPath, overwrite: true);
+                }
+            }
+            finally
+            {
+                if (File.Exists(path)) File.Delete(path);
+            }
+        }
     }
 }

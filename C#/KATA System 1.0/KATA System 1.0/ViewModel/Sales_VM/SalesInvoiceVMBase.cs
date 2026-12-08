@@ -14,9 +14,11 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
     {
         public int ItemId { get; set; }
         public int ItemUnitId { get; set; }
+        public string ItemCode { get; set; } = string.Empty;
         public string Barcode { get; set; } = string.Empty;
         public string ItemName { get; set; } = string.Empty;
         public string UnitName { get; set; } = string.Empty;
+        public string Note { get; set; } = string.Empty;
         public decimal TaxRate { get; set; }
 
         [ObservableProperty] private bool _isSelected;
@@ -268,7 +270,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             {
                 var row = new SalesLineRow
                 {
-                    ItemId = l.ItemId, ItemUnitId = l.ItemUnitId, ItemName = l.Item.Name, UnitName = l.ItemUnit.Unit?.Name ?? string.Empty,
+                    ItemId = l.ItemId, ItemUnitId = l.ItemUnitId, ItemCode = l.Item.Code, ItemName = l.Item.Name, UnitName = l.ItemUnit.Unit?.Name ?? string.Empty,
                     Barcode = l.ItemUnit.Barcodes.OrderByDescending(b => b.IsPrimary).Select(b => b.Barcode).FirstOrDefault() ?? string.Empty,
                     TaxRate = l.Item.DefaultTaxRate
                 };
@@ -297,7 +299,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             var price = unit.RetailPrice > 0 ? unit.RetailPrice : unit.WholesalePrice;
             var row = new SalesLineRow
             {
-                ItemId = item.Id, ItemUnitId = unit.Id, ItemName = item.Name, UnitName = unit.Unit?.Name ?? string.Empty,
+                ItemId = item.Id, ItemUnitId = unit.Id, ItemCode = item.Code, ItemName = item.Name, UnitName = unit.Unit?.Name ?? string.Empty,
                 Barcode = unit.Barcodes.OrderByDescending(b => b.IsPrimary).Select(b => b.Barcode).FirstOrDefault() ?? string.Empty,
                 TaxRate = item.DefaultTaxRate
             };
@@ -463,9 +465,59 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
 
         private List<PrintableInvoiceLine> BuildPrintLines() => InvoiceItems.Select(r => new PrintableInvoiceLine
         {
-            ItemName = r.ItemName, UnitName = r.UnitName, Quantity = r.OrderedQuantity,
-            UnitPrice = r.UnitPrice, Discount = r.Discount, Tax = r.Tax, LineTotal = r.LineTotal
+            ItemCode = string.IsNullOrWhiteSpace(r.ItemCode) ? r.Barcode : r.ItemCode,
+            ItemName = r.ItemName,
+            WarehouseName = SelectedWarehouse?.Name ?? "-",
+            UnitName = r.UnitName,
+            Quantity = r.OrderedQuantity,
+            Note = r.Note,
+            UnitPrice = r.UnitPrice,
+            Discount = r.Discount,
+            Tax = r.Tax,
+            LineTotal = r.LineTotal
         }).ToList();
+
+        private async Task<(decimal PreviousBalance, decimal NetBalance)> GetCustomerBalancesSafeAsync()
+        {
+            decimal ledgerBalance = 0m;
+            if (SelectedCustomer != null && App.Services?.GetService(typeof(IPartyLedgerService)) is IPartyLedgerService ledger)
+            {
+                try { ledgerBalance = await ledger.GetBalanceAsync(PartyKind.Customer, SelectedCustomer.Id); }
+                catch { ledgerBalance = 0m; }
+            }
+
+            if (_status == DocumentStatus.Posted)
+            {
+                // الفاتورة مرحّلة بالفعل داخل رصيد العميل: الرصيد السابق = الرصيد الحالي - المتبقي من هذه الفاتورة
+                var prev = MoneyMath.RoundAmount(ledgerBalance - RemainingAmount);
+                return (prev, MoneyMath.RoundAmount(ledgerBalance));
+            }
+            else
+            {
+                // مسودة لم تُرحّل بعد: الرصيد السابق = الرصيد الحالي، والصافي بعد الترحيل = السابق + المتبقي
+                var net = MoneyMath.RoundAmount(ledgerBalance + RemainingAmount);
+                return (MoneyMath.RoundAmount(ledgerBalance), net);
+            }
+        }
+
+        private static async Task<string?> ResolvePrintedByFullNameAsync()
+        {
+            if (App.Services?.GetService(typeof(ICurrentUser)) is ICurrentUser cur)
+            {
+                if (cur.Id.HasValue && App.Services?.GetService(typeof(IUserService)) is IUserService users)
+                {
+                    try
+                    {
+                        var list = await users.GetUsersAsync();
+                        var match = list.FirstOrDefault(u => u.Id == cur.Id.Value);
+                        if (!string.IsNullOrWhiteSpace(match?.FullName)) return match.FullName;
+                    }
+                    catch { }
+                }
+                return cur.UserName;
+            }
+            return null;
+        }
 
         private async Task PrintA4Async()
         {
@@ -473,12 +525,14 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             {
                 if (InvoiceItems.Count == 0) { _msg.Show("لا توجد أصناف في الفاتورة للطباعة.", ScreenTitle, MessageType.Information); return; }
                 var comp = await GetCompanySafeAsync();
-                DocumentPrinter.PrintInvoiceA4(
-                    comp, ScreenTitle, InvoiceNumber, InvoiceDate ?? DateTime.Today,
-                    "العميل", SelectedCustomer?.Name ?? "عميل نقدي",
+                var (prevBal, netBal) = await GetCustomerBalancesSafeAsync();
+                var printedBy = await ResolvePrintedByFullNameAsync();
+                DocumentPrinter.PrintSalesInvoiceA4(
+                    comp, "فاتورة المبيعات", InvoiceNumber, InvoiceDate ?? DateTime.Today,
+                    SelectedCustomer?.Name ?? "عميل نقدي",
                     SelectedWarehouse?.Name ?? "-", SelectedPaymentMethod, SelectedStatus, Notes,
-                    BuildPrintLines(), SubtotalBeforeDiscount, TotalDiscount, TotalTax, GrandTotal, PaidAmount, RemainingAmount,
-                    SelectedCurrency?.DisplayName);
+                    BuildPrintLines(), SubtotalBeforeDiscount, TotalDiscount, TotalTax, GrandTotal,
+                    prevBal, netBal, SelectedCurrency?.DisplayName, printedBy);
             }
             catch (Exception ex) { Fail(ex); }
         }
@@ -489,12 +543,14 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             {
                 if (InvoiceItems.Count == 0) { _msg.Show("لا توجد أصناف في الفاتورة للتصدير.", ScreenTitle, MessageType.Information); return; }
                 var comp = await GetCompanySafeAsync();
-                var path = DocumentPrinter.ExportInvoicePdf(
-                    comp, ScreenTitle, "SalesInvoice", InvoiceNumber, InvoiceDate ?? DateTime.Today,
-                    "العميل", SelectedCustomer?.Name ?? "عميل نقدي",
+                var (prevBal, netBal) = await GetCustomerBalancesSafeAsync();
+                var printedBy = await ResolvePrintedByFullNameAsync();
+                var path = DocumentPrinter.ExportSalesInvoicePdf(
+                    comp, "فاتورة المبيعات", InvoiceNumber, InvoiceDate ?? DateTime.Today,
+                    SelectedCustomer?.Name ?? "عميل نقدي",
                     SelectedWarehouse?.Name ?? "-", SelectedPaymentMethod, SelectedStatus, Notes,
-                    BuildPrintLines(), SubtotalBeforeDiscount, TotalDiscount, TotalTax, GrandTotal, PaidAmount, RemainingAmount,
-                    SelectedCurrency?.DisplayName);
+                    BuildPrintLines(), SubtotalBeforeDiscount, TotalDiscount, TotalTax, GrandTotal,
+                    prevBal, netBal, SelectedCurrency?.DisplayName, printedBy);
                 if (path != null) _msg.Show($"تم تصدير الفاتورة إلى PDF بنجاح:\n{path}", ScreenTitle, MessageType.Success);
             }
             catch (Exception ex) { Fail(ex); }

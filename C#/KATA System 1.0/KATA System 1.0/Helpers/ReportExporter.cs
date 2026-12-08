@@ -746,7 +746,7 @@ namespace KATASystem_1_0.Helpers
             return PrintFlowDocumentWithFooter(dlg, doc, reportTitle, company, user, now);
         }
 
-        private static void WritePdfFromJpegs(string filePath, IReadOnlyList<byte[]> pages, int pxW, int pxH, bool landscape)
+        internal static void WritePdfFromJpegs(string filePath, IReadOnlyList<byte[]> pages, int pxW, int pxH, bool landscape)
         {
             string wPt = landscape ? "841.89" : "595.28";
             string hPt = landscape ? "595.28" : "841.89";

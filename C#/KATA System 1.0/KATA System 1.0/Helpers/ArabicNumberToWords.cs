@@ -37,6 +37,37 @@ namespace KATASystem_1_0.Helpers
             return $"فقط {result} لا غير";
         }
 
+        /// <summary>تفقيط مختصر بدون "فقط ... لا غير" مطابق للفواتير التجارية اليمنية والخليجية</summary>
+        public static string ToPlainArabicCurrency(decimal amount, string? currencyDisplay = null)
+        {
+            var abs = Math.Abs(Math.Round(amount, 2, MidpointRounding.AwayFromZero));
+            long integerPart = (long)Math.Floor(abs);
+            int fractionPart = (int)Math.Round((abs - integerPart) * 100m, MidpointRounding.AwayFromZero);
+
+            var (mainUnit, subUnit) = ResolvePlainUnits(currencyDisplay);
+
+            string intText = integerPart == 0 ? "صفر" : ConvertNumber(integerPart);
+            string result = $"{intText} {mainUnit}";
+
+            if (fractionPart > 0)
+                result += $" و{ConvertNumber(fractionPart)} {subUnit}";
+
+            return amount < 0 ? "سالب " + result : result;
+        }
+
+        private static (string Main, string Sub) ResolvePlainUnits(string? currencyDisplay)
+        {
+            var c = (currencyDisplay ?? string.Empty).Trim().ToUpperInvariant();
+            if (c.Contains("USD") || c.Contains("دولار")) return ("دولار أمريكي", "سنت");
+            if (c.Contains("EUR") || c.Contains("يورو")) return ("يورو", "سنت");
+            if (c.Contains("EGP") || c.Contains("جنيه")) return ("جنيه مصري", "قرش");
+            if (c.Contains("AED") || c.Contains("درهم")) return ("درهم إماراتي", "فلس");
+            if (c.Contains("KWD") || c.Contains("JOD") || c.Contains("IQD") || c.Contains("دينار")) return ("دينار", "فلس");
+            if (c.Contains("SAR") || c.Contains("سعودي")) return ("ريال سعودي", "هللة");
+            if (c.Contains("YER") || c.Contains("يمني")) return ("ريال يمني", "فلس");
+            return ("ريال يمني", "فلس");
+        }
+
         private static (string Main, string Sub) ResolveUnits(string? currencyDisplay)
         {
             var c = (currencyDisplay ?? string.Empty).Trim().ToUpperInvariant();
