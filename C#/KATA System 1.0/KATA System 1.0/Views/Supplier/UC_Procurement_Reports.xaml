@@ -117,7 +117,8 @@
             <!-- أزرار التصدير والإغلاق -->
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
                 <Button Content="تصدير Excel" Style="{StaticResource KataLightButton}" Height="36" Padding="12,0" Margin="0,0,8,0" Command="{Binding ExportExcelCommand}"/>
-                <Button Content="تصدير PDF" Style="{StaticResource KataPrimaryButton}" Height="36" Padding="12,0" Margin="0,0,10,0" Command="{Binding ExportPdfCommand}"/>
+                <Button Content="تصدير PDF" Style="{StaticResource KataAccentButton}" Height="36" Padding="12,0" Margin="0,0,8,0" Command="{Binding ExportPdfCommand}"/>
+                <Button Content="طباعة" Style="{StaticResource KataPrimaryButton}" Height="36" Padding="12,0" Margin="0,0,10,0" Command="{Binding PrintCommand}"/>
                 <Button Command="{Binding CloseCommand}"
                     Width="38"
                     Height="38"

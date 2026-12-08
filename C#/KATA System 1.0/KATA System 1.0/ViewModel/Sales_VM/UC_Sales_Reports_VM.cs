@@ -38,6 +38,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             CloseCommand = new RelayCommand(() => CloseRequested?.Invoke());
             ExportExcelCommand = new RelayCommand(ExportExcel);
             ExportPdfCommand = new AsyncRelayCommand(ExportPdfAsync);
+            PrintCommand = new AsyncRelayCommand(PrintAsync);
 
             FromDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
             ToDate = DateTime.Today;
@@ -55,6 +56,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         public IRelayCommand CloseCommand { get; }
         public IRelayCommand ExportExcelCommand { get; }
         public IAsyncRelayCommand ExportPdfCommand { get; }
+        public IAsyncRelayCommand PrintCommand { get; }
 
         public ObservableCollection<Customer> Customers { get; } = new();
         public ObservableCollection<SalesInvoiceReportRow> SalesInvoicesReport { get; } = new();
@@ -236,7 +238,21 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 if (d.rows.Count == 0) { _msg.Show("لا توجد بيانات للتصدير.", Title, MessageType.Information); return; }
                 CompanySetting? comp = null;
                 try { comp = await _settings.GetCompanyAsync(); } catch { }
-                ReportExporter.ExportToPdfOrPrint(comp, d.title, $"الفترة: {FromDate:yyyy/MM/dd} إلى {ToDate:yyyy/MM/dd}", d.cols, d.rows, d.summary, preferPdfPrinter: true);
+                var path = ReportExporter.ExportToPdfFile(comp, d.title, d.file, $"الفترة: {FromDate:yyyy/MM/dd} إلى {ToDate:yyyy/MM/dd}", d.cols, d.rows, d.summary);
+                if (path != null) _msg.Show($"تم تصدير التقرير إلى PDF بنجاح:\n{path}", Title, MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task PrintAsync()
+        {
+            try
+            {
+                var d = BuildExportData();
+                if (d.rows.Count == 0) { _msg.Show("لا توجد بيانات للطباعة.", Title, MessageType.Information); return; }
+                CompanySetting? comp = null;
+                try { comp = await _settings.GetCompanyAsync(); } catch { }
+                ReportExporter.PrintReport(comp, d.title, $"الفترة: {FromDate:yyyy/MM/dd} إلى {ToDate:yyyy/MM/dd}", d.cols, d.rows, d.summary);
             }
             catch (Exception ex) { Fail(ex); }
         }

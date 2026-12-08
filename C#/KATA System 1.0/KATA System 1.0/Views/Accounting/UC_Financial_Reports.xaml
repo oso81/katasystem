@@ -78,7 +78,8 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
                 <Button Content="تصدير Excel" Style="{StaticResource KataLightButton}" Height="34" Padding="12,0" Margin="0,0,8,0" Command="{Binding ExportExcelCommand}"/>
-                <Button Content="تصدير PDF / طباعة" Style="{StaticResource KataPrimaryButton}" Height="34" Padding="12,0" Command="{Binding ExportPdfCommand}"/>
+                <Button Content="تصدير PDF" Style="{StaticResource KataAccentButton}" Height="34" Padding="12,0" Margin="0,0,8,0" Command="{Binding ExportPdfCommand}"/>
+                <Button Content="طباعة" Style="{StaticResource KataPrimaryButton}" Height="34" Padding="12,0" Command="{Binding PrintCommand}"/>
             </StackPanel>
         </DockPanel>
 

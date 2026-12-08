@@ -50,6 +50,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             LoadBalanceSheetCommand = new AsyncRelayCommand(LoadBalanceSheetAsync);
             ExportExcelCommand = new RelayCommand(ExportExcel);
             ExportPdfCommand = new AsyncRelayCommand(ExportPdfAsync);
+            PrintCommand = new AsyncRelayCommand(PrintAsync);
             AccountLevels = new ObservableCollection<string> { AllLevels, "1", "2", "3", "4", "5", "6" };
             SelectedAccountLevel = AllLevels;
             LoadAccountStatementCommand = new AsyncRelayCommand(LoadStatementAsync);
@@ -64,6 +65,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         public IAsyncRelayCommand LoadBalanceSheetCommand { get; }
         public IRelayCommand ExportExcelCommand { get; }
         public IAsyncRelayCommand ExportPdfCommand { get; }
+        public IAsyncRelayCommand PrintCommand { get; }
         public ObservableCollection<string> AccountLevels { get; }
         public ObservableCollection<TrialBalanceRow> TrialBalanceLines { get; } = new();
         public ObservableCollection<ReportAmountLine> RevenueLines { get; } = new();
@@ -224,9 +226,23 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
                 if (d.rows.Count == 0) { _msg.Show("اعرض التقرير أولاً قبل التصدير.", "التقارير المالية", MessageType.Information); return; }
                 CompanySetting? comp = null;
                 try { comp = await _settings.GetCompanyAsync(); } catch { }
-                ReportExporter.ExportToPdfOrPrint(comp, d.title, d.sub, d.cols, d.rows, d.summary, preferPdfPrinter: true);
+                var path = ReportExporter.ExportToPdfFile(comp, d.title, d.file, d.sub, d.cols, d.rows, d.summary);
+                if (path != null) _msg.Show($"تم تصدير التقرير إلى PDF بنجاح:\n{path}", "التقارير المالية", MessageType.Success);
             }
             catch (Exception ex) { _msg.Show("تعذر تصدير PDF.", "التقارير المالية", MessageType.Error, details: ex.GetBaseException().Message); }
+        }
+
+        private async Task PrintAsync()
+        {
+            try
+            {
+                var d = BuildExportData();
+                if (d.rows.Count == 0) { _msg.Show("اعرض التقرير أولاً قبل الطباعة.", "التقارير المالية", MessageType.Information); return; }
+                CompanySetting? comp = null;
+                try { comp = await _settings.GetCompanyAsync(); } catch { }
+                ReportExporter.PrintReport(comp, d.title, d.sub, d.cols, d.rows, d.summary);
+            }
+            catch (Exception ex) { _msg.Show("تعذر طباعة التقرير.", "التقارير المالية", MessageType.Error, details: ex.GetBaseException().Message); }
         }
     }
 }

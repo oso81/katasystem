@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
-using System.Printing;
 using System.Security;
 using System.Text;
 using System.Windows;
@@ -188,40 +187,26 @@ namespace KATASystem_1_0.Helpers
 
         private static string Xml(string s) => SecurityElement.Escape(s) ?? string.Empty;
 
-        /// <summary>تصدير التقرير إلى PDF (أو الطباعة المباشرة) باستخدام Microsoft Print to PDF بترويسة المنشأة والشعار.</summary>
-        public static bool ExportToPdfOrPrint(
+        private static FlowDocument BuildReportDocument(
+            double pageWidth,
+            double pageHeight,
             CompanySetting? company,
             string reportTitle,
             string? subtitle,
             IReadOnlyList<ExportColumn> columns,
             IReadOnlyList<IReadOnlyList<string>> rows,
-            IReadOnlyList<string>? summaryRow = null,
-            bool preferPdfPrinter = true)
+            IReadOnlyList<string>? summaryRow)
         {
-            var dlg = new PrintDialog();
-            if (preferPdfPrinter)
-            {
-                try
-                {
-                    using var server = new LocalPrintServer();
-                    var pdfQueue = server.GetPrintQueues()
-                        .FirstOrDefault(q => q.Name.Contains("Print to PDF", StringComparison.OrdinalIgnoreCase));
-                    if (pdfQueue != null) dlg.PrintQueue = pdfQueue;
-                }
-                catch { /* fallback to default printer */ }
-            }
-
-            if (dlg.ShowDialog() != true) return false;
-
             var doc = new FlowDocument
             {
                 FlowDirection = FlowDirection.RightToLeft,
                 FontFamily = new FontFamily("Segoe UI"),
                 FontSize = 10.5,
-                PageWidth = dlg.PrintableAreaWidth,
-                PageHeight = dlg.PrintableAreaHeight,
-                ColumnWidth = dlg.PrintableAreaWidth,
-                PagePadding = new Thickness(28, 24, 28, 24)
+                PageWidth = pageWidth,
+                PageHeight = pageHeight,
+                ColumnWidth = pageWidth,
+                PagePadding = new Thickness(28, 24, 28, 24),
+                Background = Brushes.White
             };
 
             // الترويسة
@@ -231,7 +216,7 @@ namespace KATASystem_1_0.Helpers
             leftStack.Children.Add(new TextBlock { Text = reportTitle, FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 2, 0, 0) });
             if (!string.IsNullOrWhiteSpace(subtitle))
                 leftStack.Children.Add(new TextBlock { Text = subtitle, FontSize = 9.5, Foreground = MutedBr, Margin = new Thickness(0, 2, 0, 0) });
-            leftStack.Children.Add(new TextBlock { Text = $"تاريخ الطباعة: {DateTime.Now:yyyy/MM/dd HH:mm}", FontSize = 9, Foreground = MutedBr, Margin = new Thickness(0, 2, 0, 0) });
+            leftStack.Children.Add(new TextBlock { Text = $"تاريخ التقرير: {DateTime.Now:yyyy/MM/dd HH:mm}", FontSize = 9, Foreground = MutedBr, Margin = new Thickness(0, 2, 0, 0) });
             DockPanel.SetDock(leftStack, Dock.Left);
             header.Children.Add(leftStack);
 
@@ -291,7 +276,130 @@ namespace KATASystem_1_0.Helpers
 
             table.RowGroups.Add(rg);
             doc.Blocks.Add(table);
+            return doc;
+        }
 
+        /// <summary>تصدير التقرير مباشرة إلى ملف PDF (A4 متعدد الصفحات) عبر SaveFileDialog بدون فتح نافذة الطابعة.</summary>
+        public static string? ExportToPdfFile(
+            CompanySetting? company,
+            string reportTitle,
+            string defaultFileName,
+            string? subtitle,
+            IReadOnlyList<ExportColumn> columns,
+            IReadOnlyList<IReadOnlyList<string>> rows,
+            IReadOnlyList<string>? summaryRow = null)
+        {
+            var dlg = new SaveFileDialog
+            {
+                Filter = "ملف PDF (*.pdf)|*.pdf",
+                FileName = $"{defaultFileName}_{DateTime.Now:yyyyMMdd_HHmm}.pdf",
+                Title = "تصدير إلى PDF"
+            };
+            if (dlg.ShowDialog() != true) return null;
+
+            const double a4WidthDip = 793.7;
+            const double a4HeightDip = 1122.5;
+            const double dpi = 192.0; // دقة عالية 2x لوضوح النص العربي
+            int pxW = (int)Math.Round(a4WidthDip * dpi / 96.0);
+            int pxH = (int)Math.Round(a4HeightDip * dpi / 96.0);
+
+            var doc = BuildReportDocument(a4WidthDip, a4HeightDip, company, reportTitle, subtitle, columns, rows, summaryRow);
+            var paginator = ((IDocumentPaginatorSource)doc).DocumentPaginator;
+            paginator.PageSize = new Size(a4WidthDip, a4HeightDip);
+            paginator.ComputePageCount();
+
+            var bgVisual = new DrawingVisual();
+            using (var dc = bgVisual.RenderOpen())
+                dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, a4WidthDip, a4HeightDip));
+
+            var jpegPages = new List<byte[]>();
+            for (int p = 0; p < paginator.PageCount; p++)
+            {
+                using var page = paginator.GetPage(p);
+                var rtb = new RenderTargetBitmap(pxW, pxH, dpi, dpi, PixelFormats.Pbgra32);
+                rtb.Render(bgVisual);
+                rtb.Render(page.Visual);
+
+                var enc = new JpegBitmapEncoder { QualityLevel = 92 };
+                enc.Frames.Add(BitmapFrame.Create(rtb));
+                using var ms = new MemoryStream();
+                enc.Save(ms);
+                jpegPages.Add(ms.ToArray());
+            }
+
+            WritePdfFromJpegs(dlg.FileName, jpegPages, pxW, pxH);
+            return dlg.FileName;
+        }
+
+        private static void WritePdfFromJpegs(string filePath, IReadOnlyList<byte[]> pages, int pxW, int pxH)
+        {
+            // ملف PDF 1.4 قياسي بمقاس A4 (595.28 x 841.89 نقطة)
+            const string a4W = "595.28";
+            const string a4H = "841.89";
+            int n = pages.Count;
+            int totalObjs = 2 + n * 3; // 1=Catalog, 2=Pages, per-page: img, content, page
+            var offsets = new long[totalObjs + 1];
+
+            using var fs = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None);
+            void WriteAscii(string s) { var b = Encoding.ASCII.GetBytes(s); fs.Write(b, 0, b.Length); }
+
+            WriteAscii("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+
+            offsets[1] = fs.Position;
+            WriteAscii("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+            var kids = new StringBuilder();
+            for (int i = 0; i < n; i++)
+            {
+                int pageObjId = 3 + i * 3 + 2;
+                if (i > 0) kids.Append(' ');
+                kids.Append(pageObjId).Append(" 0 R");
+            }
+            offsets[2] = fs.Position;
+            WriteAscii($"2 0 obj\n<< /Type /Pages /Kids [{kids}] /Count {n} >>\nendobj\n");
+
+            for (int i = 0; i < n; i++)
+            {
+                int imgId = 3 + i * 3;
+                int contentId = imgId + 1;
+                int pageId = imgId + 2;
+                var imgBytes = pages[i];
+
+                offsets[imgId] = fs.Position;
+                WriteAscii($"{imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width {pxW} /Height {pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length {imgBytes.Length} >>\nstream\n");
+                fs.Write(imgBytes, 0, imgBytes.Length);
+                WriteAscii("\nendstream\nendobj\n");
+
+                var streamCmd = $"q {a4W} 0 0 {a4H} 0 0 cm /Im0 Do Q\n";
+                offsets[contentId] = fs.Position;
+                WriteAscii($"{contentId} 0 obj\n<< /Length {streamCmd.Length} >>\nstream\n{streamCmd}endstream\nendobj\n");
+
+                offsets[pageId] = fs.Position;
+                WriteAscii($"{pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {a4W} {a4H}] /Resources << /XObject << /Im0 {imgId} 0 R >> >> /Contents {contentId} 0 R >>\nendobj\n");
+            }
+
+            long xrefPos = fs.Position;
+            WriteAscii($"xref\n0 {totalObjs + 1}\n");
+            WriteAscii("0000000000 65535 f \n");
+            for (int id = 1; id <= totalObjs; id++)
+                WriteAscii($"{offsets[id]:D10} 00000 n \n");
+
+            WriteAscii($"trailer\n<< /Size {totalObjs + 1} /Root 1 0 R >>\nstartxref\n{xrefPos}\n%%EOF\n");
+        }
+
+        /// <summary>طباعة التقرير مباشرة عبر نافذة الطباعة في ويندوز بترويسة المنشأة والشعار.</summary>
+        public static bool PrintReport(
+            CompanySetting? company,
+            string reportTitle,
+            string? subtitle,
+            IReadOnlyList<ExportColumn> columns,
+            IReadOnlyList<IReadOnlyList<string>> rows,
+            IReadOnlyList<string>? summaryRow = null)
+        {
+            var dlg = new PrintDialog();
+            if (dlg.ShowDialog() != true) return false;
+
+            var doc = BuildReportDocument(dlg.PrintableAreaWidth, dlg.PrintableAreaHeight, company, reportTitle, subtitle, columns, rows, summaryRow);
             dlg.PrintDocument(((IDocumentPaginatorSource)doc).DocumentPaginator, reportTitle);
             return true;
         }
