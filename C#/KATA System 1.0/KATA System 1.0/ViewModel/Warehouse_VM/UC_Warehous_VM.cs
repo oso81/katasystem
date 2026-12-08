@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
+using KATASystem_1_0.Helpers;
 using KATASystem_1_0.Views.Services;
 
 namespace KATASystem_1_0.ViewModel.Warehouse_VM
@@ -40,6 +41,9 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             NextCommand = new RelayCommand(() => Go(1));
             PreviousCommand = new RelayCommand(() => Go(-1));
             SearchCommand = new RelayCommand(JumpToSearch);
+            PrintCommand = new AsyncRelayCommand(PrintListAsync);
+            ExportCommand = new AsyncRelayCommand(ExportPdfAsync);
+            ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             _ = LoadAsync(null);
         }
 
@@ -53,9 +57,9 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
         public IRelayCommand PreviousCommand { get; }
         public IRelayCommand SearchCommand { get; }
         public System.Windows.Input.ICommand? EditCommand => null;
-        public System.Windows.Input.ICommand? PrintCommand => null;
-        public System.Windows.Input.ICommand? ExportCommand => null;
-        public System.Windows.Input.ICommand? ListCommand => null;
+        public IAsyncRelayCommand PrintCommand { get; }
+        public IAsyncRelayCommand ExportCommand { get; }
+        public IAsyncRelayCommand ListCommand { get; }
         [ObservableProperty] private string _searchText = string.Empty;
 
         public IAsyncRelayCommand AddWarehouseCommand { get; }
@@ -212,6 +216,67 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             SelectedWarehouse = Warehouses.FirstOrDefault(r =>
                 r.WarehouseName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                 r.WarehouseCode.Contains(q, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static async Task<CompanySetting?> GetCompanySafeAsync()
+        {
+            if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                try { return await st.GetCompanyAsync(); } catch { }
+            return null;
+        }
+
+        private (List<ExportColumn> Cols, List<IReadOnlyList<string>> Rows) BuildExportData()
+        {
+            var cols = new List<ExportColumn>
+            {
+                new() { Header = "م", Weight = 0.5 },
+                new() { Header = "الكود", Weight = 0.9 },
+                new() { Header = "اسم المستودع", Weight = 1.8 },
+                new() { Header = "أمين المستودع", Weight = 1.3 },
+                new() { Header = "الهاتف", Weight = 1.1 },
+                new() { Header = "الموقع", Weight = 1.6 },
+                new() { Header = "افتراضي", Weight = 0.7 }
+            };
+            var rows = Warehouses.Select(w => (IReadOnlyList<string>)new[]
+            {
+                w.RowNumber.ToString(), w.WarehouseCode, w.WarehouseName, w.ManagerName ?? "-", w.PhoneNumber ?? "-", w.Location ?? "-", w.IsDefault ? "نعم" : "لا"
+            }).ToList();
+            return (cols, rows);
+        }
+
+        private async Task PrintListAsync()
+        {
+            try
+            {
+                if (Warehouses.Count == 0) { _msg.Show("لا توجد مستودعات للطباعة.", "المستودعات", MessageType.Information); return; }
+                var (cols, rows) = BuildExportData();
+                ReportExporter.PrintReport(await GetCompanySafeAsync(), "قائمة المستودعات", $"عدد المستودعات: {Warehouses.Count}", cols, rows);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportPdfAsync()
+        {
+            try
+            {
+                if (Warehouses.Count == 0) { _msg.Show("لا توجد مستودعات للتصدير.", "المستودعات", MessageType.Information); return; }
+                var (cols, rows) = BuildExportData();
+                var path = ReportExporter.ExportToPdfFile(await GetCompanySafeAsync(), "قائمة المستودعات", "Warehouses", $"عدد المستودعات: {Warehouses.Count}", cols, rows);
+                if (path != null) _msg.Show($"تم تصدير قائمة المستودعات إلى PDF:\n{path}", "المستودعات", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportExcelAsync()
+        {
+            try
+            {
+                if (Warehouses.Count == 0) { _msg.Show("لا توجد مستودعات للتصدير.", "المستودعات", MessageType.Information); return; }
+                var (cols, rows) = BuildExportData();
+                var path = ReportExporter.ExportToExcel("قائمة المستودعات", "Warehouses", cols, rows, null, $"عدد المستودعات: {Warehouses.Count}", await GetCompanySafeAsync());
+                if (path != null) _msg.Show($"تم تصدير قائمة المستودعات إلى Excel:\n{path}", "المستودعات", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
         }
     }
 }

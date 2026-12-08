@@ -120,7 +120,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             ExportCommand = new AsyncRelayCommand(ExportPdfAsync);
             ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             PreviewJournalCommand = new RelayCommand(Preview);
-            LoadFromRecurringCommand = new RelayCommand(() => _msg.Show("القيود الدورية لم تُبنَ بعد. حدد «قيد دوري» للعلم فقط.", Title, MessageType.Information));
+            LoadFromRecurringCommand = new AsyncRelayCommand(LoadFromRecurringAsync);
             JournalLines.CollectionChanged += (_, e) =>
             {
                 if (e.NewItems != null) foreach (JournalRow r in e.NewItems) { r.Lookups = _lookups; r.Changed += Recalc; }
@@ -144,7 +144,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         public IAsyncRelayCommand ExportCommand { get; }
         public IAsyncRelayCommand ListCommand { get; }
         public IRelayCommand PreviewJournalCommand { get; }
-        public IRelayCommand LoadFromRecurringCommand { get; }
+        public IAsyncRelayCommand LoadFromRecurringCommand { get; }
 
         public ObservableCollection<JournalRow> JournalLines { get; } = new();
         public ObservableCollection<string> DocumentTypes { get; } = new(new[] { "قيد يومي" });
@@ -255,6 +255,63 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             {
                 _lookups = await _svc.GetLookupsAsync();
                 foreach (var r in JournalLines) r.Lookups = _lookups;
+                await LoadRecurringTemplatesAsync();
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task LoadRecurringTemplatesAsync()
+        {
+            try
+            {
+                var list = await _svc.ListAsync(DocumentType.Manual, null, null, null);
+                var recurring = new List<KeyValuePair<int, string>>();
+                foreach (var row in list.Take(100))
+                {
+                    var j = await _svc.GetAsync(row.Id);
+                    if (j != null && j.IsRecurring)
+                        recurring.Add(new KeyValuePair<int, string>(j.Id, $"{j.DocumentNumber} — {j.Description}"));
+                }
+                RecurringTemplates.Clear();
+                foreach (var item in recurring) RecurringTemplates.Add(item);
+                if (SelectedRecurringTemplate == null && RecurringTemplates.Count > 0)
+                    SelectedRecurringTemplate = RecurringTemplates[0];
+            }
+            catch { }
+        }
+
+        private async Task LoadFromRecurringAsync()
+        {
+            try
+            {
+                if (SelectedRecurringTemplate == null || SelectedRecurringTemplate.Value.Key == 0)
+                {
+                    _msg.Show("لا يوجد قالب قيد دوري محدد. احفظ قيداً مع تفعيل خيار «قيد دوري» أولاً ليظهر في القائمة.", Title, MessageType.Information);
+                    return;
+                }
+                var tpl = await _svc.GetAsync(SelectedRecurringTemplate.Value.Key);
+                if (tpl == null) { _msg.Show("تعذر العثور على القيد الدوري المختار.", Title, MessageType.Warning); return; }
+
+                await NewCoreAsync();
+                ReferenceNumber = tpl.ReferenceNumber ?? string.Empty;
+                Description = tpl.Description ?? string.Empty;
+                Notes = tpl.Notes ?? string.Empty;
+                IsRecurring = false;
+                JournalLines.Clear();
+                foreach (var l in tpl.Lines.OrderBy(x => x.Id))
+                {
+                    var r = new JournalRow { Lookups = _lookups };
+                    r.AccountCode = l.Account.AccountNumber;
+                    r.ApplyCurrency(_lookups.Currencies.FirstOrDefault(c => c.Id == l.CurrencyId) ?? l.Currency);
+                    r.SetRate(l.ExchangeRate);
+                    r.LineDescription = l.Description ?? string.Empty;
+                    r.ForeignDebit = l.DebitForeign; r.ForeignCredit = l.CreditForeign;
+                    r.LocalDebit = l.DebitLocal; r.LocalCredit = l.CreditLocal;
+                    r.CustomerCode = l.CustomerId?.ToString() ?? string.Empty; r.SupplierCode = l.SupplierId?.ToString() ?? string.Empty;
+                    JournalLines.Add(r);
+                }
+                Recalc();
+                _msg.Show($"تم تحميل سطور القيد الدوري «{tpl.DocumentNumber}» كمسودة جديدة جاهزة للحفظ والترحيل.", Title, MessageType.Success);
             }
             catch (Exception ex) { Fail(ex); }
         }

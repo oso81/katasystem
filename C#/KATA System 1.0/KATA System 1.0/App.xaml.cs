@@ -123,12 +123,12 @@ namespace KATASystem_1_0
         }
 
         // كل الخدمات الجديدة تتسجل هنا (المراحل القادمة: خدمات الأقسام، المستخدم الحالي، ...)
-        private static void ConfigureServices(IServiceCollection services)
+        public static void ConfigureServices(IServiceCollection services, string? connectionStringOverride = null)
         {
             services.AddSingleton<IMessageService, MessageService>();
             // كل شاشة/خدمة تنشئ DBContext قصير العمر لكل عملية (حفظ أو استعلام) بدل سياق واحد طويل العمر:
             // using var db = factory.CreateDbContext();  (يمنع تضخم ChangeTracker وبقاء بيانات قديمة)
-            services.AddDbContextFactory<DBContext>((_, o) => o.UseSqlServer(DBContext.CurrentConnectionString));
+            services.AddDbContextFactory<DBContext>((_, o) => o.UseSqlServer(connectionStringOverride ?? DBContext.CurrentConnectionString));
 
             // خدمات المرحلة 2
             services.AddSingleton<ICurrentUser, CurrentUser>();

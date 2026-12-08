@@ -1,9 +1,11 @@
 ﻿﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
+using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.ViewModel.Backup_VM;
 using KATASystem_1_0.Views.Services;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -41,6 +43,22 @@ namespace KATASystem_1_0.ViewModel
         public ICommand ExecuteSubNavActionCommand { get; }
         public ICommand OpenNewWindowCommand { get; }
         public ICommand OpenSubNavInNewWindowCommand { get; }
+        public ICommand OpenNotificationsCommand { get; }
+        public ICommand TopbarSearchCommand { get; }
+
+        private string _topbarSearchText = string.Empty;
+        public string TopbarSearchText
+        {
+            get => _topbarSearchText;
+            set => SetProperty(ref _topbarSearchText, value);
+        }
+
+        private bool _hasNotifications;
+        public bool HasNotifications
+        {
+            get => _hasNotifications;
+            set => SetProperty(ref _hasNotifications, value);
+        }
 
         // 2. متغيرات ViewModels للأقسام
         private SupplierViewModel? _supplierView;
@@ -163,6 +181,9 @@ namespace KATASystem_1_0.ViewModel
             // أوامر فتح نافذة / تبويب جديد فقط عند رغبة المستخدم الصريحة
             OpenNewWindowCommand = new RelayCommand(OpenFreshWindow);
             OpenSubNavInNewWindowCommand = new RelayCommand<AdministrationAction>(OpenSubNavInNewWindow);
+            OpenNotificationsCommand = new AsyncRelayCommand(ShowNotificationsAsync);
+            TopbarSearchCommand = new RelayCommand(ExecuteTopbarSearch);
+            _ = RefreshNotificationsIndicatorAsync();
 
             // الوضع الليلي
             IsDarkMode = ThemeManager.IsDarkMode;
@@ -464,28 +485,186 @@ namespace KATASystem_1_0.ViewModel
             EnterModule("Home", "لوحة التحكم", new HomeViewModel(this), () => AdministrationActions.Clear(), EnterHomeInternal, vm => vm.EnterHomeInternal());
         }
 
-        private void EnterSuppInternal()
+        private void EnterSuppInternal() => EnterSuppCore(autoOpenDefault: true);
+        private void EnterSuppCore(bool autoOpenDefault)
         {
             _supplierView = new SupplierViewModel();
-            EnterModule("Suppliers", "إدارة المشتريات", _supplierView, LoadPurchaseActions, EnterSuppInternal, vm => vm.EnterSuppInternal());
+            EnterModule("Suppliers", "إدارة المشتريات", _supplierView, LoadPurchaseActions, EnterSuppInternal, vm => vm.EnterSuppCore(false));
+            if (autoOpenDefault) OpenDefaultAction("PurchaseInvoices");
         }
 
-        private void EnterSaleInternal()
+        private void EnterSaleInternal() => EnterSaleCore(autoOpenDefault: true);
+        private void EnterSaleCore(bool autoOpenDefault)
         {
             _salesView = new UC_Main_Sales_VM();
-            EnterModule("Sales", "إدارة المبيعات", _salesView, LoadSalesActions, EnterSaleInternal, vm => vm.EnterSaleInternal());
+            EnterModule("Sales", "إدارة المبيعات", _salesView, LoadSalesActions, EnterSaleInternal, vm => vm.EnterSaleCore(false));
+            if (autoOpenDefault) OpenDefaultAction("SalesInvoice");
         }
 
-        private void EnterWHInternal()
+        private void EnterWHInternal() => EnterWHCore(autoOpenDefault: true);
+        private void EnterWHCore(bool autoOpenDefault)
         {
             main_Warehouse_VM = new UC_Main_Warehouse_VM();
-            EnterModule("Warehouse", "المستودعات", main_Warehouse_VM, LoadWarehouseActions, EnterWHInternal, vm => vm.EnterWHInternal());
+            EnterModule("Warehouse", "المستودعات", main_Warehouse_VM, LoadWarehouseActions, EnterWHInternal, vm => vm.EnterWHCore(false));
+            if (autoOpenDefault) OpenDefaultAction("StockBalance");
         }
 
-        private void EnterAccountingInternal()
+        private void EnterAccountingInternal() => EnterAccountingCore(autoOpenDefault: true);
+        private void EnterAccountingCore(bool autoOpenDefault)
         {
             _accountingView = new UC_Main_Accounting_VM();
-            EnterModule("Accounting", "إدارة الحسابات", _accountingView, LoadAccountingActions, EnterAccountingInternal, vm => vm.EnterAccountingInternal());
+            EnterModule("Accounting", "إدارة الحسابات", _accountingView, LoadAccountingActions, EnterAccountingInternal, vm => vm.EnterAccountingCore(false));
+            if (autoOpenDefault) OpenDefaultAction("ChartOfAccounts");
+        }
+
+        private void OpenDefaultAction(string preferredKey)
+        {
+            var act = AdministrationActions.FirstOrDefault(a => string.Equals(a.Key, preferredKey, StringComparison.OrdinalIgnoreCase))
+                      ?? AdministrationActions.FirstOrDefault();
+            if (act != null) ExecuteSubNavAction(act);
+        }
+
+        /// <summary>الانتقال المباشر من لوحة التحكم أو البحث السريع إلى قسم وشاشة فرعية محددة داخل نفس النافذة</summary>
+        public void NavigateToScreen(string moduleKey, string actionKey)
+        {
+            if (!CanOpenModule(moduleKey)) { DenyAccess(ModuleTitleOf(moduleKey)); return; }
+            switch (moduleKey)
+            {
+                case "Suppliers": EnterSuppCore(false); break;
+                case "Sales": EnterSaleCore(false); break;
+                case "Warehouse": EnterWHCore(false); break;
+                case "Accounting": EnterAccountingCore(false); break;
+                case "Settings": EnterSettingsInternal(); break;
+                case "Database": EnterDatabaseInternal(); break;
+                case "Backup": EnterBackupInternal(); break;
+                default: EnterHomeInternal(); return;
+            }
+            var target = AdministrationActions.FirstOrDefault(a => string.Equals(a.Key, actionKey, StringComparison.OrdinalIgnoreCase))
+                         ?? AdministrationActions.FirstOrDefault();
+            if (target != null) ExecuteSubNavAction(target);
+        }
+
+        private static readonly (string Module, string Action, string Label, string Keywords)[] QuickSearchCatalog =
+        {
+            ("Sales", "SalesInvoice", "فاتورة مبيعات", "مبيعات فاتورة بيع عميل"),
+            ("Sales", "QuickSale", "البيع السريع (POS)", "بيع سريع كاشير باركود pos"),
+            ("Sales", "SalesReturn", "مرتجع مبيعات", "مرتجع بيع مبيعات"),
+            ("Sales", "SalesManagement", "إدارة المبيعات", "ادارة المبيعات فواتير"),
+            ("Sales", "CustomersIcon", "إدارة العملاء", "عملاء الزبائن"),
+            ("Sales", "AddCustomer", "إضافة عميل", "اضافة عميل جديد"),
+            ("Sales", "SalesReports", "تقارير المبيعات", "تقرير مبيعات"),
+            ("Suppliers", "PurchaseInvoices", "فاتورة شراء", "مشتريات شراء فاتورة مورد"),
+            ("Suppliers", "PurchaseReturn", "مرتجع شراء", "مرتجع مشتريات شراء"),
+            ("Suppliers", "PurchasesIcon", "إدارة المشتريات", "ادارة المشتريات"),
+            ("Suppliers", "SuppliersIcon", "إدارة الموردين", "موردين مورد"),
+            ("Suppliers", "AddSupplier", "إضافة مورد", "اضافة مورد جديد"),
+            ("Suppliers", "Reports", "تقارير المشتريات", "تقرير مشتريات"),
+            ("Warehouse", "StockBalance", "أرصدة المخزون", "رصيد ارصدة مخزون مخازن"),
+            ("Warehouse", "ItemCard", "بطاقة الصنف", "صنف اصناف باركود منتج"),
+            ("Warehouse", "ItemsManagement", "إدارة الأصناف", "ادارة الاصناف قائمة"),
+            ("Warehouse", "Warehouses", "إدارة المستودعات", "مستودع مستودعات مخزن"),
+            ("Warehouse", "StockTransfer", "التحويل المخزني", "تحويل مخزني نقل"),
+            ("Warehouse", "InventoryCount", "الجرد المخزني", "جرد تسوية"),
+            ("Warehouse", "WarehousReports", "تقارير المخزن", "تقرير مخزون صلاحية تقييم"),
+            ("Accounting", "ChartOfAccounts", "دليل الحسابات", "دليل شجرة حسابات"),
+            ("Accounting", "JournalEntry", "قيد اليومية", "قيد يومية قيود"),
+            ("Accounting", "PaymentVoucher", "سند قبض / صرف", "سند قبض صرف نقدية"),
+            ("Accounting", "JournalPosting", "ترحيل القيود", "ترحيل قيود"),
+            ("Accounting", "DocsPosting", "ترحيل الفواتير", "ترحيل فواتير مستندات"),
+            ("Accounting", "StockPosting", "ترحيل المخزون", "ترحيل مخزون حركات"),
+            ("Accounting", "FinReports", "التقارير المالية", "ميزان المراجعة قائمة الدخل الميزانية مالية"),
+            ("Settings", "GeneralSettings", "الإعدادات العامة", "اعدادات شركة شعار"),
+            ("Settings", "Init", "إدارة التهيئة", "تهيئة وحدات تصنيفات عملات"),
+            ("Settings", "AccSettings", "إعدادات الحسابات", "فترات مالية اقفال"),
+            ("Settings", "WhSettings", "إعدادات المستودعات", "اعدادات مستودع باركود"),
+            ("Settings", "TradeSettings", "إعدادات المبيعات والمشتريات", "ضريبة خصم اعدادات"),
+            ("Settings", "UsersPerm", "المستخدمون والصلاحيات", "مستخدمين صلاحيات ادوار كلمة مرور"),
+            ("Settings", "AuditLog", "سجل العمليات", "سجل رقابة تدقيق"),
+            ("Database", "DbConn", "الاتصال بقاعدة البيانات", "قاعدة بيانات اتصال سيرفر"),
+            ("Database", "DbMaint", "صيانة قاعدة البيانات", "صيانة فهارس فحص سلامة"),
+            ("Backup", "BackupRestore", "النسخ الاحتياطي والاستعادة", "نسخ احتياطي استعادة bak"),
+            ("Backup", "BackupSettings", "إعدادات النسخ الاحتياطي", "اعدادات نسخ مسار")
+        };
+
+        private void ExecuteTopbarSearch()
+        {
+            var q = (TopbarSearchText ?? string.Empty).Trim();
+            if (q.Length == 0) return;
+
+            var hit = QuickSearchCatalog.FirstOrDefault(x =>
+                x.Label.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                x.Keywords.Contains(q, StringComparison.OrdinalIgnoreCase));
+
+            if (string.IsNullOrEmpty(hit.Module))
+            {
+                if (App.Services?.GetService(typeof(IMessageService)) is IMessageService msg)
+                    msg.Show($"لم يتم العثور على شاشة تطابق «{q}».\nجرّب كلمات مثل: مبيعات، شراء، ميزان، سند، قيد، مخزون، مورد، نسخ.", "البحث السريع", MessageType.Information);
+                return;
+            }
+
+            TopbarSearchText = string.Empty;
+            NavigateToScreen(hit.Module, hit.Action);
+        }
+
+        private async Task RefreshNotificationsIndicatorAsync()
+        {
+            try
+            {
+                if (App.Services?.GetService(typeof(IDbContextFactory<DBContext>)) is not IDbContextFactory<DBContext> factory) return;
+                await using var db = await factory.CreateDbContextAsync();
+                int drafts = await db.SalesInvoices.AsNoTracking().CountAsync(x => x.Status == DocumentStatus.Draft)
+                           + await db.PurchaseInvoices.AsNoTracking().CountAsync(x => x.Status == DocumentStatus.Draft)
+                           + await db.JournalEntries.AsNoTracking().CountAsync(x => !x.IsPosted);
+                var items = await db.Items.AsNoTracking().Where(i => i.IsActive && i.MinQuantity > 0).Select(i => new { i.Id, i.MinQuantity }).ToListAsync();
+                var bals = await db.StockBalances.AsNoTracking().GroupBy(b => b.ItemId).Select(g => new { g.Key, Qty = g.Sum(x => x.Quantity) }).ToDictionaryAsync(x => x.Key, x => x.Qty);
+                int low = items.Count(i => (bals.TryGetValue(i.Id, out var q) ? q : 0m) < i.MinQuantity);
+                HasNotifications = drafts > 0 || low > 0;
+            }
+            catch { }
+        }
+
+        private async Task ShowNotificationsAsync()
+        {
+            var msg = App.Services?.GetService(typeof(IMessageService)) as IMessageService;
+            if (msg == null) return;
+            try
+            {
+                if (App.Services?.GetService(typeof(IDbContextFactory<DBContext>)) is not IDbContextFactory<DBContext> factory) return;
+                await using var db = await factory.CreateDbContextAsync();
+
+                var alerts = new List<string>();
+                var activeItems = await db.Items.AsNoTracking().Where(i => i.IsActive).Select(i => new { i.Id, i.Name, i.MinQuantity, i.TracksExpiry, i.ExpiryDate }).ToListAsync();
+                var bals = await db.StockBalances.AsNoTracking().GroupBy(b => b.ItemId).Select(g => new { g.Key, Qty = g.Sum(x => x.Quantity) }).ToDictionaryAsync(x => x.Key, x => x.Qty);
+
+                var lowItems = activeItems.Where(i => i.MinQuantity > 0 && (bals.TryGetValue(i.Id, out var q) ? q : 0m) < i.MinQuantity).ToList();
+                if (lowItems.Count > 0)
+                {
+                    var sample = string.Join("، ", lowItems.Take(4).Select(i => i.Name));
+                    alerts.Add($"• تنبيه المخزون: {lowItems.Count} صنف تحت الحد الأدنى ({sample}{(lowItems.Count > 4 ? "..." : "")}).");
+                }
+
+                var expiring = activeItems.Where(i => i.TracksExpiry && i.ExpiryDate.HasValue && i.ExpiryDate.Value <= DateTime.Today.AddDays(30)).ToList();
+                if (expiring.Count > 0)
+                    alerts.Add($"• تنبيه الصلاحية: {expiring.Count} صنف منتهٍ أو قريب الانتهاء خلال 30 يوماً.");
+
+                int draftSales = await db.SalesInvoices.AsNoTracking().CountAsync(x => x.Status == DocumentStatus.Draft);
+                int draftPurch = await db.PurchaseInvoices.AsNoTracking().CountAsync(x => x.Status == DocumentStatus.Draft);
+                int draftJournals = await db.JournalEntries.AsNoTracking().CountAsync(x => !x.IsPosted);
+                if (draftSales + draftPurch > 0)
+                    alerts.Add($"• فواتير مسودة غير مرحلة: {draftSales} مبيعات و{draftPurch} مشتريات.");
+                if (draftJournals > 0)
+                    alerts.Add($"• قيود يومية غير مرحلة: {draftJournals} قيد.");
+
+                HasNotifications = alerts.Count > 0;
+                var body = alerts.Count == 0
+                    ? "لا توجد تنبيهات حالياً — جميع الأرصدة والمستندات في حالة سليمة."
+                    : string.Join("\n\n", alerts);
+                msg.Show(body, "إشعارات وتنبيهات النظام", alerts.Count == 0 ? MessageType.Success : MessageType.Warning);
+            }
+            catch (Exception ex)
+            {
+                msg.Show("تعذر تحميل الإشعارات.", "الإشعارات", MessageType.Error, details: ex.GetBaseException().Message);
+            }
         }
 
         private void EnterSettingsInternal()

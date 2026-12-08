@@ -4,12 +4,23 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
+using KATASystem_1_0.Helpers;
 using KATASystem_1_0.Views.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace KATASystem_1_0.ViewModel.Sales_VM
 {
-    /// <summary>سطر عميل في قائمة الإدارة. الفواتير الفرعية تُملأ في دفعة المبيعات (2.6)</summary>
+    public class CustomerInvoiceRow
+    {
+        public string Number { get; set; } = string.Empty;
+        public DateTime Date { get; set; }
+        public decimal Total { get; set; }
+        public decimal Paid { get; set; }
+        public decimal Remaining { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+
+    /// <summary>سطر عميل في قائمة الإدارة. فواتير العميل تُقرأ تلقائياً عند توسيع السطر</summary>
     public partial class CustomerRow : ObservableObject
     {
         public int Id { get; set; }
@@ -23,27 +34,32 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         public string BalanceText => Balance > 0 ? $"{Balance:N2} عليه" : Balance < 0 ? $"{-Balance:N2} له" : "0.00";
         [ObservableProperty] private bool _isSelected;
         [ObservableProperty] private bool _isExpanded;
-        public ObservableCollection<object> Invoices { get; } = new();
+        public ObservableCollection<CustomerInvoiceRow> Invoices { get; } = new();
     }
 
-    /// <summary>إدارة العملاء: بحث وتصفية وفرز وحذف متعدد وتنقل بين السجلات وفتح البطاقة للإضافة/التعديل</summary>
+    /// <summary>إدارة العملاء: بحث وتصفية وفرز وحذف متعدد وتنقل بين السجلات وعرض فواتير العميل وتصدير PDF/Excel</summary>
     public partial class UC_Customers_Management_VM : ObservableObject
     {
         private readonly ICustomerService _customers;
         private readonly IMessageService _msg;
         private readonly IPartyLedgerService _ledger;
+        private readonly ISalesService _sales;
+        private readonly HashSet<int> _expandedLoaded = new();
         private Dictionary<int, decimal> _balances = new();
         private List<Customer> _all = new();
 
-        public UC_Customers_Management_VM(ICustomerService customers, IMessageService msg, IPartyLedgerService ledger)
+        public UC_Customers_Management_VM(ICustomerService customers, IMessageService msg, IPartyLedgerService ledger, ISalesService sales)
         {
-            _customers = customers; _msg = msg; _ledger = ledger;
+            _customers = customers; _msg = msg; _ledger = ledger; _sales = sales;
             ClearSearchCommand = new RelayCommand(() => SearchText = string.Empty);
             ResetFiltersCommand = new RelayCommand(ResetFilters);
             SortByColumnCommand = new RelayCommand<string>(SortByColumn);
             NewCommand = new RelayCommand(OpenAddCard);
             EditCommand = new RelayCommand(OpenEditCard);
             DeleteCommand = new AsyncRelayCommand(DeleteAsync);
+            PrintCommand = new AsyncRelayCommand(PrintListAsync);
+            ExportCommand = new AsyncRelayCommand(ExportPdfAsync);
+            ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             FirstCommand = new RelayCommand(() => Go(0, absolute: true));
             LastCommand = new RelayCommand(() => Go(int.MaxValue, absolute: true));
             NextCommand = new RelayCommand(() => Go(1));
@@ -58,9 +74,9 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         public System.Windows.Input.ICommand? SaveCommand => null;
         public IRelayCommand EditCommand { get; }
         public IAsyncRelayCommand DeleteCommand { get; }
-        public System.Windows.Input.ICommand? PrintCommand => null;
-        public System.Windows.Input.ICommand? ExportCommand => null;
-        public System.Windows.Input.ICommand? ListCommand => null;
+        public IAsyncRelayCommand PrintCommand { get; }
+        public IAsyncRelayCommand ExportCommand { get; }
+        public IAsyncRelayCommand ListCommand { get; }
         public IRelayCommand FirstCommand { get; }
         public IRelayCommand LastCommand { get; }
         public IRelayCommand NextCommand { get; }
@@ -132,15 +148,43 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 _ => rows.OrderBy(c => c.Id)
             };
 
+            _expandedLoaded.Clear();
             Customers.Clear();
             foreach (var c in rows)
-                Customers.Add(new CustomerRow
+            {
+                var row = new CustomerRow
                 {
                     Id = c.Id, CustomerCode = c.Id, CustomerName = c.Name, Phone = c.Phone,
                     AccountNumber = c.Account?.AccountNumber,
                     Status = c.IsActive ? "نشط" : "متوقف", Notes = c.Notes ?? string.Empty,
                     Balance = _balances.TryGetValue(c.Id, out var bal) ? bal : 0m
-                });
+                };
+                row.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(CustomerRow.IsExpanded) && row.IsExpanded && _expandedLoaded.Add(row.Id))
+                        _ = LoadInvoicesForAsync(row);
+                };
+                Customers.Add(row);
+            }
+        }
+
+        private async Task LoadInvoicesForAsync(CustomerRow row)
+        {
+            try
+            {
+                var list = await _sales.GetInvoicesAsync(new SalesFilter { CustomerId = row.Id });
+                row.Invoices.Clear();
+                foreach (var inv in list)
+                {
+                    row.Invoices.Add(new CustomerInvoiceRow
+                    {
+                        Number = inv.DocumentNumber, Date = inv.DocumentDate,
+                        Total = inv.NetTotal, Paid = inv.PaidAmount, Remaining = inv.RemainingAmount,
+                        Status = PurchaseLabels.Status(inv.Status)
+                    });
+                }
+            }
+            catch { _expandedLoaded.Remove(row.Id); }
         }
 
         private void ResetFilters()
@@ -232,6 +276,68 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 r.CustomerName.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                 r.Phone.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                 r.CustomerCode.ToString().Contains(q));
+        }
+
+        private static async Task<CompanySetting?> GetCompanySafeAsync()
+        {
+            if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                try { return await st.GetCompanyAsync(); } catch { }
+            return null;
+        }
+
+        private (List<ExportColumn> Cols, List<IReadOnlyList<string>> Rows, IReadOnlyList<string> Summary) BuildExportData()
+        {
+            var cols = new List<ExportColumn>
+            {
+                new() { Header = "م", Weight = 0.5 },
+                new() { Header = "اسم العميل", Weight = 2.0 },
+                new() { Header = "الهاتف", Weight = 1.2 },
+                new() { Header = "رقم الحساب", Weight = 1.0 },
+                new() { Header = "الحالة", Weight = 0.8 },
+                new() { Header = "الرصيد", IsNumeric = true, Weight = 1.2 },
+                new() { Header = "ملاحظات", Weight = 1.5 }
+            };
+            var rows = Customers.Select((c, i) => (IReadOnlyList<string>)new[]
+            {
+                (i + 1).ToString(), c.CustomerName, c.Phone, c.AccountNumber ?? "-", c.Status, c.Balance.ToString("N2"), c.Notes
+            }).ToList();
+            var sum = new[] { "", $"الإجمالي ({Customers.Count} عميل)", "", "", "", Customers.Sum(c => c.Balance).ToString("N2"), "" };
+            return (cols, rows, sum);
+        }
+
+        private async Task PrintListAsync()
+        {
+            try
+            {
+                if (Customers.Count == 0) { _msg.Show("لا توجد بيانات عملاء للطباعة.", "إدارة العملاء", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                ReportExporter.PrintReport(await GetCompanySafeAsync(), "قائمة العملاء", $"عدد العملاء: {Customers.Count}", cols, rows, sum);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportPdfAsync()
+        {
+            try
+            {
+                if (Customers.Count == 0) { _msg.Show("لا توجد بيانات عملاء للتصدير.", "إدارة العملاء", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                var path = ReportExporter.ExportToPdfFile(await GetCompanySafeAsync(), "قائمة العملاء", "Customers", $"عدد العملاء: {Customers.Count}", cols, rows, sum);
+                if (path != null) _msg.Show($"تم تصدير قائمة العملاء إلى PDF:\n{path}", "إدارة العملاء", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportExcelAsync()
+        {
+            try
+            {
+                if (Customers.Count == 0) { _msg.Show("لا توجد بيانات عملاء للتصدير.", "إدارة العملاء", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                var path = ReportExporter.ExportToExcel("قائمة العملاء", "Customers", cols, rows, sum, $"عدد العملاء: {Customers.Count}", await GetCompanySafeAsync());
+                if (path != null) _msg.Show($"تم تصدير قائمة العملاء إلى Excel:\n{path}", "إدارة العملاء", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
         }
     }
 }

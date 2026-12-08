@@ -67,5 +67,8 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
         protected override void ResetHeader() { SelectedSourceWarehouse = null; SelectedDestinationWarehouse = null; }
         protected override string ApproveQuestion() =>
             $"سيتم اعتماد التحويل من «{SelectedSourceWarehouse?.Name}» إلى «{SelectedDestinationWarehouse?.Name}» وتحريك المخزون، ولا يمكن تعديله بعد ذلك.\nمتابعة؟";
+
+        protected override string ExportSubtitle() =>
+            $"رقم التحويل: {DocumentNumber}  |  من: {SelectedSourceWarehouse?.Name ?? "-"}  ←  إلى: {SelectedDestinationWarehouse?.Name ?? "-"}  |  التاريخ: {(DocDate ?? DateTime.Today):yyyy/MM/dd}  |  الحالة: {StatusText}";
     }
 }

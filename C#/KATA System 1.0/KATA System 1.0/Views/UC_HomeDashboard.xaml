@@ -1,0 +1,218 @@
+<UserControl x:Class="KATASystem_1_0.Views.UC_HomeDashboard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="720"
+             d:DesignWidth="1180"
+             FlowDirection="RightToLeft"
+             Background="{DynamicResource PageBackgroundBrush}"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+        <Style x:Key="DashKpiCard" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="18,16"/>
+            <Setter Property="Margin" Value="6"/>
+        </Style>
+
+        <Style x:Key="DashShortcutButton" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="Margin" Value="6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Card"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Card" Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Card" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="10,6,10,16">
+
+            <!-- 1. الترويسة الترحيبية -->
+            <Border Background="{DynamicResource ShellBackgroundBrush}"
+                    BorderBrush="{DynamicResource AccentBrush}"
+                    BorderThickness="0,0,0,2.5"
+                    CornerRadius="12"
+                    Padding="22,18"
+                    Margin="6,0,6,14">
+                <DockPanel LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding WelcomeTitle}"
+                                   Foreground="#FFFFFF"
+                                   FontSize="20"
+                                   FontWeight="Bold"/>
+                        <TextBlock Text="{Binding CompanySubtitle}"
+                                   Foreground="#CBD5E1"
+                                   FontSize="12.5"
+                                   Margin="0,4,0,0"/>
+                    </StackPanel>
+
+                    <Button DockPanel.Dock="Right"
+                            Command="{Binding RefreshCommand}"
+                            Style="{StaticResource KataAccentButton}"
+                            Height="38"
+                            Padding="18,0"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="تحديث المؤشرات" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+                </DockPanel>
+            </Border>
+
+            <!-- 2. بطاقات المؤشرات الحية (KPIs) -->
+            <TextBlock Text="نظرة عامة على النشاط الحالي"
+                       Style="{StaticResource KataSectionTitleText}"
+                       Margin="8,0,8,6"/>
+
+            <UniformGrid Columns="3">
+                <!-- مبيعات الشهر -->
+                <Border Style="{StaticResource DashKpiCard}">
+                    <StackPanel>
+                        <TextBlock Text="مبيعات هذا الشهر" Style="{StaticResource KataMutedText}" FontSize="12.5"/>
+                        <TextBlock Text="{Binding MonthlySalesText}" Foreground="{DynamicResource PrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,2"/>
+                        <TextBlock Text="{Binding MonthlySalesCountText}" Style="{StaticResource KataMutedText}" FontSize="11.5"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- مشتريات الشهر -->
+                <Border Style="{StaticResource DashKpiCard}">
+                    <StackPanel>
+                        <TextBlock Text="مشتريات هذا الشهر" Style="{StaticResource KataMutedText}" FontSize="12.5"/>
+                        <TextBlock Text="{Binding MonthlyPurchasesText}" Foreground="{DynamicResource AccentBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,2"/>
+                        <TextBlock Text="{Binding MonthlyPurchasesCountText}" Style="{StaticResource KataMutedText}" FontSize="11.5"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- قيمة المخزون -->
+                <Border Style="{StaticResource DashKpiCard}">
+                    <StackPanel>
+                        <TextBlock Text="قيمة المخزون الحالية" Style="{StaticResource KataMutedText}" FontSize="12.5"/>
+                        <TextBlock Text="{Binding InventoryValueText}" Foreground="{DynamicResource SuccessBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,2"/>
+                        <TextBlock Text="{Binding ItemsSummaryText}" Style="{StaticResource KataMutedText}" FontSize="11.5"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- تنبيهات المخزون -->
+                <Border Style="{StaticResource DashKpiCard}">
+                    <StackPanel>
+                        <TextBlock Text="أصناف تحت الحد الأدنى" Style="{StaticResource KataMutedText}" FontSize="12.5"/>
+                        <TextBlock Text="{Binding LowStockCountText}" Foreground="{DynamicResource DangerBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,2"/>
+                        <TextBlock Text="تتطلب مراجعة أو إعادة طلب" Style="{StaticResource KataMutedText}" FontSize="11.5"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- مستندات غير مرحلة -->
+                <Border Style="{StaticResource DashKpiCard}">
+                    <StackPanel>
+                        <TextBlock Text="مستندات وقيود غير مرحلة" Style="{StaticResource KataMutedText}" FontSize="12.5"/>
+                        <TextBlock Text="{Binding UnpostedDocsText}" Foreground="{DynamicResource WarningBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,2"/>
+                        <TextBlock Text="فواتير وقيود بانتظار الاعتماد" Style="{StaticResource KataMutedText}" FontSize="11.5"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- الأطراف -->
+                <Border Style="{StaticResource DashKpiCard}">
+                    <StackPanel>
+                        <TextBlock Text="العملاء والموردون النشطون" Style="{StaticResource KataMutedText}" FontSize="12.5"/>
+                        <TextBlock Text="{Binding PartiesSummaryText}" Foreground="{DynamicResource PrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,2"/>
+                        <TextBlock Text="مربوطون بدليل الحسابات" Style="{StaticResource KataMutedText}" FontSize="11.5"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- 3. الوصول السريع لأهم الشاشات -->
+            <TextBlock Text="الوصول السريع للعمليات اليومية"
+                       Style="{StaticResource KataSectionTitleText}"
+                       Margin="8,14,8,6"/>
+
+            <UniformGrid Columns="4">
+                <Button Style="{StaticResource DashShortcutButton}" Command="{Binding OpenSalesInvoiceCommand}">
+                    <StackPanel>
+                        <TextBlock Text="فاتورة مبيعات" Foreground="{DynamicResource PrimaryBrush}" FontSize="14.5" FontWeight="Bold"/>
+                        <TextBlock Text="إنشاء وطباعة فاتورة بيع جديدة" Style="{StaticResource KataMutedText}" FontSize="11.5" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource DashShortcutButton}" Command="{Binding OpenQuickSaleCommand}">
+                    <StackPanel>
+                        <TextBlock Text="البيع السريع (POS)" Foreground="{DynamicResource SuccessBrush}" FontSize="14.5" FontWeight="Bold"/>
+                        <TextBlock Text="بيع سريع بالباركود وطباعة فورية" Style="{StaticResource KataMutedText}" FontSize="11.5" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource DashShortcutButton}" Command="{Binding OpenPurchaseInvoiceCommand}">
+                    <StackPanel>
+                        <TextBlock Text="فاتورة مشتريات" Foreground="{DynamicResource AccentBrush}" FontSize="14.5" FontWeight="Bold"/>
+                        <TextBlock Text="إدخال مشتريات وتحديث المخزون" Style="{StaticResource KataMutedText}" FontSize="11.5" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource DashShortcutButton}" Command="{Binding OpenPaymentVoucherCommand}">
+                    <StackPanel>
+                        <TextBlock Text="سند قبض / صرف" Foreground="{DynamicResource PrimaryBrush}" FontSize="14.5" FontWeight="Bold"/>
+                        <TextBlock Text="تحصيل عملاء وصرف موردين ومصروفات" Style="{StaticResource KataMutedText}" FontSize="11.5" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource DashShortcutButton}" Command="{Binding OpenJournalEntryCommand}">
+                    <StackPanel>
+                        <TextBlock Text="قيد اليومية" Foreground="{DynamicResource PrimaryBrush}" FontSize="14.5" FontWeight="Bold"/>
+                        <TextBlock Text="تسجيل وترحيل القيود المحاسبية" Style="{StaticResource KataMutedText}" FontSize="11.5" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource DashShortcutButton}" Command="{Binding OpenFinancialReportsCommand}">
+                    <StackPanel>
+                        <TextBlock Text="التقارير المالية" Foreground="{DynamicResource PrimaryBrush}" FontSize="14.5" FontWeight="Bold"/>
+                        <TextBlock Text="ميزان المراجعة، قائمة الدخل والميزانية" Style="{StaticResource KataMutedText}" FontSize="11.5" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource DashShortcutButton}" Command="{Binding OpenStockBalanceCommand}">
+                    <StackPanel>
+                        <TextBlock Text="أرصدة المخزون" Foreground="{DynamicResource SuccessBrush}" FontSize="14.5" FontWeight="Bold"/>
+                        <TextBlock Text="مراجعة الكميات وتنبيهات الحد الأدنى" Style="{StaticResource KataMutedText}" FontSize="11.5" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource DashShortcutButton}" Command="{Binding OpenBackupCommand}">
+                    <StackPanel>
+                        <TextBlock Text="النسخ الاحتياطي" Foreground="{DynamicResource AccentBrush}" FontSize="14.5" FontWeight="Bold"/>
+                        <TextBlock Text="حماية واستعادة قاعدة البيانات" Style="{StaticResource KataMutedText}" FontSize="11.5" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Button>
+            </UniformGrid>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

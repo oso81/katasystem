@@ -453,13 +453,18 @@
                             </TextBlock>
                             <TextBox x:Name="TopbarSearchBox"
                                      Grid.Column="1"
+                                     Text="{Binding TopbarSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      Background="Transparent"
                                      BorderThickness="0"
                                      Foreground="#FFFFFF"
                                      CaretBrush="#FFFFFF"
                                      FontSize="12.5"
                                      VerticalContentAlignment="Center"
-                                     ToolTip="البحث السريع في النظام"/>
+                                     ToolTip="ابحث باسم أي شاشة واضغط Enter للانتقال الفوري">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Return" Command="{Binding TopbarSearchCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
                         </Grid>
                     </Border>
 
@@ -513,7 +518,8 @@
 
                         <Button Style="{StaticResource KataTopbarIconButtonStyle}"
                                 Margin="0,0,14,0"
-                                ToolTip="الإشعارات">
+                                Command="{Binding OpenNotificationsCommand}"
+                                ToolTip="عرض إشعارات وتنبيهات النظام">
                             <Grid>
                                 <Path FlowDirection="LeftToRight"
                                       Data="M18,8 A6,6 0 0,0 6,8 C6,15 3,17 3,17 H21 C21,17 18,15 18,8 M13.73,21 A2,2 0 0,1 10.27,21"
@@ -523,6 +529,7 @@
                                       Height="17"
                                       Stretch="Uniform"/>
                                 <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}"
+                                         Visibility="{Binding HasNotifications, Converter={StaticResource BooleanToVisibilityConverter}}"
                                          HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,1,0"/>
                             </Grid>
                         </Button>

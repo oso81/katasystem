@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
+using KATASystem_1_0.Helpers;
 using KATASystem_1_0.Views.Dialogs;
 using KATASystem_1_0.Views.Services;
 
@@ -67,6 +68,9 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             NextCommand = new RelayCommand(() => Go(1));
             PreviousCommand = new RelayCommand(() => Go(-1));
             SearchCommand = new RelayCommand(JumpToSearch);
+            PrintCommand = new AsyncRelayCommand(PrintCardAsync);
+            ExportCommand = new AsyncRelayCommand(ExportPdfAsync);
+            ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             SelectImageCommand = new RelayCommand(SelectImage);
             AddCategoryCommand = new AsyncRelayCommand(AddCategoryAsync);
             AddUnitCommand = new AsyncRelayCommand(AddUnitAsync);
@@ -89,9 +93,9 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
         public IRelayCommand PreviousCommand { get; }
         public IRelayCommand SearchCommand { get; }
         public System.Windows.Input.ICommand? EditCommand => null;
-        public System.Windows.Input.ICommand? PrintCommand => null;
-        public System.Windows.Input.ICommand? ExportCommand => null;
-        public System.Windows.Input.ICommand? ListCommand => null;
+        public IAsyncRelayCommand PrintCommand { get; }
+        public IAsyncRelayCommand ExportCommand { get; }
+        public IAsyncRelayCommand ListCommand { get; }
         [ObservableProperty] private string _searchText = string.Empty;
 
         public IRelayCommand SelectImageCommand { get; }
@@ -411,6 +415,74 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
                 i.Units.SelectMany(u => u.Barcodes).Any(b => b.Barcode.Contains(q, StringComparison.OrdinalIgnoreCase)));
             if (idx >= 0) LoadIntoForm(idx);
             else _msg.Show("لا يوجد صنف مطابق للبحث.", "بطاقة الصنف", MessageType.Information);
+        }
+
+        private static async Task<CompanySetting?> GetCompanySafeAsync()
+        {
+            if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                try { return await st.GetCompanyAsync(); } catch { }
+            return null;
+        }
+
+        private (string Subtitle, List<ExportColumn> Cols, List<IReadOnlyList<string>> Rows) BuildCardExport()
+        {
+            var sub = $"الصنف: {ItemCode} - {ItemName}  |  التصنيف: {SelectedCategory?.Name ?? "-"}  |  الضريبة: {SelectedTaxRate:0.##}%  |  الحد الأدنى/الأعلى: {MinLimit:0.##} / {MaxLimit:0.##}";
+            var cols = new List<ExportColumn>
+            {
+                new() { Header = "الوحدة", Weight = 1.2 },
+                new() { Header = "معامل التحويل", IsNumeric = true, Weight = 1.0 },
+                new() { Header = "سعر الشراء", IsNumeric = true, Weight = 1.1 },
+                new() { Header = "سعر الجملة", IsNumeric = true, Weight = 1.1 },
+                new() { Header = "سعر التجزئة", IsNumeric = true, Weight = 1.1 },
+                new() { Header = "الباركود", Weight = 1.5 }
+            };
+            var rows = ItemUnits.Select(u =>
+            {
+                var bc = string.Join(" / ", ItemBarcodes.Where(b => ReferenceEquals(b.UnitRow, u)).Select(b => b.Barcode));
+                return (IReadOnlyList<string>)new[]
+                {
+                    u.UnitName, u.ConversionFactor.ToString("0.###"), u.PurchasePrice.ToString("N2"),
+                    u.WholesalePrice.ToString("N2"), u.RetailPrice.ToString("N2"), string.IsNullOrWhiteSpace(bc) ? "-" : bc
+                };
+            }).ToList();
+            return (sub, cols, rows);
+        }
+
+        private async Task PrintCardAsync()
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(ItemName)) { _msg.Show("افتح أو أدخل صنفاً أولاً للطباعة.", "بطاقة الصنف", MessageType.Information); return; }
+                var (sub, cols, rows) = BuildCardExport();
+                ReportExporter.PrintReport(await GetCompanySafeAsync(), $"بطاقة الصنف — {ItemName}", sub, cols, rows);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportPdfAsync()
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(ItemName)) { _msg.Show("افتح أو أدخل صنفاً أولاً للتصدير.", "بطاقة الصنف", MessageType.Information); return; }
+                var (sub, cols, rows) = BuildCardExport();
+                var safeCode = string.IsNullOrWhiteSpace(ItemCode) ? "Item" : ItemCode.Replace("/", "-");
+                var path = ReportExporter.ExportToPdfFile(await GetCompanySafeAsync(), $"بطاقة الصنف — {ItemName}", $"ItemCard_{safeCode}", sub, cols, rows);
+                if (path != null) _msg.Show($"تم تصدير بطاقة الصنف إلى PDF:\n{path}", "بطاقة الصنف", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportExcelAsync()
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(ItemName)) { _msg.Show("افتح أو أدخل صنفاً أولاً للتصدير.", "بطاقة الصنف", MessageType.Information); return; }
+                var (sub, cols, rows) = BuildCardExport();
+                var safeCode = string.IsNullOrWhiteSpace(ItemCode) ? "Item" : ItemCode.Replace("/", "-");
+                var path = ReportExporter.ExportToExcel($"بطاقة الصنف - {ItemCode}", $"ItemCard_{safeCode}", cols, rows, null, sub, await GetCompanySafeAsync());
+                if (path != null) _msg.Show($"تم تصدير بطاقة الصنف إلى Excel:\n{path}", "بطاقة الصنف", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
         }
     }
 }

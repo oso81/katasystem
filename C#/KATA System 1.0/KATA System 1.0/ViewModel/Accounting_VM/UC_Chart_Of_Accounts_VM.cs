@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
+using KATASystem_1_0.Helpers;
 using KATASystem_1_0.Views.Services;
 
 namespace KATASystem_1_0.ViewModel.Accounting_VM
@@ -91,6 +92,9 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             NextCommand = new RelayCommand(() => Go(1));
             PreviousCommand = new RelayCommand(() => Go(-1));
             SearchCommand = new RelayCommand(JumpToSearch);
+            PrintCommand = new AsyncRelayCommand(PrintChartAsync);
+            ExportCommand = new AsyncRelayCommand(ExportPdfAsync);
+            ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             _ = LoadAsync(null);
         }
 
@@ -105,9 +109,9 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         public IRelayCommand SearchCommand { get; }
         // الأوامر التالية غير مستعملة في هذه الشاشة (الزر يبقى غير فعال)
         public System.Windows.Input.ICommand? EditCommand => null;
-        public System.Windows.Input.ICommand? PrintCommand => null;
-        public System.Windows.Input.ICommand? ExportCommand => null;
-        public System.Windows.Input.ICommand? ListCommand => null;
+        public IAsyncRelayCommand PrintCommand { get; }
+        public IAsyncRelayCommand ExportCommand { get; }
+        public IAsyncRelayCommand ListCommand { get; }
         public string SearchText { get => TreeSearchText; set => TreeSearchText = value; }
 
         public IAsyncRelayCommand GenerateAccountCodeCommand { get; }
@@ -367,6 +371,70 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         {
             var first = Flatten(AccountsTree).FirstOrDefault();
             if (first != null) first.IsSelected = true;
+        }
+
+        private (List<ExportColumn> Cols, List<IReadOnlyList<string>> Rows) BuildChartExport()
+        {
+            var cols = new List<ExportColumn>
+            {
+                new() { Header = "رقم الحساب", Weight = 1.1 },
+                new() { Header = "اسم الحساب", Weight = 2.4 },
+                new() { Header = "النوع", Weight = 0.8 },
+                new() { Header = "التصنيف", Weight = 1.0 },
+                new() { Header = "المستوى", IsNumeric = true, Weight = 0.7 },
+                new() { Header = "الرصيد الافتتاحي", IsNumeric = true, Weight = 1.2 },
+                new() { Header = "الحالة", Weight = 0.8 }
+            };
+            string CatName(AccountCategory c) => AccountCategories.FirstOrDefault(x => x.Value == c)?.Name ?? c.ToString();
+            var rows = _all.OrderBy(a => a.AccountNumber, StringComparer.Ordinal).Select(a => (IReadOnlyList<string>)new[]
+            {
+                a.AccountNumber,
+                new string(' ', Math.Max(0, (a.Level - 1) * 2)) + a.Name,
+                a.AccountType == AccountType.Main ? "رئيسي" : "فرعي",
+                CatName(a.Category),
+                a.Level.ToString(),
+                a.OpeningBalance.ToString("N2"),
+                a.IsActive ? "نشط" : "موقوف"
+            }).ToList();
+            return (cols, rows);
+        }
+
+        private async Task PrintChartAsync()
+        {
+            try
+            {
+                if (_all.Count == 0) { _msg.Show("لا توجد حسابات للطباعة.", "دليل الحسابات", MessageType.Information); return; }
+                var (cols, rows) = BuildChartExport();
+                var comp = await _settings.GetCompanyAsync();
+                ReportExporter.PrintReport(comp, "دليل الحسابات", $"عدد الحسابات: {_all.Count}", cols, rows);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportPdfAsync()
+        {
+            try
+            {
+                if (_all.Count == 0) { _msg.Show("لا توجد حسابات للتصدير.", "دليل الحسابات", MessageType.Information); return; }
+                var (cols, rows) = BuildChartExport();
+                var comp = await _settings.GetCompanyAsync();
+                var path = ReportExporter.ExportToPdfFile(comp, "دليل الحسابات", "ChartOfAccounts", $"عدد الحسابات: {_all.Count}", cols, rows);
+                if (path != null) _msg.Show($"تم تصدير دليل الحسابات إلى PDF:\n{path}", "دليل الحسابات", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportExcelAsync()
+        {
+            try
+            {
+                if (_all.Count == 0) { _msg.Show("لا توجد حسابات للتصدير.", "دليل الحسابات", MessageType.Information); return; }
+                var (cols, rows) = BuildChartExport();
+                var comp = await _settings.GetCompanyAsync();
+                var path = ReportExporter.ExportToExcel("دليل الحسابات", "ChartOfAccounts", cols, rows, null, $"عدد الحسابات: {_all.Count}", comp);
+                if (path != null) _msg.Show($"تم تصدير دليل الحسابات إلى Excel:\n{path}", "دليل الحسابات", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
         }
     }
 }

@@ -102,5 +102,36 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
         protected override void ResetHeader() => SelectedWarehouse = null;
         protected override string ApproveQuestion() =>
             $"سيتم اعتماد جرد «{SelectedWarehouse?.Name}» وتسوية الفروقات بحركات مخزنية وقيد محاسبي، ولا يمكن تعديله بعد ذلك.\nمتابعة؟";
+
+        protected override string ExportSubtitle() =>
+            $"رقم الجرد: {DocumentNumber}  |  المستودع: {SelectedWarehouse?.Name ?? "-"}  |  التاريخ: {(DocDate ?? DateTime.Today):yyyy/MM/dd}  |  الحالة: {StatusText}";
+
+        protected override (List<Helpers.ExportColumn> Columns, List<IReadOnlyList<string>> Rows, IReadOnlyList<string>? Summary) BuildExportTable()
+        {
+            var cols = new List<Helpers.ExportColumn>
+            {
+                new() { Header = "م", Weight = 0.5 },
+                new() { Header = "الصنف", Weight = 2.2 },
+                new() { Header = "الوحدة", Weight = 0.9 },
+                new() { Header = "الرصيد الدفتري", IsNumeric = true, Weight = 1.1 },
+                new() { Header = "الكمية الفعلية", IsNumeric = true, Weight = 1.1 },
+                new() { Header = "الفرق", IsNumeric = true, Weight = 1.0 },
+                new() { Header = "ملاحظات", Weight = 1.4 }
+            };
+            var list = Rows.Where(r => r.SelectedOption != null).Select((r, i) => (IReadOnlyList<string>)new[]
+            {
+                (i + 1).ToString(), r.ItemName, r.UnitName,
+                r.CurrentQuantity.ToString("N2"), r.ActualQuantity.ToString("N2"), r.Difference.ToString("N2"),
+                r.Notes ?? string.Empty
+            }).ToList();
+            var sum = new[]
+            {
+                "", "الإجمالي", "",
+                Rows.Sum(r => r.CurrentQuantity).ToString("N2"),
+                Rows.Sum(r => r.ActualQuantity).ToString("N2"),
+                Rows.Sum(r => r.Difference).ToString("N2"), ""
+            };
+            return (cols, list, sum);
+        }
     }
 }

@@ -72,17 +72,17 @@ namespace KATASystem_1_0.ViewModel
 
         public void Open_JournalPosting()
         {
-            NavigateTo(App.Services.GetRequiredService<UC_Journal_Posting_VM>(), "ترحيل القيود المالية", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Journal_Posting_VM>(), "ترحيل القيود المالية", showActionToolbar: false);
         }
 
         public void Open_DocumentsPosting()
         {
-            NavigateTo(App.Services.GetRequiredService<UC_Documents_Posting_VM>(), "ترحيل الفواتير", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Documents_Posting_VM>(), "ترحيل الفواتير", showActionToolbar: false);
         }
 
         public void Open_StockMovementsPosting()
         {
-            NavigateTo(App.Services.GetRequiredService<UC_Stock_Movements_Posting_VM>(), "ترحيل الحركات المخزنية", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Stock_Movements_Posting_VM>(), "ترحيل الحركات المخزنية", showActionToolbar: false);
         }
 
         public void Open_FinancialReports()

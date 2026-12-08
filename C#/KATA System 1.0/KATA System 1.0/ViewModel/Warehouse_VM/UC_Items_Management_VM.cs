@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
+using KATASystem_1_0.Helpers;
 using KATASystem_1_0.Views.Services;
 
 namespace KATASystem_1_0.ViewModel.Warehouse_VM
@@ -40,6 +41,11 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             _items = items; _categories = categories; _msg = msg;
             LoadItemsCommand = new AsyncRelayCommand(LoadAsync);
             ResetFiltersCommand = new RelayCommand(ResetFilters);
+            DeleteCommand = new AsyncRelayCommand(DeleteSelectedAsync);
+            SearchCommand = new AsyncRelayCommand(LoadAsync);
+            PrintCommand = new AsyncRelayCommand(PrintListAsync);
+            ExportCommand = new AsyncRelayCommand(ExportPdfAsync);
+            ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             SortOptions = new() { "اسم الصنف", "رقم الصنف", "الأعلى سعراً", "الأقل سعراً", "الأعلى كمية", "الأقل كمية" };
             _selectedSortOption = SortOptions[0];
             _isAllItemStatus = true;
@@ -51,19 +57,19 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
         public IAsyncRelayCommand LoadItemsCommand { get; }
         public IRelayCommand ResetFiltersCommand { get; }
 
-        // أوامر شريط الأدوات غير مستعملة في شاشة القائمة هذه
+        // أوامر شريط الأدوات الموحد المفعّلة لشاشة القائمة
         public System.Windows.Input.ICommand? NewCommand => null;
         public System.Windows.Input.ICommand? SaveCommand => null;
         public System.Windows.Input.ICommand? EditCommand => null;
-        public System.Windows.Input.ICommand? DeleteCommand => null;
-        public System.Windows.Input.ICommand? PrintCommand => null;
-        public System.Windows.Input.ICommand? ExportCommand => null;
-        public System.Windows.Input.ICommand? ListCommand => null;
+        public IAsyncRelayCommand DeleteCommand { get; }
+        public IAsyncRelayCommand PrintCommand { get; }
+        public IAsyncRelayCommand ExportCommand { get; }
+        public IAsyncRelayCommand ListCommand { get; }
         public System.Windows.Input.ICommand? FirstCommand => null;
         public System.Windows.Input.ICommand? LastCommand => null;
         public System.Windows.Input.ICommand? NextCommand => null;
         public System.Windows.Input.ICommand? PreviousCommand => null;
-        public System.Windows.Input.ICommand? SearchCommand => null;
+        public IAsyncRelayCommand SearchCommand { get; }
         public string SearchText { get => SearchItemName; set => SearchItemName = value; }
 
         // ===== الفلاتر =====
@@ -201,6 +207,92 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
                 return bmp;
             }
             catch { return null; }
+        }
+
+        private async Task DeleteSelectedAsync()
+        {
+            try
+            {
+                var rows = Items.Where(r => r.IsSelected).ToList();
+                if (rows.Count == 0 && SelectedItem != null) rows.Add(SelectedItem);
+                if (rows.Count == 0) { _msg.Show("حدد صنفاً واحداً على الأقل للحذف.", "إدارة الأصناف", MessageType.Warning); return; }
+                var ask = _msg.Show($"هل تريد حذف {rows.Count} صنف؟", "تأكيد الحذف", MessageType.Question, MessageBoxButtons.YesNo);
+                if (ask != DialogResult.Yes) return;
+                var blocked = new List<string>();
+                foreach (var r in rows)
+                {
+                    try { await _items.DeleteAsync(r.Id); }
+                    catch (ValidationException vex) { blocked.Add($"{r.ItemName}: {vex.Message}"); }
+                }
+                await LoadAsync();
+                if (blocked.Count > 0) _msg.Show(string.Join("\n", blocked), "تعذر حذف بعض الأصناف", MessageType.Warning);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private static async Task<CompanySetting?> GetCompanySafeAsync()
+        {
+            if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                try { return await st.GetCompanyAsync(); } catch { }
+            return null;
+        }
+
+        private (List<ExportColumn> Cols, List<IReadOnlyList<string>> Rows, IReadOnlyList<string> Summary) BuildExportData()
+        {
+            var cols = new List<ExportColumn>
+            {
+                new() { Header = "م", Weight = 0.5 },
+                new() { Header = "رقم الصنف", Weight = 1.0 },
+                new() { Header = "الباركود", Weight = 1.2 },
+                new() { Header = "اسم الصنف", Weight = 2.2 },
+                new() { Header = "الوحدة", Weight = 0.8 },
+                new() { Header = "سعر الشراء", IsNumeric = true, Weight = 1.0 },
+                new() { Header = "سعر البيع", IsNumeric = true, Weight = 1.0 },
+                new() { Header = "الكمية المتاحة", IsNumeric = true, Weight = 1.0 },
+                new() { Header = "الحالة", Weight = 0.8 }
+            };
+            var rows = Items.Select(r => (IReadOnlyList<string>)new[]
+            {
+                r.RowNumber.ToString(), r.ItemCode, r.Barcode, r.ItemName, r.UnitName,
+                r.PurchasePrice.ToString("N2"), r.SalePrice.ToString("N2"), r.AvailableQuantity.ToString("N2"), r.Status
+            }).ToList();
+            var sum = new[] { "", "", "", $"الإجمالي ({Items.Count} صنف)", "", "", "", Items.Sum(r => r.AvailableQuantity).ToString("N2"), "" };
+            return (cols, rows, sum);
+        }
+
+        private async Task PrintListAsync()
+        {
+            try
+            {
+                if (Items.Count == 0) { _msg.Show("لا توجد أصناف للطباعة.", "إدارة الأصناف", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                ReportExporter.PrintReport(await GetCompanySafeAsync(), "قائمة الأصناف", $"عدد الأصناف: {Items.Count}", cols, rows, sum);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportPdfAsync()
+        {
+            try
+            {
+                if (Items.Count == 0) { _msg.Show("لا توجد أصناف للتصدير.", "إدارة الأصناف", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                var path = ReportExporter.ExportToPdfFile(await GetCompanySafeAsync(), "قائمة الأصناف", "ItemsList", $"عدد الأصناف: {Items.Count}", cols, rows, sum);
+                if (path != null) _msg.Show($"تم تصدير قائمة الأصناف إلى PDF:\n{path}", "إدارة الأصناف", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportExcelAsync()
+        {
+            try
+            {
+                if (Items.Count == 0) { _msg.Show("لا توجد أصناف للتصدير.", "إدارة الأصناف", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                var path = ReportExporter.ExportToExcel("قائمة الأصناف", "ItemsList", cols, rows, sum, $"عدد الأصناف: {Items.Count}", await GetCompanySafeAsync());
+                if (path != null) _msg.Show($"تم تصدير قائمة الأصناف إلى Excel:\n{path}", "إدارة الأصناف", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
         }
     }
 }

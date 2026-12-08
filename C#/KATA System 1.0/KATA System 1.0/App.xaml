@@ -111,6 +111,11 @@
             <!-- 3. قوالب ربط الشاشات (DataTemplates)  -->
             <!-- ===================================== -->
 
+            <!-- لوحة التحكم الرئيسية -->
+            <DataTemplate DataType="{x:Type vm:HomeViewModel}">
+                <views:UC_HomeDashboard/>
+            </DataTemplate>
+
             <!-- المشتريات والموردون -->
             <DataTemplate DataType="{x:Type vm:SupplierViewModel}">
                 <views:main_Supplier/>

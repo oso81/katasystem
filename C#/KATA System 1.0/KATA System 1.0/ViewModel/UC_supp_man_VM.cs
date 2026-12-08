@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
+using KATASystem_1_0.Helpers;
 using KATASystem_1_0.Views.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -62,6 +63,9 @@ namespace KATASystem_1_0.ViewModel
             NextCommand = new RelayCommand(() => Go(1));
             PreviousCommand = new RelayCommand(() => Go(-1));
             SearchCommand = new RelayCommand(JumpToSearch);
+            PrintCommand = new AsyncRelayCommand(PrintListAsync);
+            ExportCommand = new AsyncRelayCommand(ExportPdfAsync);
+            ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             _ = LoadAsync(null);
             LiveData.Register(this, static vm => _ = vm.LoadAsync(vm.SelectedSuppliers?.Id));
         }
@@ -71,9 +75,9 @@ namespace KATASystem_1_0.ViewModel
         public System.Windows.Input.ICommand? SaveCommand => null;
         public IRelayCommand EditCommand { get; }
         public IAsyncRelayCommand DeleteCommand { get; }
-        public System.Windows.Input.ICommand? PrintCommand => null;
-        public System.Windows.Input.ICommand? ExportCommand => null;
-        public System.Windows.Input.ICommand? ListCommand => null;
+        public IAsyncRelayCommand PrintCommand { get; }
+        public IAsyncRelayCommand ExportCommand { get; }
+        public IAsyncRelayCommand ListCommand { get; }
         public IRelayCommand FirstCommand { get; }
         public IRelayCommand LastCommand { get; }
         public IRelayCommand NextCommand { get; }
@@ -270,6 +274,68 @@ namespace KATASystem_1_0.ViewModel
                 r.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                 r.Phone.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                 r.Id.ToString().Contains(q));
+        }
+
+        private static async Task<CompanySetting?> GetCompanySafeAsync()
+        {
+            if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                try { return await st.GetCompanyAsync(); } catch { }
+            return null;
+        }
+
+        private (List<ExportColumn> Cols, List<IReadOnlyList<string>> Rows, IReadOnlyList<string> Summary) BuildExportData()
+        {
+            var cols = new List<ExportColumn>
+            {
+                new() { Header = "م", Weight = 0.5 },
+                new() { Header = "اسم المورد", Weight = 2.0 },
+                new() { Header = "الهاتف", Weight = 1.2 },
+                new() { Header = "رقم الحساب", Weight = 1.0 },
+                new() { Header = "الحالة", Weight = 0.8 },
+                new() { Header = "الرصيد", IsNumeric = true, Weight = 1.2 },
+                new() { Header = "ملاحظات", Weight = 1.5 }
+            };
+            var rows = Suppliers.Select((s, i) => (IReadOnlyList<string>)new[]
+            {
+                (i + 1).ToString(), s.Name, s.Phone, s.AccountNumber ?? "-", s.Status, s.Balance.ToString("N2"), s.Notes
+            }).ToList();
+            var sum = new[] { "", $"الإجمالي ({Suppliers.Count} مورد)", "", "", "", Suppliers.Sum(s => s.Balance).ToString("N2"), "" };
+            return (cols, rows, sum);
+        }
+
+        private async Task PrintListAsync()
+        {
+            try
+            {
+                if (Suppliers.Count == 0) { _msg.Show("لا توجد بيانات موردين للطباعة.", "إدارة الموردين", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                ReportExporter.PrintReport(await GetCompanySafeAsync(), "قائمة الموردين", $"عدد الموردين: {Suppliers.Count}", cols, rows, sum);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportPdfAsync()
+        {
+            try
+            {
+                if (Suppliers.Count == 0) { _msg.Show("لا توجد بيانات موردين للتصدير.", "إدارة الموردين", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                var path = ReportExporter.ExportToPdfFile(await GetCompanySafeAsync(), "قائمة الموردين", "Suppliers", $"عدد الموردين: {Suppliers.Count}", cols, rows, sum);
+                if (path != null) _msg.Show($"تم تصدير قائمة الموردين إلى PDF:\n{path}", "إدارة الموردين", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportExcelAsync()
+        {
+            try
+            {
+                if (Suppliers.Count == 0) { _msg.Show("لا توجد بيانات موردين للتصدير.", "إدارة الموردين", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                var path = ReportExporter.ExportToExcel("قائمة الموردين", "Suppliers", cols, rows, sum, $"عدد الموردين: {Suppliers.Count}", await GetCompanySafeAsync());
+                if (path != null) _msg.Show($"تم تصدير قائمة الموردين إلى Excel:\n{path}", "إدارة الموردين", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
         }
     }
 }

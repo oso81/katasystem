@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
+using KATASystem_1_0.Helpers;
 using KATASystem_1_0.Views.Services;
 
 namespace KATASystem_1_0.ViewModel.Warehouse_VM
@@ -68,6 +69,9 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             NextCommand = new AsyncRelayCommand(() => GoAsync(1, false));
             PreviousCommand = new AsyncRelayCommand(() => GoAsync(-1, false));
             SearchCommand = new AsyncRelayCommand(SearchAsync);
+            PrintCommand = new AsyncRelayCommand(PrintA4Async);
+            ExportCommand = new AsyncRelayCommand(ExportPdfAsync);
+            ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             Rows.CollectionChanged += (_, e) =>
             {
                 if (e.NewItems != null) foreach (StockDocRow r in e.NewItems) r.ItemPicked += OnItemPicked;
@@ -84,6 +88,9 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
         public IAsyncRelayCommand NextCommand { get; }
         public IAsyncRelayCommand PreviousCommand { get; }
         public IAsyncRelayCommand SearchCommand { get; }
+        public IAsyncRelayCommand PrintCommand { get; }
+        public IAsyncRelayCommand ExportCommand { get; }
+        public IAsyncRelayCommand ListCommand { get; }
 
         public ObservableCollection<StockDocRow> Rows { get; } = new();
         public ObservableCollection<StockItemOption> AllItems { get; } = new();
@@ -260,6 +267,75 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
                 var hit = await FindAsync(key);
                 if (hit == null) { Msg.Show("لا يوجد مستند بهذا الرقم.", "بحث", MessageType.Information); return; }
                 LoadView(hit);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        protected virtual string ExportSubtitle() =>
+            $"رقم المستند: {DocumentNumber}  |  التاريخ: {(DocDate ?? DateTime.Today):yyyy/MM/dd}  |  الحالة: {StatusText}";
+
+        protected virtual (List<ExportColumn> Columns, List<IReadOnlyList<string>> Rows, IReadOnlyList<string>? Summary) BuildExportTable()
+        {
+            var cols = new List<ExportColumn>
+            {
+                new() { Header = "م", Weight = 0.5 },
+                new() { Header = "الصنف", Weight = 2.4 },
+                new() { Header = "الوحدة", Weight = 1.0 },
+                new() { Header = "الكمية", IsNumeric = true, Weight = 1.0 },
+                new() { Header = "صافي الأساسية", IsNumeric = true, Weight = 1.1 },
+                new() { Header = "ملاحظات", Weight = 1.6 }
+            };
+            var list = Rows.Where(r => r.SelectedOption != null).Select((r, i) => (IReadOnlyList<string>)new[]
+            {
+                (i + 1).ToString(), r.ItemName, r.UnitName, r.Quantity.ToString("N2"), r.NetQuantity.ToString("N2"), r.Notes ?? string.Empty
+            }).ToList();
+            var sum = new[] { "", "الإجمالي", "", Rows.Sum(r => r.Quantity).ToString("N2"), Rows.Sum(r => r.NetQuantity).ToString("N2"), "" };
+            return (cols, list, sum);
+        }
+
+        private static async Task<CompanySetting?> GetCompanySafeAsync()
+        {
+            if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                try { return await st.GetCompanyAsync(); } catch { }
+            return null;
+        }
+
+        private async Task PrintA4Async()
+        {
+            try
+            {
+                var (cols, rows, sum) = BuildExportTable();
+                if (rows.Count == 0) { Msg.Show("لا توجد سطور في المستند للطباعة.", Title, MessageType.Information); return; }
+                var comp = await GetCompanySafeAsync();
+                ReportExporter.PrintReport(comp, Title, ExportSubtitle(), cols, rows, sum);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportPdfAsync()
+        {
+            try
+            {
+                var (cols, rows, sum) = BuildExportTable();
+                if (rows.Count == 0) { Msg.Show("لا توجد سطور في المستند للتصدير.", Title, MessageType.Information); return; }
+                var comp = await GetCompanySafeAsync();
+                var safeNum = string.IsNullOrWhiteSpace(DocumentNumber) ? "Draft" : DocumentNumber.Replace("/", "-");
+                var path = ReportExporter.ExportToPdfFile(comp, Title, $"StockDoc_{safeNum}", ExportSubtitle(), cols, rows, sum);
+                if (path != null) Msg.Show($"تم تصدير المستند إلى PDF بنجاح:\n{path}", Title, MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportExcelAsync()
+        {
+            try
+            {
+                var (cols, rows, sum) = BuildExportTable();
+                if (rows.Count == 0) { Msg.Show("لا توجد سطور في المستند للتصدير.", Title, MessageType.Information); return; }
+                var comp = await GetCompanySafeAsync();
+                var safeNum = string.IsNullOrWhiteSpace(DocumentNumber) ? "Draft" : DocumentNumber.Replace("/", "-");
+                var path = ReportExporter.ExportToExcel(Title, $"StockDoc_{safeNum}", cols, rows, sum, ExportSubtitle(), comp);
+                if (path != null) Msg.Show($"تم تصدير المستند إلى Excel بنجاح:\n{path}", Title, MessageType.Success);
             }
             catch (Exception ex) { Fail(ex); }
         }

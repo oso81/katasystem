@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
+using KATASystem_1_0.Helpers;
 using KATASystem_1_0.Views.Services;
 
 namespace KATASystem_1_0.ViewModel
@@ -54,6 +55,10 @@ namespace KATASystem_1_0.ViewModel
             ResetFiltersCommand = new AsyncRelayCommand(ResetAsync);
             ClearSearchCommand = new RelayCommand(() => SearchText = string.Empty);
             SortByColumnCommand = new RelayCommand<string>(SortByColumn);
+            SearchCommand = new RelayCommand(Rebuild);
+            PrintCommand = new AsyncRelayCommand(PrintListAsync);
+            ExportCommand = new AsyncRelayCommand(ExportPdfAsync);
+            ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             PaymentMethods.Add(All); foreach (var p in PurchaseLabels.PaymentNames) PaymentMethods.Add(p);
             StatusOptions.Add(All); foreach (var s in PurchaseLabels.StatusNames) StatusOptions.Add(s);
             SelectedPaymentMethod = All; SelectedStatus = All;
@@ -65,6 +70,10 @@ namespace KATASystem_1_0.ViewModel
         public IAsyncRelayCommand ResetFiltersCommand { get; }
         public IRelayCommand ClearSearchCommand { get; }
         public IRelayCommand<string> SortByColumnCommand { get; }
+        public IRelayCommand SearchCommand { get; }
+        public IAsyncRelayCommand PrintCommand { get; }
+        public IAsyncRelayCommand ExportCommand { get; }
+        public IAsyncRelayCommand ListCommand { get; }
 
         public ObservableCollection<Supplier> Suppliers { get; } = new();
         public ObservableCollection<Warehouse> Warehouses { get; } = new();
@@ -209,6 +218,76 @@ namespace KATASystem_1_0.ViewModel
                     });
                 Invoices.Add(row);
             }
+        }
+
+        private static async Task<CompanySetting?> GetCompanySafeAsync()
+        {
+            if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                try { return await st.GetCompanyAsync(); } catch { }
+            return null;
+        }
+
+        private (List<ExportColumn> Cols, List<IReadOnlyList<string>> Rows, IReadOnlyList<string> Summary) BuildExportData()
+        {
+            var cols = new List<ExportColumn>
+            {
+                new() { Header = "م", Weight = 0.5 },
+                new() { Header = "رقم الفاتورة", Weight = 1.2 },
+                new() { Header = "التاريخ", Weight = 1.0 },
+                new() { Header = "المورد", Weight = 2.0 },
+                new() { Header = "الإجمالي", IsNumeric = true, Weight = 1.1 },
+                new() { Header = "المدفوع", IsNumeric = true, Weight = 1.1 },
+                new() { Header = "المتبقي", IsNumeric = true, Weight = 1.1 },
+                new() { Header = "الحالة", Weight = 0.9 }
+            };
+            var rows = Invoices.Select((r, i) => (IReadOnlyList<string>)new[]
+            {
+                (i + 1).ToString(), r.InvoiceNumber, r.InvoiceDate.ToString("yyyy/MM/dd"),
+                r.SupplierName, r.TotalAmount.ToString("N2"), r.PaidAmount.ToString("N2"), r.RemainingAmount.ToString("N2"), r.Status
+            }).ToList();
+            var sum = new[]
+            {
+                "", "", "", $"الإجمالي ({Invoices.Count} فاتورة)",
+                Invoices.Sum(r => r.TotalAmount).ToString("N2"),
+                Invoices.Sum(r => r.PaidAmount).ToString("N2"),
+                Invoices.Sum(r => r.RemainingAmount).ToString("N2"), ""
+            };
+            return (cols, rows, sum);
+        }
+
+        private async Task PrintListAsync()
+        {
+            try
+            {
+                if (Invoices.Count == 0) { _msg.Show("لا توجد فواتير مشتريات للطباعة.", "إدارة المشتريات", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                ReportExporter.PrintReport(await GetCompanySafeAsync(), "قائمة فواتير المشتريات", $"عدد الفواتير: {Invoices.Count}", cols, rows, sum);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportPdfAsync()
+        {
+            try
+            {
+                if (Invoices.Count == 0) { _msg.Show("لا توجد فواتير مشتريات للتصدير.", "إدارة المشتريات", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                var path = ReportExporter.ExportToPdfFile(await GetCompanySafeAsync(), "قائمة فواتير المشتريات", "PurchasesList", $"عدد الفواتير: {Invoices.Count}", cols, rows, sum);
+                if (path != null) _msg.Show($"تم تصدير قائمة فواتير المشتريات إلى PDF:\n{path}", "إدارة المشتريات", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportExcelAsync()
+        {
+            try
+            {
+                if (Invoices.Count == 0) { _msg.Show("لا توجد فواتير مشتريات للتصدير.", "إدارة المشتريات", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                var path = ReportExporter.ExportToExcel("قائمة فواتير المشتريات", "PurchasesList", cols, rows, sum, $"عدد الفواتير: {Invoices.Count}", await GetCompanySafeAsync());
+                if (path != null) _msg.Show($"تم تصدير قائمة فواتير المشتريات إلى Excel:\n{path}", "إدارة المشتريات", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
         }
     }
 }

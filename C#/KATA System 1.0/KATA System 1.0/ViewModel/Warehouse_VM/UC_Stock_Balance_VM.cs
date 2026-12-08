@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
+using KATASystem_1_0.Helpers;
 using KATASystem_1_0.Views.Services;
 
 namespace KATASystem_1_0.ViewModel.Warehouse_VM
@@ -30,11 +31,17 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
         {
             _svc = svc; _msg = msg;
             LoadStockCommand = new AsyncRelayCommand(LoadAsync);
+            PrintCommand = new AsyncRelayCommand(PrintListAsync);
+            ExportCommand = new AsyncRelayCommand(ExportPdfAsync);
+            ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             _ = InitAsync();
             LiveData.Register(this, static vm => _ = vm.LoadAsync());
         }
 
         public IAsyncRelayCommand LoadStockCommand { get; }
+        public IAsyncRelayCommand PrintCommand { get; }
+        public IAsyncRelayCommand ExportCommand { get; }
+        public IAsyncRelayCommand ListCommand { get; }
         public ObservableCollection<Warehouse> Warehouses { get; } = new();
         public ObservableCollection<ItemCategory> Categories { get; } = new();
         public ObservableCollection<StockItemOption> Items { get; } = new();
@@ -101,6 +108,70 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
                 TotalQuantity = rows.Sum(r => r.Quantity);
                 LowStockItemsCount = rows.Count(r => r.Status == "تحت الحد");
                 IsAllItemsSelected = false;
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private static async Task<CompanySetting?> GetCompanySafeAsync()
+        {
+            if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                try { return await st.GetCompanyAsync(); } catch { }
+            return null;
+        }
+
+        private (List<ExportColumn> Cols, List<IReadOnlyList<string>> Rows, IReadOnlyList<string> Summary) BuildExportData()
+        {
+            var cols = new List<ExportColumn>
+            {
+                new() { Header = "م", Weight = 0.5 },
+                new() { Header = "الصنف", Weight = 2.2 },
+                new() { Header = "التصنيف", Weight = 1.2 },
+                new() { Header = "الوحدة", Weight = 0.9 },
+                new() { Header = "الكمية المتوفرة", IsNumeric = true, Weight = 1.1 },
+                new() { Header = "الحد الأدنى", IsNumeric = true, Weight = 0.9 },
+                new() { Header = "الحد الأعلى", IsNumeric = true, Weight = 0.9 },
+                new() { Header = "الحالة", Weight = 0.9 }
+            };
+            var rows = StockItems.Select(r => (IReadOnlyList<string>)new[]
+            {
+                r.RowNumber.ToString(), r.ItemName, r.CategoryName, r.UnitName,
+                r.Quantity.ToString("N2"), r.MinLimit.ToString("N2"), r.MaxLimit.ToString("N2"), r.Status
+            }).ToList();
+            var sum = new[] { "", $"الإجمالي ({TotalItemsCount} صنف)", "", "", TotalQuantity.ToString("N2"), "", "", $"تحت الحد: {LowStockItemsCount}" };
+            return (cols, rows, sum);
+        }
+
+        private async Task PrintListAsync()
+        {
+            try
+            {
+                if (StockItems.Count == 0) { _msg.Show("لا توجد أرصدة مخزون للطباعة.", "أرصدة المخزون", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                ReportExporter.PrintReport(await GetCompanySafeAsync(), "أرصدة المخزون", $"المستودع: {SelectedWarehouse?.Name ?? "الكل"}", cols, rows, sum);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportPdfAsync()
+        {
+            try
+            {
+                if (StockItems.Count == 0) { _msg.Show("لا توجد أرصدة مخزون للتصدير.", "أرصدة المخزون", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                var path = ReportExporter.ExportToPdfFile(await GetCompanySafeAsync(), "أرصدة المخزون", "StockBalances", $"المستودع: {SelectedWarehouse?.Name ?? "الكل"}", cols, rows, sum);
+                if (path != null) _msg.Show($"تم تصدير أرصدة المخزون إلى PDF:\n{path}", "أرصدة المخزون", MessageType.Success);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task ExportExcelAsync()
+        {
+            try
+            {
+                if (StockItems.Count == 0) { _msg.Show("لا توجد أرصدة مخزون للتصدير.", "أرصدة المخزون", MessageType.Information); return; }
+                var (cols, rows, sum) = BuildExportData();
+                var path = ReportExporter.ExportToExcel("أرصدة المخزون", "StockBalances", cols, rows, sum, $"المستودع: {SelectedWarehouse?.Name ?? "الكل"}", await GetCompanySafeAsync());
+                if (path != null) _msg.Show($"تم تصدير أرصدة المخزون إلى Excel:\n{path}", "أرصدة المخزون", MessageType.Success);
             }
             catch (Exception ex) { Fail(ex); }
         }

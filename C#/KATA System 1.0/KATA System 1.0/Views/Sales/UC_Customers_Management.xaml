@@ -724,7 +724,7 @@
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
-                                            <TextBlock Text="ستظهر فواتير العميل هنا بعد بناء دفعة المبيعات" Foreground="{DynamicResource MutedTextBrush}" FontSize="12.5" HorizontalAlignment="Center" Margin="0,10">
+                                            <TextBlock Text="لا توجد فواتير مسجلة لهذا العميل" Foreground="{DynamicResource MutedTextBrush}" FontSize="12.5" HorizontalAlignment="Center" Margin="0,10">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Visibility" Value="Collapsed"/>
