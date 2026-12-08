@@ -1,5 +1,14 @@
 namespace KATASystem_1_0.Core.Services
 {
+    public class ConnectionSettingsDto
+    {
+        public string ServerName { get; set; } = string.Empty;
+        public string DatabaseName { get; set; } = string.Empty;
+        public bool WindowsAuth { get; set; } = true;
+        public string UserName { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+    }
+
     public class DatabaseInfo
     {
         public string ServerName { get; set; } = string.Empty;
@@ -14,10 +23,12 @@ namespace KATASystem_1_0.Core.Services
         public DateTime? LastMaintenance { get; set; }
     }
 
-    /// <summary>فحص الاتصال وصيانة القاعدة (DBCC / إعادة بناء الفهارس / تقليص السجل). الاتصال نفسه ثابت في الكود ولا يُعدَّل من الشاشة.</summary>
+    /// <summary>إعدادات وفحص الاتصال وصيانة القاعدة (DBCC / إعادة بناء الفهارس / تقليص السجل)</summary>
     public interface IDatabaseService
     {
         Task<DatabaseInfo> GetInfoAsync(CancellationToken ct = default);
+        Task<DatabaseInfo> TestConnectionAsync(ConnectionSettingsDto dto, CancellationToken ct = default);
+        Task SaveConnectionAsync(ConnectionSettingsDto dto, CancellationToken ct = default);
         /// <summary>يرجع رسائل الفحص؛ قائمة فارغة = لا أخطاء.</summary>
         Task<List<string>> CheckIntegrityAsync(CancellationToken ct = default);
         Task<int> RebuildIndexesAsync(CancellationToken ct = default);

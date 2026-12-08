@@ -3,7 +3,6 @@ using System.Windows;
 using KATA__System_1._0_Data;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Views.Services;
-using KATASystem_1_0_Data.SQlOperations;
 using KATASystem_1_0.Core.Services;
 using KATASystem_1_0_Data.Services;
 using KATASystem_1_0.ViewModel;
@@ -33,16 +32,16 @@ namespace KATASystem_1_0
             Services = services.BuildServiceProvider();
 
             base.OnStartup(e);
-            _ = ApplySavedThemeAsync();
             _ = MigrateThenShowLoginAsync();
         }
 
         /// <summary>
         /// تحديث قاعدة البيانات تلقائياً (Migrate) قبل نافذة الدخول، دون حجب خيط الواجهة.
-        /// عند فشل الاتصال يعرض الخطأ ويخيّر المستخدم بين إعادة المحاولة والخروج.
+        /// عند فشل الاتصال يعرض الخطأ ويتيح تهيئة إعدادات الاتصال أو إعادة المحاولة أو الخروج.
         /// </summary>
         private async Task MigrateThenShowLoginAsync()
         {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
             while (true)
             {
                 try
@@ -55,12 +54,25 @@ namespace KATASystem_1_0
                 catch (Exception ex)
                 {
                     var msg = Services.GetRequiredService<IMessageService>();
-                    var r = msg.Show("تعذر الاتصال بقاعدة البيانات أو تحديثها. تأكد من تشغيل SQL Server ثم أعد المحاولة.\nهل تريد إعادة المحاولة؟",
+                    var r = msg.Show(
+                        "تعذر الاتصال بقاعدة البيانات أو تحديثها. تأكد من تشغيل SQL Server.\nاضغط «نعم» لتهيئة إعدادات الاتصال أو إعادة المحاولة، أو «لا» للخروج.",
                         "قاعدة البيانات", MessageType.Error, MessageBoxButtons.YesNo, details: ex.GetBaseException().Message);
                     if (r != DialogResult.Yes) { Shutdown(); return; }
+                    var setup = new ConnectionSetupWindow();
+                    if (setup.ShowDialog() != true) { Shutdown(); return; }
                 }
             }
-            ShowLoginThenMain();
+            await ApplySavedThemeAsync();
+            try
+            {
+                ShowLoginThenMain();
+            }
+            catch (Exception ex)
+            {
+                var msg = Services.GetRequiredService<IMessageService>();
+                msg.Show("حدث خطأ غير متوقع أثناء فتح التطبيق.", "خطأ التشغيل", MessageType.Error, details: ex.GetBaseException().Message);
+                Shutdown();
+            }
         }
 
         /// <summary>
@@ -116,8 +128,7 @@ namespace KATASystem_1_0
             services.AddSingleton<IMessageService, MessageService>();
             // كل شاشة/خدمة تنشئ DBContext قصير العمر لكل عملية (حفظ أو استعلام) بدل سياق واحد طويل العمر:
             // using var db = factory.CreateDbContext();  (يمنع تضخم ChangeTracker وبقاء بيانات قديمة)
-            services.AddDbContextFactory<DBContext>(o => o.UseSqlServer(DBContext.DefaultConnectionString));
-            services.AddTransient<IDataHelper<Supplier>, Supplier_Entity>();
+            services.AddDbContextFactory<DBContext>((_, o) => o.UseSqlServer(DBContext.CurrentConnectionString));
 
             // خدمات المرحلة 2
             services.AddSingleton<ICurrentUser, CurrentUser>();
@@ -153,6 +164,11 @@ namespace KATASystem_1_0
             services.AddSingleton<IAuditQueryService, KATASystem_1_0_Data.Services.AuditQueryService>();
             services.AddTransient<UC_Audit_Log_VM>();
             services.AddTransient<UC_Accounting_Settings_VM>();
+            services.AddTransient<UC_Warehouse_Settings_VM>();
+            services.AddTransient<UC_Sales_Purchases_Settings_VM>();
+            services.AddSingleton<IPostingService, KATASystem_1_0_Data.Services.PostingService>();
+            services.AddTransient<KATASystem_1_0.ViewModel.Accounting_VM.UC_Documents_Posting_VM>();
+            services.AddTransient<KATASystem_1_0.ViewModel.Accounting_VM.UC_Stock_Movements_Posting_VM>();
             services.AddSingleton<ICurrencyService, KATASystem_1_0_Data.Services.CurrencyService>();
             services.AddTransient<UC_Initialization_Management_VM>();
             services.AddSingleton<IDatabaseService, KATASystem_1_0_Data.Services.DatabaseService>();

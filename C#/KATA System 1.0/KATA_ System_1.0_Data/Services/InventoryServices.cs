@@ -35,9 +35,17 @@ namespace KATASystem_1_0_Data.Services
             {
                 if (fk.DeclaringEntityType.ClrType == clrType) continue;      // مرجع ذاتي (الأب) يُفحص يدوياً
                 if (skip.Contains(fk.DeclaringEntityType.ClrType)) continue;
-                var table = fk.DeclaringEntityType.GetTableName();
-                var col = fk.Properties[0].GetColumnName();
-                var used = await db.Database.SqlQueryRaw<int>($"SELECT COUNT(*) AS [Value] FROM [{table}] WHERE [{col}] = {{0}}", id).SingleAsync(ct);
+                var table = fk.DeclaringEntityType.GetTableName()!;
+                var col = fk.Properties[0].GetColumnName()!;
+                var cn = db.Database.GetDbConnection();
+                if (cn.State != System.Data.ConnectionState.Open) await cn.OpenAsync(ct);
+                await using var cmd = cn.CreateCommand();
+                cmd.CommandText = $"SELECT COUNT(*) FROM [{table.Replace("]", "]]")}] WHERE [{col.Replace("]", "]]")}] = @id";
+                var p = cmd.CreateParameter();
+                p.ParameterName = "@id";
+                p.Value = id;
+                cmd.Parameters.Add(p);
+                var used = Convert.ToInt32(await cmd.ExecuteScalarAsync(ct));
                 if (used > 0) throw new ValidationException(string.Format(message, Label(table)));
             }
         }

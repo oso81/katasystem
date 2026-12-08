@@ -192,9 +192,17 @@ namespace KATASystem_1_0_Data.Services
             {
                 if (fk.DeclaringEntityType == accountType) continue;                       // ParentId تمت معالجته
                 if (fk.DeclaringEntityType.ClrType == typeof(JournalEntryLine)) continue;   // تمت معالجته
-                var table = fk.DeclaringEntityType.GetTableName();
-                var col = fk.Properties[0].GetColumnName();
-                var used = await db.Database.SqlQueryRaw<int>($"SELECT COUNT(*) AS [Value] FROM [{table}] WHERE [{col}] = {{0}}", id).SingleAsync(ct);
+                var table = fk.DeclaringEntityType.GetTableName()!;
+                var col = fk.Properties[0].GetColumnName()!;
+                var cn = db.Database.GetDbConnection();
+                if (cn.State != System.Data.ConnectionState.Open) await cn.OpenAsync(ct);
+                await using var cmd = cn.CreateCommand();
+                cmd.CommandText = $"SELECT COUNT(*) FROM [{table.Replace("]", "]]")}] WHERE [{col.Replace("]", "]]")}] = @id";
+                var p = cmd.CreateParameter();
+                p.ParameterName = "@id";
+                p.Value = id;
+                cmd.Parameters.Add(p);
+                var used = Convert.ToInt32(await cmd.ExecuteScalarAsync(ct));
                 if (used > 0)
                     throw new ValidationException($"الحساب مستخدم في {TableLabel(table)} ولا يمكن حذفه. أوقفه بدلاً من ذلك.");
             }

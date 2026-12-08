@@ -11,8 +11,11 @@ namespace KATA__System_1._0_Data
     /// </summary>
     public partial class DBContext : DbContext
     {
-        /// <summary>سلسلة الاتصال الافتراضية (ستنتقل لملف إعدادات في مرحلة إعدادات الاتصال)</summary>
-        public const string DefaultConnectionString = @"Server=.\SQLEXPRESS;Database=kata;Encrypt=False;Integrated Security=True";
+        /// <summary>سلسلة الاتصال الاحتياطية عند التشغيل الأول قبل حفظ ملف الإعدادات المحلي</summary>
+        public const string DefaultConnectionString = @"Server=.\SQLEXPRESS;Database=kata;Encrypt=True;TrustServerCertificate=True;Integrated Security=True";
+
+        /// <summary>سلسلة الاتصال النشطة من ملف الإعدادات المحلي المشفّر (أو الافتراضية)</summary>
+        public static string CurrentConnectionString => ConnectionConfig.GetConnectionString();
 
         public DBContext() { }
 
@@ -21,9 +24,8 @@ namespace KATA__System_1._0_Data
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            // سلسلة الاتصال ستنتقل لملف إعدادات في مرحلة لاحقة (إعدادات الاتصال)
             if (!optionsBuilder.IsConfigured)
-                optionsBuilder.UseSqlServer(DefaultConnectionString);
+                optionsBuilder.UseSqlServer(CurrentConnectionString);
         }
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

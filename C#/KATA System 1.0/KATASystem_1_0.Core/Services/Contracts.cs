@@ -50,6 +50,57 @@ namespace KATASystem_1_0.Core.Services
         public const string CompactSidebar = "CompactSidebar";
     }
 
+    /// <summary>مفاتيح AppSettings لإعدادات المستودعات والباركود</summary>
+    public static class WarehouseSettingKeys
+    {
+        public const string Group = "Warehouse";
+        public const string AllowMultipleWarehouses = "AllowMultipleWarehouses";
+        public const string RequireWarehouseOnDocs = "RequireWarehouseOnDocs";
+        public const string DefaultWarehouseId = "DefaultWarehouseId";
+        public const string ValuationMethod = "ValuationMethod";
+        public const string AllowNegativeStock = "AllowNegativeStock";
+        public const string AllowFractionalQuantities = "AllowFractionalQuantities";
+        public const string AllowMultiUnits = "AllowMultiUnits";
+        public const string EnableStockLimits = "EnableStockLimits";
+        public const string EnableExpiryAlerts = "EnableExpiryAlerts";
+        public const string ExpiryAlertDays = "ExpiryAlertDays";
+        public const string EnableBarcodeSystem = "EnableBarcodeSystem";
+        public const string AutoGenerateBarcode = "AutoGenerateBarcode";
+        public const string AllowManualBarcode = "AllowManualBarcode";
+        public const string AllowMultipleBarcodes = "AllowMultipleBarcodes";
+        public const string PreventDuplicateBarcode = "PreventDuplicateBarcode";
+        public const string InternalBarcodeType = "InternalBarcodeType";
+        public const string CommercialBarcodeType = "CommercialBarcodeType";
+        public const string BarcodePrefix = "BarcodePrefix";
+        public const string BarcodeStartNumber = "BarcodeStartNumber";
+        public const string BarcodeDigits = "BarcodeDigits";
+        public const string LabelSize = "LabelSize";
+        public const string ShowItemNameOnLabel = "ShowItemNameOnLabel";
+        public const string ShowItemCodeOnLabel = "ShowItemCodeOnLabel";
+        public const string ShowPriceOnLabel = "ShowPriceOnLabel";
+    }
+
+    /// <summary>مفاتيح AppSettings لإعدادات المبيعات والمشتريات</summary>
+    public static class TradeSettingKeys
+    {
+        public const string Group = "Trade";
+        public const string DefaultPurchaseWarehouseId = "DefaultPurchaseWarehouseId";
+        public const string RequireSupplierOnPurchase = "RequireSupplierOnPurchase";
+        public const string AutoUpdateLastPurchasePrice = "AutoUpdateLastPurchasePrice";
+        public const string DefaultSalesWarehouseId = "DefaultSalesWarehouseId";
+        public const string DefaultCustomerId = "DefaultCustomerId";
+        public const string RequireCustomerOnCreditSale = "RequireCustomerOnCreditSale";
+        public const string WarnOnCreditLimitExceeded = "WarnOnCreditLimitExceeded";
+        public const string AllowItemDiscount = "AllowItemDiscount";
+        public const string AllowInvoiceDiscount = "AllowInvoiceDiscount";
+        public const string AllowEditSalePrice = "AllowEditSalePrice";
+        public const string AllowSellBelowCost = "AllowSellBelowCost";
+        public const string MaxDiscountPercent = "MaxDiscountPercent";
+        public const string DefaultTaxPercent = "DefaultTaxPercent";
+        public const string RequireOriginalInvoiceForReturn = "RequireOriginalInvoiceForReturn";
+        public const string PreventReturnExceedingOriginalQty = "PreventReturnExceedingOriginalQty";
+    }
+
     public class ValidationException : Exception
     {
         public ValidationException(string message) : base(message) { }

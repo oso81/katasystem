@@ -22,14 +22,15 @@ namespace KATASystem_1_0_Data.Services
         { _factory = factory; _perm = perm; _audit = audit; _settings = settings; }
 
         private void Need(string screen, PermissionAction a, string msg) { if (!_perm.Can(screen, a)) throw new ValidationException(msg); }
-        private static string DbName => new SqlConnectionStringBuilder(DBContext.DefaultConnectionString).InitialCatalog;
+        private static string DbName => new SqlConnectionStringBuilder(DBContext.CurrentConnectionString).InitialCatalog;
         private static string Q(string n) => "[" + n.Replace("]", "]]") + "]";
 
         public async Task<DatabaseInfo> GetInfoAsync(CancellationToken ct = default)
         {
-            Need(MaintScreen, PermissionAction.View, "ليست لديك صلاحية عرض حالة القاعدة.");
-            var b = new SqlConnectionStringBuilder(DBContext.DefaultConnectionString);
-            var info = new DatabaseInfo { ServerName = b.DataSource, DatabaseName = b.InitialCatalog, WindowsAuth = b.IntegratedSecurity, UserName = b.IntegratedSecurity ? string.Empty : b.UserID };
+            if (!_perm.Can(ConnScreen, PermissionAction.View) && !_perm.Can(MaintScreen, PermissionAction.View))
+                throw new ValidationException("ليست لديك صلاحية عرض حالة الاتصال وقاعدة البيانات.");
+            var cfg = ConnectionConfig.Load();
+            var info = new DatabaseInfo { ServerName = cfg.ServerName, DatabaseName = cfg.DatabaseName, WindowsAuth = cfg.WindowsAuth, UserName = cfg.WindowsAuth ? string.Empty : cfg.UserName };
             try
             {
                 await using var db = await _factory.CreateDbContextAsync(ct);
@@ -53,6 +54,51 @@ namespace KATASystem_1_0_Data.Services
             return info;
         }
 
+        public async Task<DatabaseInfo> TestConnectionAsync(ConnectionSettingsDto dto, CancellationToken ct = default)
+        {
+            Need(ConnScreen, PermissionAction.View, "ليست لديك صلاحية اختبار الاتصال بقاعدة البيانات.");
+            var cs = ConnectionConfig.BuildConnectionString(dto, connectTimeoutSeconds: 5);
+            var info = new DatabaseInfo
+            {
+                ServerName = dto.ServerName.Trim(),
+                DatabaseName = dto.DatabaseName.Trim(),
+                WindowsAuth = dto.WindowsAuth,
+                UserName = dto.WindowsAuth ? string.Empty : dto.UserName.Trim()
+            };
+            try
+            {
+                await using var cn = new SqlConnection(cs);
+                await cn.OpenAsync(ct);
+                await using var cmd = cn.CreateCommand();
+                cmd.CommandText = "SELECT CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(50)) + N' ' + CAST(SERVERPROPERTY('Edition') AS nvarchar(100)), (SELECT SUM(CAST(size AS bigint)) * 8 / 1024 FROM sys.database_files)";
+                await using var r = await cmd.ExecuteReaderAsync(ct);
+                if (await r.ReadAsync(ct)) { info.Version = r.GetString(0); info.SizeText = r.IsDBNull(1) ? "-" : $"{r.GetInt64(1):N0} MB"; }
+                info.Connected = true;
+            }
+            catch (Exception ex)
+            {
+                info.Connected = false;
+                info.Error = ex.GetBaseException().Message;
+            }
+            return info;
+        }
+
+        public async Task SaveConnectionAsync(ConnectionSettingsDto dto, CancellationToken ct = default)
+        {
+            Need(ConnScreen, PermissionAction.Edit, "ليست لديك صلاحية تعديل إعدادات الاتصال بقاعدة البيانات.");
+            var test = await TestConnectionAsync(dto, ct);
+            if (!test.Connected)
+                throw new ValidationException("تعذر الاتصال بالإعدادات المدخلة قبل الحفظ:\n" + test.Error);
+
+            ConnectionConfig.Save(dto);
+            try
+            {
+                await _audit.LogAsync(AuditAction.Update, ConnScreen, "DatabaseConnection", dto.DatabaseName.Trim(), null,
+                    $"{dto.ServerName.Trim()} / {dto.DatabaseName.Trim()} (WindowsAuth={dto.WindowsAuth})", "تحديث إعدادات الاتصال", force: true);
+            }
+            catch { /* لا نوقف الحفظ إن تغيرت القاعدة */ }
+        }
+
         private async Task StampAsync(string what, CancellationToken ct)
         {
             await _settings.SaveGroupAsync(Group, new Dictionary<string, string> { [LastKey] = DateTime.Now.ToString("s") }, ct);
@@ -73,7 +119,7 @@ namespace KATASystem_1_0_Data.Services
                 var msgs = new List<string>();
                 try
                 {
-                    await using var cn = new SqlConnection(DBContext.DefaultConnectionString);
+                    await using var cn = new SqlConnection(DBContext.CurrentConnectionString);
                     cn.FireInfoMessageEventOnUserErrors = true;
                     cn.InfoMessage += (_, e) => { foreach (SqlError er in e.Errors) if (er.Class > 10) msgs.Add(er.Message); };
                     await cn.OpenAsync(ct);

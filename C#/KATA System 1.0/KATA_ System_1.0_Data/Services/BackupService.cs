@@ -24,7 +24,7 @@ namespace KATASystem_1_0_Data.Services
         private void Need(PermissionAction a, string msg) { if (!_perm.Can(Screen, a)) throw new ValidationException(msg); }
         private void Need(string screen, PermissionAction a, string msg) { if (!_perm.Can(screen, a)) throw new ValidationException(msg); }
 
-        private static string DbName => new SqlConnectionStringBuilder(DBContext.DefaultConnectionString).InitialCatalog;
+        private static string DbName => new SqlConnectionStringBuilder(DBContext.CurrentConnectionString).InitialCatalog;
         private static string Q(string name) => "[" + name.Replace("]", "]]") + "]";
 
         public async Task<string> GetDefaultFolderAsync(CancellationToken ct = default)
@@ -62,20 +62,30 @@ namespace KATASystem_1_0_Data.Services
                 await using var db = await _factory.CreateDbContextAsync(ct);
                 db.Database.SetCommandTimeout(TimeSpan.FromMinutes(30));
                 var opt = await GetSettingsInternalAsync(ct);
+                var cn = db.Database.GetDbConnection();
+                if (cn.State != System.Data.ConnectionState.Open) await cn.OpenAsync(ct);
                 bool done = false;
                 if (opt.Compress)
                 {
                     try
                     {
-                        await db.Database.ExecuteSqlRawAsync($"BACKUP DATABASE {Q(DbName)} TO DISK = @p0 WITH INIT, CHECKSUM, COMPRESSION, NAME = N'KATA full backup'",
-                            new object[] { new SqlParameter("@p0", path) }, ct);
+                        await using var cmd = cn.CreateCommand();
+                        cmd.CommandTimeout = 1800;
+                        cmd.CommandText = $"BACKUP DATABASE {Q(DbName)} TO DISK = @p0 WITH INIT, CHECKSUM, COMPRESSION, NAME = N'KATA full backup'";
+                        cmd.Parameters.Add(new SqlParameter("@p0", path));
+                        await cmd.ExecuteNonQueryAsync(ct);
                         done = true;
                     }
                     catch (Exception) { /* الإصدار لا يدعم الضغط: نكمل بدونه */ }
                 }
                 if (!done)
-                    await db.Database.ExecuteSqlRawAsync($"BACKUP DATABASE {Q(DbName)} TO DISK = @p0 WITH INIT, CHECKSUM, NAME = N'KATA full backup'",
-                        new object[] { new SqlParameter("@p0", path) }, ct);
+                {
+                    await using var cmd = cn.CreateCommand();
+                    cmd.CommandTimeout = 1800;
+                    cmd.CommandText = $"BACKUP DATABASE {Q(DbName)} TO DISK = @p0 WITH INIT, CHECKSUM, NAME = N'KATA full backup'";
+                    cmd.Parameters.Add(new SqlParameter("@p0", path));
+                    await cmd.ExecuteNonQueryAsync(ct);
+                }
                 try { var fi = new FileInfo(path); if (fi.Exists) log.SizeBytes = fi.Length; } catch { /* الخادم على جهاز آخر */ }
                 db.BackupLogs.Add(log);
                 await db.SaveChangesAsync(ct);
@@ -177,7 +187,7 @@ namespace KATASystem_1_0_Data.Services
             try
             {
                 var db0 = DbName;
-                var master = new SqlConnectionStringBuilder(DBContext.DefaultConnectionString) { InitialCatalog = "master", Pooling = false }.ConnectionString;
+                var master = new SqlConnectionStringBuilder(DBContext.CurrentConnectionString) { InitialCatalog = "master", Pooling = false }.ConnectionString;
 
                 // 1) فحص الملف قبل أي تغيير
                 await using (var cn = new SqlConnection(master))

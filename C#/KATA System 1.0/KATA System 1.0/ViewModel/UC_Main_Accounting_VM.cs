@@ -77,12 +77,12 @@ namespace KATASystem_1_0.ViewModel
 
         public void Open_DocumentsPosting()
         {
-            NavigateTo(new UC_Documents_Posting_VM(), "ترحيل الفواتير", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Documents_Posting_VM>(), "ترحيل الفواتير", showActionToolbar: true);
         }
 
         public void Open_StockMovementsPosting()
         {
-            NavigateTo(new UC_Stock_Movements_Posting_VM(), "ترحيل الحركات المخزنية", showActionToolbar: true);
+            NavigateTo(App.Services.GetRequiredService<UC_Stock_Movements_Posting_VM>(), "ترحيل الحركات المخزنية", showActionToolbar: true);
         }
 
         public void Open_FinancialReports()
