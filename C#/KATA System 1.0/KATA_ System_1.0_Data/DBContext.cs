@@ -37,12 +37,12 @@ namespace KATA__System_1._0_Data
         // الجداول الموجودة من قبل
         public DbSet<Supplier> Suppliers { get; set; }
 
-        partial void ConfigureB1(ModelBuilder modelBuilder);
-        partial void ConfigureB2(ModelBuilder modelBuilder);
-        partial void ConfigureB3(ModelBuilder modelBuilder);
-        partial void ConfigureB4(ModelBuilder modelBuilder);
-        partial void ConfigureB5(ModelBuilder modelBuilder);
-        partial void ConfigureB6(ModelBuilder modelBuilder);
+        partial void ConfigureB1(ModelBuilder mb);
+        partial void ConfigureB2(ModelBuilder mb);
+        partial void ConfigureB3(ModelBuilder mb);
+        partial void ConfigureB4(ModelBuilder mb);
+        partial void ConfigureB5(ModelBuilder mb);
+        partial void ConfigureB6(ModelBuilder mb);
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

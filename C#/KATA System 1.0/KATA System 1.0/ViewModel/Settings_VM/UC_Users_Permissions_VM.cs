@@ -60,7 +60,6 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
         private readonly IAuthService _auth;
         private readonly ICurrentUser _current;
         private readonly IMessageService _msg;
-        private bool _loadingPermissions;
 
         /// <summary>يُطلق بعد الحفظ حتى تفرّغ الواجهة حقول كلمات المرور (PasswordBox لا يدعم الربط)</summary>
         public event Action? PasswordsCleared;
@@ -165,7 +164,6 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
         private async Task LoadPermissionsAsync()
         {
             var role = SelectedPermissionRole;
-            _loadingPermissions = true;
             try
             {
                 RolePermissions.Clear();
@@ -180,7 +178,6 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
                     });
             }
             catch (Exception ex) { Fail(ex); }
-            finally { _loadingPermissions = false; }
         }
 
         private void Fail(Exception ex)

@@ -23,8 +23,8 @@ namespace KATASystem_1_0.ViewModel
             set => SetProperty(ref _Title, value);
         }
         //الامر عند الضغط على الزر
-        private ICommand _ICommand;
-        public ICommand ICommand
+        private ICommand? _ICommand;
+        public ICommand? ICommand
         {
             get => _ICommand;
             set => SetProperty(ref _ICommand, value);

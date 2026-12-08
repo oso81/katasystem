@@ -25,7 +25,6 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
     {
         private readonly IStockService _svc;
         private readonly IMessageService _msg;
-        private bool _syncAll;
 
         public UC_Stock_Balance_VM(IStockService svc, IMessageService msg)
         {
@@ -52,9 +51,7 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
 
         partial void OnIsAllItemsSelectedChanged(bool value)
         {
-            _syncAll = true;
             foreach (var r in StockItems) r.IsSelected = value;
-            _syncAll = false;
         }
 
         private void Fail(Exception ex)

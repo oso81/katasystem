@@ -29,7 +29,9 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
 
         public event Action? Changed;
 
-        partial void OnReturnQuantityChanged(decimal value) { Recalc(); Changed?.Invoke(); }
+        private bool _suppress;
+
+        partial void OnReturnQuantityChanged(decimal value) { if (_suppress) return; Recalc(); Changed?.Invoke(); }
 
         private void Recalc()
         {
@@ -41,7 +43,9 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         /// <summary>يضبط القيم المحفوظة كما هي (عند فتح مرتجع محفوظ)</summary>
         public void SetStored(decimal qty, decimal discount, decimal tax, decimal total)
         {
-            _returnQuantity = qty; OnPropertyChanged(nameof(ReturnQuantity));
+            _suppress = true;
+            try { ReturnQuantity = qty; }
+            finally { _suppress = false; }
             Discount = discount; Tax = tax; LineTotal = total;
         }
     }

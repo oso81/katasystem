@@ -29,19 +29,24 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
 
         public event Action? Changed;
 
+        private bool _suppress;
+
         private void AutoTax() => Tax = MoneyMath.RoundAmount((OrderedQuantity * UnitPrice - Discount) * TaxRate / 100m);
         private void Touch() { OnPropertyChanged(nameof(LineTotal)); Changed?.Invoke(); }
 
-        partial void OnOrderedQuantityChanged(decimal value) { AutoTax(); Touch(); }
-        partial void OnUnitPriceChanged(decimal value) { AutoTax(); Touch(); }
-        partial void OnDiscountChanged(decimal value) { AutoTax(); Touch(); }
-        partial void OnTaxChanged(decimal value) => Touch();
+        partial void OnOrderedQuantityChanged(decimal value) { if (_suppress) return; AutoTax(); Touch(); }
+        partial void OnUnitPriceChanged(decimal value) { if (_suppress) return; AutoTax(); Touch(); }
+        partial void OnDiscountChanged(decimal value) { if (_suppress) return; AutoTax(); Touch(); }
+        partial void OnTaxChanged(decimal value) { if (_suppress) return; Touch(); }
 
         public void SetInitial(decimal qty, decimal price, decimal discount, decimal tax)
         {
-            _orderedQuantity = qty; _unitPrice = price; _discount = discount; _tax = tax;
-            OnPropertyChanged(nameof(OrderedQuantity)); OnPropertyChanged(nameof(UnitPrice));
-            OnPropertyChanged(nameof(Discount)); OnPropertyChanged(nameof(Tax));
+            _suppress = true;
+            try
+            {
+                OrderedQuantity = qty; UnitPrice = price; Discount = discount; Tax = tax;
+            }
+            finally { _suppress = false; }
             OnPropertyChanged(nameof(LineTotal));
         }
     }

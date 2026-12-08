@@ -113,17 +113,17 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
         [ObservableProperty] private string _bankName = string.Empty, _bankAccountNumber = string.Empty, _bankPhone = string.Empty, _bankAddress = string.Empty, _bankDescription = string.Empty;
         [ObservableProperty] private string _paymentMethodId = string.Empty, _paymentMethodName = string.Empty, _paymentMethodDescription = string.Empty;
 
-        partial void OnSelectedCategoryChanged(InitRow? v)
+        partial void OnSelectedCategoryChanged(InitRow? value)
         {
-            if (v == null) return;
-            CategoryCode = v.Code; CategoryName = v.Name;
-            SelectedParentCategory = ParentCategories.FirstOrDefault(p => p.Id == v.ParentId) ?? ParentCategories.FirstOrDefault();
+            if (value == null) return;
+            CategoryCode = value.Code; CategoryName = value.Name;
+            SelectedParentCategory = ParentCategories.FirstOrDefault(p => p.Id == value.ParentId) ?? ParentCategories.FirstOrDefault();
         }
-        partial void OnSelectedUnitChanged(InitRow? v) { if (v == null) return; UnitCode = v.Code; UnitName = v.Name; }
-        partial void OnSelectedCurrencyChanged(CurrencyRow? v)
+        partial void OnSelectedUnitChanged(InitRow? value) { if (value == null) return; UnitCode = value.Code; UnitName = value.Name; }
+        partial void OnSelectedCurrencyChanged(CurrencyRow? value)
         {
-            if (v == null) return;
-            CurrencyCode = v.Code; CurrencyName = v.Name; CurrencyRate = v.ExchangeRate; IsBaseCurrency = v.IsBase;
+            if (value == null) return;
+            CurrencyCode = value.Code; CurrencyName = value.Name; CurrencyRate = value.ExchangeRate; IsBaseCurrency = value.IsBase;
         }
 
         private void Note(string t) => _msg.Show(t, Title, MessageType.Information);

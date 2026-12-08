@@ -103,7 +103,6 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         private List<int> _ids = new();
         private int _currentId;
         private byte[]? _rowVersion;
-        private bool _loading;
 
         public UC_Journal_Entry_VM(IJournalService svc, IMessageService msg)
         {
@@ -271,13 +270,11 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         {
             try
             {
-                _loading = true;
                 _currentId = 0; _rowVersion = null; _isPosted = false; OnPropertyChanged(nameof(IsPosted));
                 JournalLines.Clear(); EntryDate = DateTime.Today; ReferenceNumber = string.Empty; Description = string.Empty; Notes = string.Empty; IsRecurring = false;
                 EntryNumber = await _svc.PeekNumberAsync();
-                _loading = false;
             }
-            catch (Exception ex) { _loading = false; Fail(ex); }
+            catch (Exception ex) { Fail(ex); }
         }
 
         private JournalDto BuildDto()
@@ -322,7 +319,6 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
 
         private void Load(JournalEntry j)
         {
-            _loading = true;
             _currentId = j.Id; _rowVersion = j.RowVersion; _isPosted = j.IsPosted; OnPropertyChanged(nameof(IsPosted));
             EntryNumber = j.DocumentNumber; EntryDate = j.EntryDate; ReferenceNumber = j.ReferenceNumber ?? string.Empty;
             Description = j.Description ?? string.Empty; Notes = j.Notes ?? string.Empty; IsRecurring = j.IsRecurring;
@@ -340,7 +336,6 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
                 JournalLines.Add(r);
             }
             Recalc();
-            _loading = false;
         }
 
         private async Task DeleteAsync()
