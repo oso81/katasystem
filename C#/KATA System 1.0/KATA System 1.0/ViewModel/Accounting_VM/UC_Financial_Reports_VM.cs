@@ -48,7 +48,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             LoadTrialBalanceCommand = new AsyncRelayCommand(LoadTrialBalanceAsync);
             LoadIncomeStatementCommand = new AsyncRelayCommand(LoadIncomeStatementAsync);
             LoadBalanceSheetCommand = new AsyncRelayCommand(LoadBalanceSheetAsync);
-            ExportExcelCommand = new RelayCommand(ExportExcel);
+            ExportExcelCommand = new AsyncRelayCommand(ExportExcelAsync);
             ExportPdfCommand = new AsyncRelayCommand(ExportPdfAsync);
             PrintCommand = new AsyncRelayCommand(PrintAsync);
             AccountLevels = new ObservableCollection<string> { AllLevels, "1", "2", "3", "4", "5", "6" };
@@ -63,7 +63,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         public IAsyncRelayCommand LoadTrialBalanceCommand { get; }
         public IAsyncRelayCommand LoadIncomeStatementCommand { get; }
         public IAsyncRelayCommand LoadBalanceSheetCommand { get; }
-        public IRelayCommand ExportExcelCommand { get; }
+        public IAsyncRelayCommand ExportExcelCommand { get; }
         public IAsyncRelayCommand ExportPdfCommand { get; }
         public IAsyncRelayCommand PrintCommand { get; }
         public ObservableCollection<string> AccountLevels { get; }
@@ -185,34 +185,36 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         {
             return SelectedReportTabIndex switch
             {
-                1 => ("ميزان المراجعة", "TrialBalance", $"حتى تاريخ: {ToDate:yyyy/MM/dd}",
+                1 => ("ميزان المراجعة", "TrialBalance", ReportExporter.FormatPeriod(FromDate, ToDate),
                     new List<ExportColumn> { new() { Header = "رقم الحساب" }, new() { Header = "اسم الحساب", Weight = 2 }, new() { Header = "افتتاحي مدين", IsNumeric = true }, new() { Header = "افتتاحي دائن", IsNumeric = true }, new() { Header = "حركة مدين", IsNumeric = true }, new() { Header = "حركة دائن", IsNumeric = true }, new() { Header = "ختامي مدين", IsNumeric = true }, new() { Header = "ختامي دائن", IsNumeric = true } },
                     TrialBalanceLines.Select(r => (IReadOnlyList<string>)new[] { r.AccountCode, r.AccountName, r.OpeningDebit.ToString("N2"), r.OpeningCredit.ToString("N2"), r.PeriodDebit.ToString("N2"), r.PeriodCredit.ToString("N2"), r.ClosingDebit.ToString("N2"), r.ClosingCredit.ToString("N2") }).ToList(),
                     new List<string> { "", "الإجمالي", SumOpeningDebit.ToString("N2"), SumOpeningCredit.ToString("N2"), SumPeriodDebit.ToString("N2"), SumPeriodCredit.ToString("N2"), SumClosingDebit.ToString("N2"), SumClosingCredit.ToString("N2") }),
-                2 => ("قائمة الدخل", "IncomeStatement", $"الفترة: {FromDate:yyyy/MM/dd} إلى {ToDate:yyyy/MM/dd}",
+                2 => ("قائمة الدخل", "IncomeStatement", ReportExporter.FormatPeriod(FromDate, ToDate),
                     new List<ExportColumn> { new() { Header = "البند", Weight = 0.9 }, new() { Header = "الحساب", Weight = 2.2 }, new() { Header = "المبلغ", IsNumeric = true, Weight = 1.2 } },
                     RevenueLines.Select(x => (IReadOnlyList<string>)new[] { "إيراد", x.AccountName, x.Amount.ToString("N2") })
                         .Concat(ExpenseLines.Select(x => (IReadOnlyList<string>)new[] { "مصروف", x.AccountName, x.Amount.ToString("N2") })).ToList(),
                     new List<string> { "صافي الدخل", $"الإيرادات {TotalRevenues:N2} - المصروفات {TotalExpenses:N2}", NetIncome.ToString("N2") }),
-                3 => ("الميزانية العمومية", "BalanceSheet", $"كما في تاريخ: {AsOfDate:yyyy/MM/dd}",
+                3 => ("الميزانية العمومية", "BalanceSheet", AsOfDate != null ? $"كما في تاريخ: {ReportExporter.Ltr(AsOfDate.Value.ToString("yyyy/MM/dd"))}" : "الميزانية العمومية",
                     new List<ExportColumn> { new() { Header = "الجانب", Weight = 1.0 }, new() { Header = "الحساب", Weight = 2.2 }, new() { Header = "المبلغ", IsNumeric = true, Weight = 1.2 } },
                     AssetLines.Select(x => (IReadOnlyList<string>)new[] { "الأصول", x.AccountName, x.Amount.ToString("N2") })
                         .Concat(LiabilityAndEquityLines.Select(x => (IReadOnlyList<string>)new[] { "الخصوم وحقوق الملكية", x.AccountName, x.Amount.ToString("N2") })).ToList(),
                     new List<string> { "الإجمالي", $"الأصول: {TotalAssets:N2}", $"الخصوم+الملكية: {(TotalLiabilities + TotalEquity):N2}" }),
-                _ => ($"كشف حساب: {SelectedAccount?.DisplayName ?? "-"}", "AccountStatement", $"الفترة: {FromDate:yyyy/MM/dd} إلى {ToDate:yyyy/MM/dd}",
+                _ => ($"كشف حساب: {SelectedAccount?.DisplayName ?? "-"}", "AccountStatement", ReportExporter.FormatPeriod(FromDate, ToDate),
                     new List<ExportColumn> { new() { Header = "التاريخ" }, new() { Header = "الرقم" }, new() { Header = "النوع" }, new() { Header = "البيان", Weight = 2 }, new() { Header = "مدين", IsNumeric = true }, new() { Header = "دائن", IsNumeric = true }, new() { Header = "الرصيد", IsNumeric = true } },
                     AccountStatementLines.Select(r => (IReadOnlyList<string>)new[] { r.EntryDate.ToString("yyyy/MM/dd"), r.DocumentNumber, r.DocumentType, r.Description, r.Debit.ToString("N2"), r.Credit.ToString("N2"), r.RunningBalance.ToString("N2") }).ToList(),
                     new List<string> { "", "", "", "الإجمالي", StatementTotalDebit.ToString("N2"), StatementTotalCredit.ToString("N2"), StatementEndingBalance.ToString("N2") })
             };
         }
 
-        private void ExportExcel()
+        private async Task ExportExcelAsync()
         {
             try
             {
                 var d = BuildExportData();
                 if (d.rows.Count == 0) { _msg.Show("اعرض التقرير أولاً قبل التصدير.", "التقارير المالية", MessageType.Information); return; }
-                var path = ReportExporter.ExportToExcel(d.title, d.file, d.cols, d.rows, d.summary, d.sub);
+                CompanySetting? comp = null;
+                try { comp = await _settings.GetCompanyAsync(); } catch { }
+                var path = ReportExporter.ExportToExcel(d.title, d.file, d.cols, d.rows, d.summary, d.sub, comp);
                 if (path != null) _msg.Show($"تم تصدير التقرير إلى Excel بنجاح:\n{path}", "التقارير المالية", MessageType.Success);
             }
             catch (Exception ex) { _msg.Show("تعذر التصدير.", "التقارير المالية", MessageType.Error, details: ex.GetBaseException().Message); }

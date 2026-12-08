@@ -36,7 +36,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             PreviousPageCommand = new RelayCommand(() => { if (_page > 1) { _page--; ApplyPage(); } });
             NextPageCommand = new RelayCommand(() => { if (_page * PageSize < _allInvoices.Count) { _page++; ApplyPage(); } });
             CloseCommand = new RelayCommand(() => CloseRequested?.Invoke());
-            ExportExcelCommand = new RelayCommand(ExportExcel);
+            ExportExcelCommand = new AsyncRelayCommand(ExportExcelAsync);
             ExportPdfCommand = new AsyncRelayCommand(ExportPdfAsync);
             PrintCommand = new AsyncRelayCommand(PrintAsync);
 
@@ -54,7 +54,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         public IRelayCommand PreviousPageCommand { get; }
         public IRelayCommand NextPageCommand { get; }
         public IRelayCommand CloseCommand { get; }
-        public IRelayCommand ExportExcelCommand { get; }
+        public IAsyncRelayCommand ExportExcelCommand { get; }
         public IAsyncRelayCommand ExportPdfCommand { get; }
         public IAsyncRelayCommand PrintCommand { get; }
 
@@ -218,13 +218,15 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             };
         }
 
-        private void ExportExcel()
+        private async Task ExportExcelAsync()
         {
             try
             {
                 var d = BuildExportData();
                 if (d.rows.Count == 0) { _msg.Show("لا توجد بيانات للتصدير.", Title, MessageType.Information); return; }
-                var path = ReportExporter.ExportToExcel(d.title, d.file, d.cols, d.rows, d.summary, $"الفترة: {FromDate:yyyy/MM/dd} إلى {ToDate:yyyy/MM/dd}");
+                CompanySetting? comp = null;
+                try { comp = await _settings.GetCompanyAsync(); } catch { }
+                var path = ReportExporter.ExportToExcel(d.title, d.file, d.cols, d.rows, d.summary, ReportExporter.FormatPeriod(FromDate, ToDate), comp);
                 if (path != null) _msg.Show($"تم تصدير التقرير إلى Excel بنجاح:\n{path}", Title, MessageType.Success);
             }
             catch (Exception ex) { Fail(ex); }
@@ -238,7 +240,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 if (d.rows.Count == 0) { _msg.Show("لا توجد بيانات للتصدير.", Title, MessageType.Information); return; }
                 CompanySetting? comp = null;
                 try { comp = await _settings.GetCompanyAsync(); } catch { }
-                var path = ReportExporter.ExportToPdfFile(comp, d.title, d.file, $"الفترة: {FromDate:yyyy/MM/dd} إلى {ToDate:yyyy/MM/dd}", d.cols, d.rows, d.summary);
+                var path = ReportExporter.ExportToPdfFile(comp, d.title, d.file, ReportExporter.FormatPeriod(FromDate, ToDate), d.cols, d.rows, d.summary);
                 if (path != null) _msg.Show($"تم تصدير التقرير إلى PDF بنجاح:\n{path}", Title, MessageType.Success);
             }
             catch (Exception ex) { Fail(ex); }
@@ -252,7 +254,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 if (d.rows.Count == 0) { _msg.Show("لا توجد بيانات للطباعة.", Title, MessageType.Information); return; }
                 CompanySetting? comp = null;
                 try { comp = await _settings.GetCompanyAsync(); } catch { }
-                ReportExporter.PrintReport(comp, d.title, $"الفترة: {FromDate:yyyy/MM/dd} إلى {ToDate:yyyy/MM/dd}", d.cols, d.rows, d.summary);
+                ReportExporter.PrintReport(comp, d.title, ReportExporter.FormatPeriod(FromDate, ToDate), d.cols, d.rows, d.summary);
             }
             catch (Exception ex) { Fail(ex); }
         }
