@@ -608,6 +608,13 @@ namespace KATASystem_1_0.ViewModel
         public bool CanSeeDatabase => CanOpenModule("Database");
         public bool CanSeeBackup => CanOpenModule("Backup");
 
+        private static Core.Services.ICurrentUser? CurUser =>
+            App.Services?.GetService(typeof(Core.Services.ICurrentUser)) as Core.Services.ICurrentUser;
+
+        public string CurrentUserName => string.IsNullOrWhiteSpace(CurUser?.UserName) ? "المستخدم" : CurUser!.UserName!;
+        public string CurrentUserInitial => CurrentUserName.Trim().Length > 0 ? CurrentUserName.Trim()[0].ToString().ToUpperInvariant() : "U";
+        public string CurrentUserRoleLabel => CurUser?.Id != null ? "مستخدم متصل" : "جلسة محلية";
+
         /// <summary>يُستدعى بعد تغيير صلاحيات المستخدم الحالي لتحديث ظهور القوائم</summary>
         public void RefreshPermissionVisibility()
         {

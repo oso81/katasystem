@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
+using KATASystem_1_0.Helpers;
 using KATASystem_1_0.Views.Services;
 using KATASystem_1_0.ViewModel;
 
@@ -72,6 +73,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             NextCommand = new AsyncRelayCommand(() => GoAsync(1, false));
             PreviousCommand = new AsyncRelayCommand(() => GoAsync(-1, false));
             SearchCommand = new AsyncRelayCommand(SearchAsync);
+            PrintCommand = new AsyncRelayCommand(PrintA4Async);
             ViewJournalEntryCommand = new AsyncRelayCommand(ViewJournalAsync);
             AddByBarcodeCommand = new RelayCommand(AddByBarcode);
             AddPickedItemCommand = new RelayCommand(AddPicked);
@@ -96,6 +98,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         public IAsyncRelayCommand NextCommand { get; }
         public IAsyncRelayCommand PreviousCommand { get; }
         public IAsyncRelayCommand SearchCommand { get; }
+        public IAsyncRelayCommand PrintCommand { get; }
         public IAsyncRelayCommand ViewJournalEntryCommand { get; }
         public IRelayCommand AddByBarcodeCommand { get; }
         public IRelayCommand AddPickedItemCommand { get; }
@@ -438,6 +441,30 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 var lines = string.Join("\n", je.Lines.Select(l =>
                     $"{l.Account.AccountNumber} {l.Account.Name}: مدين {l.DebitLocal:N3} | دائن {l.CreditLocal:N3}"));
                 _msg.Show($"القيد {je.DocumentNumber} بتاريخ {je.EntryDate:yyyy/MM/dd}\n{lines}\nالإجمالي: {je.TotalDebit:N3}", "القيد المحاسبي", MessageType.Information);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
+
+        private async Task PrintA4Async()
+        {
+            try
+            {
+                if (InvoiceItems.Count == 0) { _msg.Show("لا توجد أصناف في الفاتورة للطباعة.", ScreenTitle, MessageType.Information); return; }
+                CompanySetting? comp = null;
+                if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                    try { comp = await st.GetCompanyAsync(); } catch { }
+
+                var lines = InvoiceItems.Select(r => new PrintableInvoiceLine
+                {
+                    ItemName = r.ItemName, UnitName = r.UnitName, Quantity = r.OrderedQuantity,
+                    UnitPrice = r.UnitPrice, Discount = r.Discount, Tax = r.Tax, LineTotal = r.LineTotal
+                }).ToList();
+
+                DocumentPrinter.PrintInvoiceA4(
+                    comp, ScreenTitle, InvoiceNumber, InvoiceDate ?? DateTime.Today,
+                    "العميل", SelectedCustomer?.Name ?? "عميل نقدي",
+                    SelectedWarehouse?.Name ?? "-", SelectedPaymentMethod, SelectedStatus, Notes,
+                    lines, SubtotalBeforeDiscount, TotalDiscount, TotalTax, GrandTotal, PaidAmount, RemainingAmount);
             }
             catch (Exception ex) { Fail(ex); }
         }

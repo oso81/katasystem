@@ -78,7 +78,7 @@ namespace KATASystem_1_0.ViewModel
         public void Open_Procurement_Reports()
         {
             // شاشة التقارير لا تحتاج شريط الإجراءات العلوي
-            NavigateTo(new UC_Procurement_Reports_VM(), "تقارير المشتريات", showActionToolbar: false);
+            NavigateTo(App.Services.GetRequiredService<UC_Procurement_Reports_VM>(), "تقارير المشتريات", showActionToolbar: false);
         }
     }
 }

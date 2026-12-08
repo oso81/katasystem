@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
+using KATASystem_1_0.Helpers;
 using KATASystem_1_0.Views.Services;
 
 namespace KATASystem_1_0.ViewModel.Accounting_VM
@@ -60,6 +61,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             NextCommand = new AsyncRelayCommand(() => GoAsync(1, false));
             PreviousCommand = new AsyncRelayCommand(() => GoAsync(-1, false));
             SearchCommand = new AsyncRelayCommand(SearchAsync);
+            PrintCommand = new AsyncRelayCommand(PrintA4Async);
             ViewJournalEntryCommand = new AsyncRelayCommand(() => ViewJournalAsync(false));
             ViewReversalJournalCommand = new AsyncRelayCommand(() => ViewJournalAsync(true));
             ReverseCommand = new AsyncRelayCommand(ReverseAsync);
@@ -86,6 +88,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         public IAsyncRelayCommand NextCommand { get; }
         public IAsyncRelayCommand PreviousCommand { get; }
         public IAsyncRelayCommand SearchCommand { get; }
+        public IAsyncRelayCommand PrintCommand { get; }
         public IAsyncRelayCommand ViewJournalEntryCommand { get; }
         public IAsyncRelayCommand ViewReversalJournalCommand { get; }
         public IAsyncRelayCommand ReverseCommand { get; }
@@ -151,6 +154,24 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         }
 
         private VoucherType Type => IsReceipt ? VoucherType.Receipt : VoucherType.Payment;
+
+        private async Task PrintA4Async()
+        {
+            try
+            {
+                if (Amount <= 0) { _msg.Show("أدخل مبلغ السند قبل الطباعة.", TypeTitle, MessageType.Information); return; }
+                CompanySetting? comp = null;
+                if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                    try { comp = await st.GetCompanyAsync(); } catch { }
+
+                DocumentPrinter.PrintVoucherA4(
+                    comp, TypeTitle, VoucherNumber, VoucherDate ?? DateTime.Today,
+                    SelectedParty?.Name ?? "-", SelectedCashBox?.Name ?? "-",
+                    SelectedPaymentMethod, Amount, SelectedCurrency?.DisplayName ?? string.Empty,
+                    ReceiverName, Notes, Remarks);
+            }
+            catch (Exception ex) { Fail(ex); }
+        }
 
         private void Fail(Exception ex)
         {

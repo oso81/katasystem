@@ -76,6 +76,10 @@
                     <TextBlock Text="كشف الحساب، ميزان المراجعة، قائمة الدخل والميزانية العمومية" Style="{StaticResource KataMutedText}" FontSize="12"/>
                 </StackPanel>
             </StackPanel>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                <Button Content="تصدير Excel" Style="{StaticResource KataLightButton}" Height="34" Padding="12,0" Margin="0,0,8,0" Command="{Binding ExportExcelCommand}"/>
+                <Button Content="تصدير PDF / طباعة" Style="{StaticResource KataPrimaryButton}" Height="34" Padding="12,0" Command="{Binding ExportPdfCommand}"/>
+            </StackPanel>
         </DockPanel>
 
         <!-- التبويبات -->

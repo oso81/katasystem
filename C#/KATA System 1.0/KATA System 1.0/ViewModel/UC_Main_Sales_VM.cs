@@ -85,7 +85,7 @@ namespace KATASystem_1_0.ViewModel
 
         public void Open_SalesReports()
         {
-            NavigateTo(new UC_Sales_Reports_VM(), "تقارير المبيعات", showActionToolbar: false);
+            NavigateTo(App.Services.GetRequiredService<UC_Sales_Reports_VM>(), "تقارير المبيعات", showActionToolbar: false);
         }
     }
 }

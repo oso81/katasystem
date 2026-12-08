@@ -104,7 +104,7 @@ namespace KATASystem_1_0.ViewModel
 
         public void Open_Warehous_Reports()
         {
-            NavigateTo(new UC_Warehous_Reports_VM(), "تقارير المخزن", showActionToolbar: false);
+            NavigateTo(App.Services.GetRequiredService<UC_Warehous_Reports_VM>(), "تقارير المخزن", showActionToolbar: false);
         }
     }
 }

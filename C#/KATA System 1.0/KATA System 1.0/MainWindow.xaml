@@ -513,7 +513,7 @@
                                         CornerRadius="15"
                                         Background="{DynamicResource AccentBrush}"
                                         Margin="0,0,9,0">
-                                    <TextBlock Text="U"
+                                    <TextBlock Text="{Binding CurrentUserInitial, FallbackValue='U'}"
                                                Foreground="#FFFFFF"
                                                FontSize="13"
                                                FontWeight="Bold"
@@ -522,11 +522,11 @@
                                 </Border>
 
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="المستخدم"
+                                    <TextBlock Text="{Binding CurrentUserName, FallbackValue='المستخدم'}"
                                                Foreground="#FFFFFF"
                                                FontSize="12.5"
                                                FontWeight="SemiBold"/>
-                                    <TextBlock Text="مدير النظام"
+                                    <TextBlock Text="{Binding CurrentUserRoleLabel, FallbackValue='مستخدم متصل'}"
                                                Foreground="#94A3B8"
                                                FontSize="10"/>
                                 </StackPanel>

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
 using KATASystem_1_0.Core.Services;
+using KATASystem_1_0.Helpers;
 using KATASystem_1_0.Views.Services;
 
 namespace KATASystem_1_0.ViewModel.Accounting_VM
@@ -116,6 +117,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             NextCommand = new AsyncRelayCommand(() => GoAsync(1, false));
             PreviousCommand = new AsyncRelayCommand(() => GoAsync(-1, false));
             SearchCommand = new AsyncRelayCommand(SearchAsync);
+            PrintCommand = new AsyncRelayCommand(PrintA4Async);
             PreviewJournalCommand = new RelayCommand(Preview);
             LoadFromRecurringCommand = new RelayCommand(() => _msg.Show("القيود الدورية لم تُبنَ بعد. حدد «قيد دوري» للعلم فقط.", Title, MessageType.Information));
             JournalLines.CollectionChanged += (_, e) =>
@@ -137,6 +139,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         public IAsyncRelayCommand NextCommand { get; }
         public IAsyncRelayCommand PreviousCommand { get; }
         public IAsyncRelayCommand SearchCommand { get; }
+        public IAsyncRelayCommand PrintCommand { get; }
         public IRelayCommand PreviewJournalCommand { get; }
         public IRelayCommand LoadFromRecurringCommand { get; }
 
@@ -170,6 +173,29 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             TotalCredit = MoneyMath.RoundAmount(JournalLines.Sum(l => l.LocalCredit));
             BalanceDifference = MoneyMath.RoundAmount(TotalDebit - TotalCredit);
             IsBalanced = TotalDebit > 0 && BalanceDifference == 0;
+        }
+
+        private async Task PrintA4Async()
+        {
+            try
+            {
+                var active = JournalLines.Where(l => !string.IsNullOrWhiteSpace(l.AccountCode) || l.LocalDebit > 0 || l.LocalCredit > 0).ToList();
+                if (active.Count == 0) { _msg.Show("لا توجد سطور في القيد للطباعة.", Title, MessageType.Information); return; }
+                CompanySetting? comp = null;
+                if (App.Services?.GetService(typeof(ISettingsService)) is ISettingsService st)
+                    try { comp = await st.GetCompanyAsync(); } catch { }
+
+                var lines = active.Select(l => new PrintableJournalLine
+                {
+                    AccountNumber = l.AccountCode, AccountName = l.AccountName,
+                    Debit = l.LocalDebit, Credit = l.LocalCredit, Description = l.LineDescription
+                }).ToList();
+
+                DocumentPrinter.PrintJournalA4(
+                    comp, EntryNumber, EntryDate ?? DateTime.Today, ReferenceNumber,
+                    Description, IsPosted ? "مرحل" : "غير مرحل (مسودة)", lines, TotalDebit, TotalCredit);
+            }
+            catch (Exception ex) { Fail(ex); }
         }
 
         private void Fail(Exception ex)

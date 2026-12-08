@@ -77,7 +77,10 @@
                 </StackPanel>
             </StackPanel>
 
-            <Button DockPanel.Dock="Right" Command="{Binding CloseCommand}" Width="38" Height="38" MinWidth="38" Padding="0" Background="{DynamicResource DangerLightBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Cursor="Hand" ToolTip="إغلاق التقرير">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                <Button Content="تصدير Excel" Style="{StaticResource KataLightButton}" Height="36" Padding="12,0" Margin="0,0,8,0" Command="{Binding ExportExcelCommand}"/>
+                <Button Content="تصدير PDF" Style="{StaticResource KataPrimaryButton}" Height="36" Padding="12,0" Margin="0,0,10,0" Command="{Binding ExportPdfCommand}"/>
+                <Button Command="{Binding CloseCommand}" Width="38" Height="38" MinWidth="38" Padding="0" Background="{DynamicResource DangerLightBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Cursor="Hand" ToolTip="إغلاق التقرير">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="CloseBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8">
@@ -91,7 +94,8 @@
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Button.Template>
-            </Button>
+                </Button>
+            </StackPanel>
         </DockPanel>
 
         <!-- التبويبات الثلاثة -->
