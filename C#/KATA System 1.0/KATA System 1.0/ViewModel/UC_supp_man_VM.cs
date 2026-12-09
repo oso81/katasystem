@@ -32,7 +32,7 @@ namespace KATASystem_1_0.ViewModel
         public string Status { get; set; } = "نشط";
         public string Notes { get; set; } = string.Empty;
         public decimal Balance { get; set; }
-        public string BalanceText => Balance > 0 ? $"{Balance:N2} له" : Balance < 0 ? $"{-Balance:N2} عليه" : "0.00";
+        public string BalanceText => Balance > 0 ? $"{AmountFormat.Format(Balance)} له" : Balance < 0 ? $"{AmountFormat.Format(-Balance)} عليه" : AmountFormat.Format(0m);
         [ObservableProperty] private bool _isSelected;
         [ObservableProperty] private bool _isExpanded;
         public ObservableCollection<SupplierInvoiceRow> Invoices { get; } = new();
@@ -297,9 +297,9 @@ namespace KATASystem_1_0.ViewModel
             };
             var rows = Suppliers.Select((s, i) => (IReadOnlyList<string>)new[]
             {
-                (i + 1).ToString(), s.Name, s.Phone, s.AccountNumber ?? "-", s.Status, s.Balance.ToString("N2"), s.Notes
+                (i + 1).ToString(), s.Name, s.Phone, s.AccountNumber ?? "-", s.Status, s.Balance.ToAmountString(), s.Notes
             }).ToList();
-            var sum = new[] { "", $"الإجمالي ({Suppliers.Count} مورد)", "", "", "", Suppliers.Sum(s => s.Balance).ToString("N2"), "" };
+            var sum = new[] { "", $"الإجمالي ({Suppliers.Count} مورد)", "", "", "", Suppliers.Sum(s => s.Balance).ToAmountString(), "" };
             return (cols, rows, sum);
         }
 

@@ -254,7 +254,7 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             var rows = Items.Select(r => (IReadOnlyList<string>)new[]
             {
                 r.RowNumber.ToString(), r.ItemCode, r.Barcode, r.ItemName, r.UnitName,
-                r.PurchasePrice.ToString("N2"), r.SalePrice.ToString("N2"), r.AvailableQuantity.ToString("N2"), r.Status
+                r.PurchasePrice.ToAmountString(), r.SalePrice.ToAmountString(), r.AvailableQuantity.ToString("N2"), r.Status
             }).ToList();
             var sum = new[] { "", "", "", $"الإجمالي ({Items.Count} صنف)", "", "", "", Items.Sum(r => r.AvailableQuantity).ToString("N2"), "" };
             return (cols, rows, sum);

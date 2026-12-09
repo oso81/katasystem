@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
@@ -201,20 +201,20 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             {
                 1 => ("المبيعات حسب العميل", "SalesByCustomer",
                     new List<ExportColumn> { new() { Header = "العميل", Weight = 2 }, new() { Header = "عدد الفواتير", IsNumeric = true }, new() { Header = "إجمالي المبيعات", IsNumeric = true, Weight = 1.3 } },
-                    SalesByCustomerReport.Select(r => (IReadOnlyList<string>)new[] { r.CustomerName, r.InvoicesCount.ToString(), r.TotalSales.ToString("N2") }).ToList(),
-                    new List<string> { "الإجمالي الكلي", TotalCustomerInvoicesCount.ToString(), TotalCustomerSalesAmount.ToString("N2") }),
+                    SalesByCustomerReport.Select(r => (IReadOnlyList<string>)new[] { r.CustomerName, r.InvoicesCount.ToString(), r.TotalSales.ToAmountString() }).ToList(),
+                    new List<string> { "الإجمالي الكلي", TotalCustomerInvoicesCount.ToString(), TotalCustomerSalesAmount.ToAmountString() }),
                 2 => ("المبيعات حسب الفترة", "SalesByPeriod",
                     new List<ExportColumn> { new() { Header = "الفترة", Weight = 1.5 }, new() { Header = "إجمالي المبيعات", IsNumeric = true, Weight = 1.5 } },
-                    PeriodTrendPoints.Select(p => (IReadOnlyList<string>)new[] { p.PeriodLabel, p.Value.ToString("N2") }).ToList(),
-                    new List<string> { $"الإجمالي ({PeriodInvoicesCount} فاتورة)", PeriodTotalSales.ToString("N2") }),
+                    PeriodTrendPoints.Select(p => (IReadOnlyList<string>)new[] { p.PeriodLabel, p.Value.ToAmountString() }).ToList(),
+                    new List<string> { $"الإجمالي ({PeriodInvoicesCount} فاتورة)", PeriodTotalSales.ToAmountString() }),
                 3 => ("حركة حساب العملاء", "CustomerStatements",
                     new List<ExportColumn> { new() { Header = "#", Weight = 0.5 }, new() { Header = "العميل", Weight = 1.8 }, new() { Header = "أول المدة", IsNumeric = true }, new() { Header = "المبيعات", IsNumeric = true }, new() { Header = "المرتجعات", IsNumeric = true }, new() { Header = "سندات القبض", IsNumeric = true }, new() { Header = "آخر المدة", IsNumeric = true } },
-                    CustomerStatementsReport.Select(r => (IReadOnlyList<string>)new[] { r.RowNumber.ToString(), r.CustomerName, r.OpeningBalance.ToString("N2"), r.TotalSales.ToString("N2"), r.SalesReturns.ToString("N2"), r.ReceiptVouchers.ToString("N2"), r.ClosingBalance.ToString("N2") }).ToList(),
-                    new List<string> { "", "الإجمالي", TotalOpeningBalance.ToString("N2"), TotalStatementSales.ToString("N2"), TotalStatementReturns.ToString("N2"), TotalReceiptVouchers.ToString("N2"), TotalClosingBalance.ToString("N2") }),
+                    CustomerStatementsReport.Select(r => (IReadOnlyList<string>)new[] { r.RowNumber.ToString(), r.CustomerName, r.OpeningBalance.ToAmountString(), r.TotalSales.ToAmountString(), r.SalesReturns.ToAmountString(), r.ReceiptVouchers.ToAmountString(), r.ClosingBalance.ToAmountString() }).ToList(),
+                    new List<string> { "", "الإجمالي", TotalOpeningBalance.ToAmountString(), TotalStatementSales.ToAmountString(), TotalStatementReturns.ToAmountString(), TotalReceiptVouchers.ToAmountString(), TotalClosingBalance.ToAmountString() }),
                 _ => ("تقرير فواتير المبيعات", "SalesInvoices",
                     new List<ExportColumn> { new() { Header = "#", Weight = 0.5 }, new() { Header = "رقم الفاتورة", Weight = 1.2 }, new() { Header = "التاريخ" }, new() { Header = "العميل", Weight = 1.8 }, new() { Header = "الإجمالي", IsNumeric = true }, new() { Header = "المدفوع", IsNumeric = true }, new() { Header = "المتبقي", IsNumeric = true }, new() { Header = "الحالة" } },
-                    _allInvoices.Select(r => (IReadOnlyList<string>)new[] { r.RowNumber.ToString(), r.InvoiceNumber, r.InvoiceDate.ToString("yyyy/MM/dd"), r.CustomerName, r.TotalAmount.ToString("N2"), r.PaidAmount.ToString("N2"), r.RemainingAmount.ToString("N2"), r.Status }).ToList(),
-                    new List<string> { "", "الإجمالي", "", $"{TotalInvoicesCount} فاتورة", TotalSalesAmount.ToString("N2"), TotalCollectedAmount.ToString("N2"), TotalRemainingAmount.ToString("N2"), "" })
+                    _allInvoices.Select(r => (IReadOnlyList<string>)new[] { r.RowNumber.ToString(), r.InvoiceNumber, r.InvoiceDate.ToString("yyyy/MM/dd"), r.CustomerName, r.TotalAmount.ToAmountString(), r.PaidAmount.ToAmountString(), r.RemainingAmount.ToAmountString(), r.Status }).ToList(),
+                    new List<string> { "", "الإجمالي", "", $"{TotalInvoicesCount} فاتورة", TotalSalesAmount.ToAmountString(), TotalCollectedAmount.ToAmountString(), TotalRemainingAmount.ToAmountString(), "" })
             };
         }
 

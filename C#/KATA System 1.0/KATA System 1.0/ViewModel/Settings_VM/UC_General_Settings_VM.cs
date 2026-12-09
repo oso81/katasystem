@@ -48,6 +48,7 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
         private CompanySetting _company = new();
         private int _savedFontSize = ThemeManager.DefaultFontSize;
         private bool _savedCompactSidebar;
+        private bool _savedShowDecimalPlaces;
         private bool _suppressCompactSidebarPreview;
 
         public UC_General_Settings_VM(ISettingsService settings, IMessageService msg)
@@ -129,6 +130,7 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
         // ===== المظهر =====
         [ObservableProperty] private int _selectedFontSize = ThemeManager.DefaultFontSize;
         [ObservableProperty] private bool _compactSidebar;
+        [ObservableProperty] private bool _showDecimalPlaces;
 
         partial void OnSelectedFontSizeChanged(int value)
         {
@@ -139,6 +141,12 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
         {
             if (_suppressCompactSidebarPreview) return;
             ThemeManager.ApplyCompactSidebar(value);
+        }
+
+        partial void OnShowDecimalPlacesChanged(bool value)
+        {
+            if (_suppressCompactSidebarPreview) return;
+            AmountFormat.ShowDecimals = value;
         }
 
         [ObservableProperty] private int _selectedTabIndex;
@@ -212,6 +220,7 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
                 ResetNumberingYearly = B(g, GeneralSettingKeys.ResetNumberingYearly, false);
 
                 _savedCompactSidebar = B(g, GeneralSettingKeys.CompactSidebar, false);
+                _savedShowDecimalPlaces = B(g, GeneralSettingKeys.ShowDecimalPlaces, false);
                 _savedFontSize = g.TryGetValue(GeneralSettingKeys.FontSize, out var fs) && int.TryParse(fs, out var f)
                     ? ThemeManager.ClampFontSize(f)
                     : ThemeManager.DefaultFontSize;
@@ -221,6 +230,7 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
                 try
                 {
                     CompactSidebar = _savedCompactSidebar;
+                    ShowDecimalPlaces = _savedShowDecimalPlaces;
                 }
                 finally
                 {
@@ -229,6 +239,7 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
 
                 SelectedFontSize = _savedFontSize;
                 ThemeManager.ApplyFontSize(_savedFontSize);
+                AmountFormat.ShowDecimals = _savedShowDecimalPlaces;
 
                 NumberingRules.Clear();
                 foreach (var s in await _settings.GetSequencesAsync())
@@ -292,12 +303,17 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
                     [GeneralSettingKeys.ResetNumberingYearly] = ResetNumberingYearly.ToString(),
                     [GeneralSettingKeys.FontSize] = fontSizeToSave.ToString(),
                     [GeneralSettingKeys.CompactSidebar] = CompactSidebar.ToString(),
+                    [GeneralSettingKeys.ShowDecimalPlaces] = ShowDecimalPlaces.ToString(),
                 });
 
                 _savedFontSize = fontSizeToSave;
                 _savedCompactSidebar = CompactSidebar;
+                _savedShowDecimalPlaces = ShowDecimalPlaces;
                 ThemeManager.ApplyFontSize(fontSizeToSave);
                 ThemeManager.ApplyCompactSidebar(CompactSidebar);
+                AmountFormat.ShowDecimals = ShowDecimalPlaces;
+                Helpers.AmountDisplay.RefreshOpenWindows();
+                DataChangeHub.Publish(null);
 
                 _msg.Show("تم حفظ الإعدادات بنجاح.", "الإعدادات العامة", MessageType.Success);
                 await LoadAsync();
@@ -321,6 +337,7 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
             ThemeManager.ApplyTheme(_company.IsDarkMode);
             ThemeManager.ApplyFontSize(_savedFontSize);
             ThemeManager.ApplyCompactSidebar(_savedCompactSidebar);
+            AmountFormat.ShowDecimals = _savedShowDecimalPlaces;
             await LoadAsync();
         }
 

@@ -6,6 +6,7 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using KATASystem_1_0.Core.Models;
+using KATASystem_1_0.Core.Services;
 using Microsoft.Win32;
 
 namespace KATASystem_1_0.Helpers
@@ -59,7 +60,7 @@ namespace KATASystem_1_0.Helpers
         private static readonly Brush DangerBg = new SolidColorBrush(Color.FromRgb(254, 226, 226));
         private static readonly Brush DangerFg = new SolidColorBrush(Color.FromRgb(185, 28, 28));
 
-        private static string Fmt(decimal v) => v.ToString("N2", CultureInfo.InvariantCulture);
+        private static string Fmt(decimal v) => AmountFormat.Format(v);
 
         private static string EnglishDocTitle(string arabicTitle)
         {

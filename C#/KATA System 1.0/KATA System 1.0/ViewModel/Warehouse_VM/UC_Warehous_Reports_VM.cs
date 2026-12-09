@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KATASystem_1_0.Core.Models;
@@ -235,7 +235,7 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             {
                 1 => ($"حركة الصنف: {SelectedMovementItem?.Name ?? "-"}", "ItemMovementCard",
                     new List<ExportColumn> { new() { Header = "#", Weight = 0.5 }, new() { Header = "التاريخ" }, new() { Header = "نوع الحركة", Weight = 1.2 }, new() { Header = "رقم السند" }, new() { Header = "المستودع" }, new() { Header = "وارد", IsNumeric = true }, new() { Header = "منصرف", IsNumeric = true }, new() { Header = "الرصيد", IsNumeric = true } },
-                    _allMovements.Select(r => (IReadOnlyList<string>)new[] { r.RowNumber.ToString(), r.MovementDate.ToString("yyyy/MM/dd"), r.MovementType, r.ReferenceNumber, r.WarehouseName, r.QuantityIn.ToString("N2"), r.QuantityOut.ToString("N2"), r.RunningBalance.ToString("N2") }).ToList(),
+                    _allMovements.Select(r => (IReadOnlyList<string>)new[] { r.RowNumber.ToString(), r.MovementDate.ToString("yyyy/MM/dd"), r.MovementType, r.ReferenceNumber, r.WarehouseName, r.QuantityIn.ToString("N2"), r.QuantityOut.ToString("N2"), r.RunningBalance.ToAmountString() }).ToList(),
                     new List<string> { "", "الإجمالي", "", "", "", TotalInQuantity.ToString("N2"), TotalOutQuantity.ToString("N2"), FinalBalanceQuantity.ToString("N2") }),
                 2 => ("تقرير الصلاحية وتاريخ الانتهاء", "StockExpiry",
                     new List<ExportColumn> { new() { Header = "#", Weight = 0.5 }, new() { Header = "الصنف", Weight = 1.8 }, new() { Header = "المستودع" }, new() { Header = "الكمية", IsNumeric = true }, new() { Header = "تاريخ الإنتاج" }, new() { Header = "تاريخ الانتهاء" }, new() { Header = "الأيام المتبقية", IsNumeric = true }, new() { Header = "الحالة" } },
@@ -243,8 +243,8 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
                     null),
                 _ => ("أرصدة وتقييم المخزون", "StockValuation",
                     new List<ExportColumn> { new() { Header = "#", Weight = 0.5 }, new() { Header = "الصنف", Weight = 1.8 }, new() { Header = "التصنيف" }, new() { Header = "الوحدة" }, new() { Header = "الكمية", IsNumeric = true }, new() { Header = "متوسط التكلفة", IsNumeric = true }, new() { Header = "إجمالي القيمة", IsNumeric = true }, new() { Header = "الحالة" } },
-                    _allValuation.Select(r => (IReadOnlyList<string>)new[] { r.RowNumber.ToString(), r.ItemName, r.CategoryName, r.UnitName, r.Quantity.ToString("N2"), r.UnitCost.ToString("N2"), r.TotalValue.ToString("N2"), r.Status }).ToList(),
-                    new List<string> { "", "الإجمالي", $"{TotalItemsCount} صنف", "", TotalStockQuantity.ToString("N2"), "", TotalInventoryValue.ToString("N2"), $"تحت الحد: {LowStockCount}" })
+                    _allValuation.Select(r => (IReadOnlyList<string>)new[] { r.RowNumber.ToString(), r.ItemName, r.CategoryName, r.UnitName, r.Quantity.ToString("N2"), r.UnitCost.ToAmountString(), r.TotalValue.ToAmountString(), r.Status }).ToList(),
+                    new List<string> { "", "الإجمالي", $"{TotalItemsCount} صنف", "", TotalStockQuantity.ToString("N2"), "", TotalInventoryValue.ToAmountString(), $"تحت الحد: {LowStockCount}" })
             };
         }
 

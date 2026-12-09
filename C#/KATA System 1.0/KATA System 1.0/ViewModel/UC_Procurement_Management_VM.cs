@@ -243,14 +243,14 @@ namespace KATASystem_1_0.ViewModel
             var rows = Invoices.Select((r, i) => (IReadOnlyList<string>)new[]
             {
                 (i + 1).ToString(), r.InvoiceNumber, r.InvoiceDate.ToString("yyyy/MM/dd"),
-                r.SupplierName, r.TotalAmount.ToString("N2"), r.PaidAmount.ToString("N2"), r.RemainingAmount.ToString("N2"), r.Status
+                r.SupplierName, r.TotalAmount.ToAmountString(), r.PaidAmount.ToAmountString(), r.RemainingAmount.ToAmountString(), r.Status
             }).ToList();
             var sum = new[]
             {
                 "", "", "", $"الإجمالي ({Invoices.Count} فاتورة)",
-                Invoices.Sum(r => r.TotalAmount).ToString("N2"),
-                Invoices.Sum(r => r.PaidAmount).ToString("N2"),
-                Invoices.Sum(r => r.RemainingAmount).ToString("N2"), ""
+                Invoices.Sum(r => r.TotalAmount).ToAmountString(),
+                Invoices.Sum(r => r.PaidAmount).ToAmountString(),
+                Invoices.Sum(r => r.RemainingAmount).ToAmountString(), ""
             };
             return (cols, rows, sum);
         }

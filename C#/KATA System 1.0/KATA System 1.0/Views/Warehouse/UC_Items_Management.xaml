@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="KATASystem_1_0.Views.Warehouse.UC_Items_Management"
+<UserControl x:Class="KATASystem_1_0.Views.Warehouse.UC_Items_Management"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -204,8 +204,8 @@
                         <DataGridTextColumn Header="الباركود" Binding="{Binding Barcode}" Width="140" ElementStyle="{StaticResource CenterCellText}"/>
                         <DataGridTextColumn Header="اسم الصنف" Binding="{Binding ItemName}" Width="1.8*" ElementStyle="{StaticResource BoldCenterCellText}"/>
                         <DataGridTextColumn Header="الوحدة" Binding="{Binding UnitName}" Width="80" ElementStyle="{StaticResource CenterCellText}"/>
-                        <DataGridTextColumn Header="سعر الشراء" Binding="{Binding PurchasePrice, StringFormat=N0}" Width="95" ElementStyle="{StaticResource CenterCellText}"/>
-                        <DataGridTextColumn Header="سعر البيع" Binding="{Binding SalePrice, StringFormat=N0}" Width="95" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                        <DataGridTextColumn Header="سعر الشراء" Binding="{Binding PurchasePrice, Converter={StaticResource AmountConverter}}" Width="95" ElementStyle="{StaticResource CenterCellText}"/>
+                        <DataGridTextColumn Header="سعر البيع" Binding="{Binding SalePrice, Converter={StaticResource AmountConverter}}" Width="95" ElementStyle="{StaticResource BoldCenterCellText}"/>
                         <DataGridTextColumn Header="الكمية المتوفرة" Binding="{Binding AvailableQuantity, StringFormat=N0}" Width="105" ElementStyle="{StaticResource BoldCenterCellText}"/>
 
                         <DataGridTemplateColumn Header="الحالة" Width="95">

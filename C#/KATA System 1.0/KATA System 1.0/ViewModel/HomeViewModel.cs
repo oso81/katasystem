@@ -39,11 +39,11 @@ namespace KATASystem_1_0.ViewModel
 
         [ObservableProperty] private string _welcomeTitle = "مرحباً بك في نظام KATA المحاسبي 1.0";
         [ObservableProperty] private string _companySubtitle = "لوحة التحكم التنفيذية — ملخص فوري للعمليات والمخزون والحسابات";
-        [ObservableProperty] private string _monthlySalesText = "0.00";
+        [ObservableProperty] private string _monthlySalesText = AmountFormat.Format(0m);
         [ObservableProperty] private string _monthlySalesCountText = "0 فاتورة معتمدة";
-        [ObservableProperty] private string _monthlyPurchasesText = "0.00";
+        [ObservableProperty] private string _monthlyPurchasesText = AmountFormat.Format(0m);
         [ObservableProperty] private string _monthlyPurchasesCountText = "0 فاتورة معتمدة";
-        [ObservableProperty] private string _inventoryValueText = "0.00";
+        [ObservableProperty] private string _inventoryValueText = AmountFormat.Format(0m);
         [ObservableProperty] private string _itemsSummaryText = "0 صنف نشط";
         [ObservableProperty] private string _lowStockCountText = "0";
         [ObservableProperty] private string _unpostedDocsText = "0";
@@ -93,7 +93,7 @@ namespace KATASystem_1_0.ViewModel
                 int customers = await db.Customers.AsNoTracking().CountAsync(x => x.IsActive);
                 int suppliers = await db.Suppliers.AsNoTracking().CountAsync(x => x.IsActive);
 
-                string F(decimal v) => $"{v.ToString("N2", CultureInfo.InvariantCulture)} {sym}".Trim();
+                string F(decimal v) => $"{AmountFormat.Format(v)} {sym}".Trim();
                 MonthlySalesText = F(salesSum);
                 MonthlySalesCountText = $"{salesCount} فاتورة معتمدة خلال الشهر";
                 MonthlyPurchasesText = F(purchSum);

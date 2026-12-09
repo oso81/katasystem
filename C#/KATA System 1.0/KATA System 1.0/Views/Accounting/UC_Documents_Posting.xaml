@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="KATASystem_1_0.Views.Accounting.UC_Documents_Posting"
+<UserControl x:Class="KATASystem_1_0.Views.Accounting.UC_Documents_Posting"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -97,7 +97,7 @@
                     <TextBlock Text="عدد المحدد: " Foreground="{DynamicResource MutedTextBrush}" FontSize="13" VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding SelectedCount}" Foreground="{DynamicResource TextBrush}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,18,0"/>
                     <TextBlock Text="إجمالي المحدد: " Foreground="{DynamicResource MutedTextBrush}" FontSize="13" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding SelectedTotalAmount, StringFormat=N0}" Foreground="{DynamicResource PrimaryBrush}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding SelectedTotalAmount, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource PrimaryBrush}" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -128,7 +128,7 @@
                     <DataGridTextColumn Header="التاريخ" Binding="{Binding DocumentDate, StringFormat={}{0:yyyy/MM/dd}}" Width="1*" ElementStyle="{StaticResource CenterCellText}"/>
                     <DataGridTextColumn Header="المورد / العميل" Binding="{Binding PartyName}" Width="1.8*" ElementStyle="{StaticResource BoldCenterCellText}"/>
                     <DataGridTextColumn Header="المستودع" Binding="{Binding WarehouseName}" Width="1*" ElementStyle="{StaticResource CenterCellText}"/>
-                    <DataGridTextColumn Header="الإجمالي" Binding="{Binding TotalAmount, StringFormat=N0}" Width="1.1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                    <DataGridTextColumn Header="الإجمالي" Binding="{Binding TotalAmount, Converter={StaticResource AmountConverter}}" Width="1.1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
 
                     <DataGridTemplateColumn Header="حالة الفاتورة" Width="115">
                         <DataGridTemplateColumn.CellTemplate>

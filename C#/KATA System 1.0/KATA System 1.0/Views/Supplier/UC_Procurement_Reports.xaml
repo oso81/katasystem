@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="KATASystem_1_0.Views.Supplier.UC_Procurement_Reports"
+<UserControl x:Class="KATASystem_1_0.Views.Supplier.UC_Procurement_Reports"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -248,7 +248,7 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="إجمالي المشتريات" Foreground="{DynamicResource MutedTextBrush}" FontSize="12.5" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{Binding TotalPurchasesAmount, StringFormat=N0}" Foreground="{DynamicResource PrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0"/>
+                                    <TextBlock Text="{Binding TotalPurchasesAmount, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource PrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0"/>
                                 </StackPanel>
                                 <Border Grid.Column="1" Width="38" Height="38" CornerRadius="8" Background="{DynamicResource PrimaryLightBrush}" VerticalAlignment="Top">
                                     <Path Data="M12,1 V23 M17,5 H9.5 A3.5,3.5 0 0,0 9.5,12 H14.5 A3.5,3.5 0 0,1 14.5,19 H6"
@@ -289,7 +289,7 @@
                                             <TextBlock Text="{Binding PaidInvoicesCount}" Foreground="{DynamicResource SuccessBrush}" FontSize="11.5" FontWeight="Bold"/>
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock Text="{Binding PaidInvoicesAmount, StringFormat=N0}" Foreground="{DynamicResource SuccessBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0"/>
+                                    <TextBlock Text="{Binding PaidInvoicesAmount, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource SuccessBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0"/>
                                 </StackPanel>
                                 <Border Grid.Column="1" Width="38" Height="38" CornerRadius="8" Background="{DynamicResource SuccessLightBrush}" VerticalAlignment="Top">
                                     <Path Data="M20,6 L9,17 L4,12"
@@ -312,7 +312,7 @@
                                             <TextBlock Text="{Binding UnpaidInvoicesCount}" Foreground="{DynamicResource DangerBrush}" FontSize="11.5" FontWeight="Bold"/>
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock Text="{Binding UnpaidInvoicesAmount, StringFormat=N0}" Foreground="{DynamicResource DangerBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0"/>
+                                    <TextBlock Text="{Binding UnpaidInvoicesAmount, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource DangerBrush}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0"/>
                                 </StackPanel>
                                 <Border Grid.Column="1" Width="38" Height="38" CornerRadius="8" Background="{DynamicResource DangerLightBrush}" VerticalAlignment="Top">
                                     <Path Data="M12,8 V12 M12,16 H12.01 M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 Z"
@@ -332,9 +332,9 @@
                                 <DataGridTextColumn Header="#" Binding="{Binding RowNumber}" Width="55" ElementStyle="{StaticResource CenterCellTextStyle}"/>
                                 <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber}" Width="1.2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
                                 <DataGridTextColumn Header="المورد" Binding="{Binding SupplierName}" Width="2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
-                                <DataGridTextColumn Header="الإجمالي" Binding="{Binding TotalAmount, StringFormat=N0}" Width="1.1*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
-                                <DataGridTextColumn Header="المدفوع" Binding="{Binding PaidAmount, StringFormat=N0}" Width="1.1*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
-                                <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingAmount, StringFormat=N0}" Width="1.1*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="الإجمالي" Binding="{Binding TotalAmount, Converter={StaticResource AmountConverter}}" Width="1.1*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="المدفوع" Binding="{Binding PaidAmount, Converter={StaticResource AmountConverter}}" Width="1.1*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingAmount, Converter={StaticResource AmountConverter}}" Width="1.1*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
                                 <DataGridTemplateColumn Header="الحالة" Width="120">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
@@ -440,7 +440,7 @@
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="المورد" Binding="{Binding SupplierName}" Width="2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
                                         <DataGridTextColumn Header="عدد الفواتير" Binding="{Binding InvoicesCount}" Width="*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
-                                        <DataGridTextColumn Header="إجمالي المشتريات" Binding="{Binding TotalPurchases, StringFormat=N0}" Width="1.3*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                        <DataGridTextColumn Header="إجمالي المشتريات" Binding="{Binding TotalPurchases, Converter={StaticResource AmountConverter}}" Width="1.3*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
 
@@ -457,7 +457,7 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="الإجمالي الكلي" Foreground="#FFFFFF" FontWeight="Bold" HorizontalAlignment="Center"/>
                                         <TextBlock Grid.Column="1" Text="{Binding TotalSupplierInvoicesCount}" Foreground="#FFFFFF" FontWeight="Bold" HorizontalAlignment="Center"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding TotalSupplierPurchasesAmount, StringFormat=N0}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding TotalSupplierPurchasesAmount, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" HorizontalAlignment="Center"/>
                                     </Grid>
                                 </Border>
                             </Grid>
@@ -565,7 +565,7 @@
                             <Border Style="{StaticResource KataKpiCardBorderStyle}" Margin="0,0,0,12">
                                 <StackPanel>
                                     <TextBlock Text="إجمالي مشتريات الفترة" Foreground="{DynamicResource MutedTextBrush}" FontSize="12.5" FontWeight="SemiBold"/>
-                                    <TextBlock Text="{Binding PeriodTotalPurchases, StringFormat=N0}" Foreground="{DynamicResource PrimaryBrush}" FontSize="26" FontWeight="Bold" Margin="0,8,0,0"/>
+                                    <TextBlock Text="{Binding PeriodTotalPurchases, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource PrimaryBrush}" FontSize="26" FontWeight="Bold" Margin="0,8,0,0"/>
                                 </StackPanel>
                             </Border>
 
@@ -686,9 +686,9 @@
                                 <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber}" Width="1.2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
                                 <DataGridTextColumn Header="التاريخ" Binding="{Binding InvoiceDate, StringFormat={}{0:yyyy/MM/dd}}" Width="*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
                                 <DataGridTextColumn Header="المورد" Binding="{Binding SupplierName}" Width="1.8*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
-                                <DataGridTextColumn Header="الإجمالي" Binding="{Binding TotalAmount, StringFormat=N0}" Width="*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
-                                <DataGridTextColumn Header="المدفوع" Binding="{Binding PaidAmount, StringFormat=N0}" Width="*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
-                                <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingAmount, StringFormat=N0}" Width="*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="الإجمالي" Binding="{Binding TotalAmount, Converter={StaticResource AmountConverter}}" Width="*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="المدفوع" Binding="{Binding PaidAmount, Converter={StaticResource AmountConverter}}" Width="*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingAmount, Converter={StaticResource AmountConverter}}" Width="*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
                                 <DataGridTextColumn Header="تاريخ الاستحقاق" Binding="{Binding DueDate, StringFormat={}{0:yyyy/MM/dd}}" Width="1.1*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
                                 <DataGridTemplateColumn Header="الحالة" Width="115">
                                     <DataGridTemplateColumn.CellTemplate>
@@ -718,7 +718,7 @@
                                 Padding="12,6">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="إجمالي المستحقات غير المسددة: " Foreground="{DynamicResource DangerBrush}" FontSize="13" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding TotalDueAmount, StringFormat=N0}" Foreground="{DynamicResource DangerBrush}" FontSize="14.5" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding TotalDueAmount, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource DangerBrush}" FontSize="14.5" FontWeight="Bold"/>
                             </StackPanel>
                         </Border>
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
@@ -780,7 +780,7 @@
                                 <DataGridTextColumn Header="رقم المرتجع" Binding="{Binding ReturnNumber}" Width="1.2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
                                 <DataGridTextColumn Header="المورد" Binding="{Binding SupplierName}" Width="1.8*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
                                 <DataGridTextColumn Header="الفاتورة الأصلية" Binding="{Binding OriginalInvoiceNumber}" Width="1.2*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
-                                <DataGridTextColumn Header="إجمالي المرتجع" Binding="{Binding ReturnTotal, StringFormat=N0}" Width="1.1*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="إجمالي المرتجع" Binding="{Binding ReturnTotal, Converter={StaticResource AmountConverter}}" Width="1.1*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
                                 <DataGridTextColumn Header="سبب الإرجاع" Binding="{Binding ReturnReason}" Width="1.5*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
                             </DataGrid.Columns>
                         </DataGrid>
@@ -794,7 +794,7 @@
                                 Padding="12,6">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="إجمالي المرتجعات: " Foreground="{DynamicResource PrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding TotalReturnsAmount, StringFormat=N0}" Foreground="{DynamicResource PrimaryBrush}" FontSize="14.5" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding TotalReturnsAmount, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource PrimaryBrush}" FontSize="14.5" FontWeight="Bold"/>
                             </StackPanel>
                         </Border>
                         <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
@@ -848,10 +848,10 @@
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="#" Binding="{Binding RowNumber}" Width="55" ElementStyle="{StaticResource CenterCellTextStyle}"/>
                                 <DataGridTextColumn Header="المورد" Binding="{Binding SupplierName}" Width="2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
-                                <DataGridTextColumn Header="رصيد أول المدة" Binding="{Binding OpeningBalance, StringFormat=N0}" Width="1.2*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
-                                <DataGridTextColumn Header="مرتجعات المشتريات" Binding="{Binding PurchaseReturns, StringFormat=N0}" Width="1.2*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
-                                <DataGridTextColumn Header="سندات الدفع" Binding="{Binding PaymentVouchers, StringFormat=N0}" Width="1.2*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
-                                <DataGridTextColumn Header="رصيد آخر المدة" Binding="{Binding ClosingBalance, StringFormat=N0}" Width="1.2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="رصيد أول المدة" Binding="{Binding OpeningBalance, Converter={StaticResource AmountConverter}}" Width="1.2*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="مرتجعات المشتريات" Binding="{Binding PurchaseReturns, Converter={StaticResource AmountConverter}}" Width="1.2*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="سندات الدفع" Binding="{Binding PaymentVouchers, Converter={StaticResource AmountConverter}}" Width="1.2*" ElementStyle="{StaticResource CenterCellTextStyle}"/>
+                                <DataGridTextColumn Header="رصيد آخر المدة" Binding="{Binding ClosingBalance, Converter={StaticResource AmountConverter}}" Width="1.2*" ElementStyle="{StaticResource BoldCenterCellTextStyle}"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>
@@ -872,10 +872,10 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBlock Grid.Column="1" Text="الإجمالي الكلي" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Column="2" Text="{Binding TotalOpeningBalance, StringFormat=N0}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Column="3" Text="{Binding TotalStatementReturns, StringFormat=N0}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Column="4" Text="{Binding TotalPaymentVouchers, StringFormat=N0}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Column="5" Text="{Binding TotalClosingBalance, StringFormat=N0}" Foreground="{DynamicResource AccentBrush}" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Text="{Binding TotalOpeningBalance, Converter={StaticResource AmountConverter}}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="3" Text="{Binding TotalStatementReturns, Converter={StaticResource AmountConverter}}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="4" Text="{Binding TotalPaymentVouchers, Converter={StaticResource AmountConverter}}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="5" Text="{Binding TotalClosingBalance, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource AccentBrush}" FontSize="13.5" FontWeight="Bold" HorizontalAlignment="Center"/>
                         </Grid>
                     </Border>
                 </Grid>

@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="KATASystem_1_0.Views.Accounting.UC_Financial_Reports"
+<UserControl x:Class="KATASystem_1_0.Views.Accounting.UC_Financial_Reports"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -137,19 +137,19 @@
                         <Border Style="{StaticResource KataFinKpiCardStyle}" Margin="0,0,10,0">
                             <StackPanel>
                                 <TextBlock Text="إجمالي المدين" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding StatementTotalDebit, StringFormat=N0}" Foreground="{DynamicResource TextBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding StatementTotalDebit, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource TextBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource KataFinKpiCardStyle}" Margin="0,0,10,0">
                             <StackPanel>
                                 <TextBlock Text="إجمالي الدائن" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding StatementTotalCredit, StringFormat=N0}" Foreground="{DynamicResource TextBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding StatementTotalCredit, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource TextBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource KataFinKpiCardStyle}">
                             <StackPanel>
                                 <TextBlock Text="الرصيد النهائي" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding StatementEndingBalance, StringFormat=N0}" Foreground="{DynamicResource PrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding StatementEndingBalance, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource PrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
                     </UniformGrid>
@@ -161,9 +161,9 @@
                                 <DataGridTextColumn Header="رقم المستند" Binding="{Binding DocumentNumber}" Width="1.1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
                                 <DataGridTextColumn Header="نوع المستند" Binding="{Binding DocumentType}" Width="1.1*" ElementStyle="{StaticResource CenterCellText}"/>
                                 <DataGridTextColumn Header="البيان" Binding="{Binding Description}" Width="2*" ElementStyle="{StaticResource CenterCellText}"/>
-                                <DataGridTextColumn Header="مدين" Binding="{Binding Debit, StringFormat=N0}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
-                                <DataGridTextColumn Header="دائن" Binding="{Binding Credit, StringFormat=N0}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
-                                <DataGridTextColumn Header="الرصيد" Binding="{Binding RunningBalance, StringFormat=N0}" Width="1.1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                <DataGridTextColumn Header="مدين" Binding="{Binding Debit, Converter={StaticResource AmountConverter}}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                <DataGridTextColumn Header="دائن" Binding="{Binding Credit, Converter={StaticResource AmountConverter}}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                <DataGridTextColumn Header="الرصيد" Binding="{Binding RunningBalance, Converter={StaticResource AmountConverter}}" Width="1.1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>
@@ -208,12 +208,12 @@
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="رقم الحساب" Binding="{Binding AccountCode}" Width="95" ElementStyle="{StaticResource BoldCenterCellText}"/>
                                 <DataGridTextColumn Header="اسم الحساب" Binding="{Binding AccountName}" Width="1.8*" ElementStyle="{StaticResource BoldCenterCellText}"/>
-                                <DataGridTextColumn Header="أول المدة مدين" Binding="{Binding OpeningDebit, StringFormat=N0}" Width="1*" ElementStyle="{StaticResource CenterCellText}"/>
-                                <DataGridTextColumn Header="أول المدة دائن" Binding="{Binding OpeningCredit, StringFormat=N0}" Width="1*" ElementStyle="{StaticResource CenterCellText}"/>
-                                <DataGridTextColumn Header="حركة مدين" Binding="{Binding PeriodDebit, StringFormat=N0}" Width="1*" ElementStyle="{StaticResource CenterCellText}"/>
-                                <DataGridTextColumn Header="حركة دائن" Binding="{Binding PeriodCredit, StringFormat=N0}" Width="1*" ElementStyle="{StaticResource CenterCellText}"/>
-                                <DataGridTextColumn Header="ختامي مدين" Binding="{Binding ClosingDebit, StringFormat=N0}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
-                                <DataGridTextColumn Header="ختامي دائن" Binding="{Binding ClosingCredit, StringFormat=N0}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                <DataGridTextColumn Header="أول المدة مدين" Binding="{Binding OpeningDebit, Converter={StaticResource AmountConverter}}" Width="1*" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="أول المدة دائن" Binding="{Binding OpeningCredit, Converter={StaticResource AmountConverter}}" Width="1*" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="حركة مدين" Binding="{Binding PeriodDebit, Converter={StaticResource AmountConverter}}" Width="1*" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="حركة دائن" Binding="{Binding PeriodCredit, Converter={StaticResource AmountConverter}}" Width="1*" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="ختامي مدين" Binding="{Binding ClosingDebit, Converter={StaticResource AmountConverter}}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                <DataGridTextColumn Header="ختامي دائن" Binding="{Binding ClosingCredit, Converter={StaticResource AmountConverter}}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>
@@ -231,12 +231,12 @@
                                 <ColumnDefinition Width="1*"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="1" Text="الإجمالي العام" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Column="2" Text="{Binding SumOpeningDebit, StringFormat=N0}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Column="3" Text="{Binding SumOpeningCredit, StringFormat=N0}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Column="4" Text="{Binding SumPeriodDebit, StringFormat=N0}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Column="5" Text="{Binding SumPeriodCredit, StringFormat=N0}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Column="6" Text="{Binding SumClosingDebit, StringFormat=N0}" Foreground="{DynamicResource AccentBrush}" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
-                            <TextBlock Grid.Column="7" Text="{Binding SumClosingCredit, StringFormat=N0}" Foreground="{DynamicResource AccentBrush}" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" Text="{Binding SumOpeningDebit, Converter={StaticResource AmountConverter}}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="3" Text="{Binding SumOpeningCredit, Converter={StaticResource AmountConverter}}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="4" Text="{Binding SumPeriodDebit, Converter={StaticResource AmountConverter}}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="5" Text="{Binding SumPeriodCredit, Converter={StaticResource AmountConverter}}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="6" Text="{Binding SumClosingDebit, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource AccentBrush}" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Grid.Column="7" Text="{Binding SumClosingCredit, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource AccentBrush}" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -274,19 +274,19 @@
                         <Border Style="{StaticResource KataFinKpiCardStyle}" Margin="0,0,10,0">
                             <StackPanel>
                                 <TextBlock Text="إجمالي الإيرادات" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding TotalRevenues, StringFormat=N0}" Foreground="{DynamicResource SuccessBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding TotalRevenues, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource SuccessBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource KataFinKpiCardStyle}" Margin="0,0,10,0">
                             <StackPanel>
                                 <TextBlock Text="إجمالي المصروفات والتكاليف" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding TotalExpenses, StringFormat=N0}" Foreground="{DynamicResource DangerBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding TotalExpenses, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource DangerBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource KataFinKpiCardStyle}" Background="{DynamicResource PrimaryLightBrush}" BorderBrush="{DynamicResource PrimaryBrush}">
                             <StackPanel>
                                 <TextBlock Text="صافي الربح / الخسارة" Foreground="{DynamicResource PrimaryBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding NetIncome, StringFormat=N0}" Foreground="{DynamicResource PrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding NetIncome, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource PrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
                     </UniformGrid>
@@ -310,7 +310,7 @@
                                 <DataGrid Grid.Row="1" Style="{StaticResource KataDataGridStyle}" BorderThickness="0" ItemsSource="{Binding RevenueLines}" IsReadOnly="True">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="الحساب" Binding="{Binding AccountName}" Width="1.8*" ElementStyle="{StaticResource BoldCenterCellText}"/>
-                                        <DataGridTextColumn Header="المبلغ" Binding="{Binding Amount, StringFormat=N0}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                        <DataGridTextColumn Header="المبلغ" Binding="{Binding Amount, Converter={StaticResource AmountConverter}}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </Grid>
@@ -326,7 +326,7 @@
                                 <DataGrid Grid.Row="1" Style="{StaticResource KataDataGridStyle}" BorderThickness="0" ItemsSource="{Binding ExpenseLines}" IsReadOnly="True">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="الحساب" Binding="{Binding AccountName}" Width="1.8*" ElementStyle="{StaticResource BoldCenterCellText}"/>
-                                        <DataGridTextColumn Header="المبلغ" Binding="{Binding Amount, StringFormat=N0}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                        <DataGridTextColumn Header="المبلغ" Binding="{Binding Amount, Converter={StaticResource AmountConverter}}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </Grid>
@@ -402,19 +402,19 @@
                         <Border Style="{StaticResource KataFinKpiCardStyle}" Margin="0,0,10,0">
                             <StackPanel>
                                 <TextBlock Text="إجمالي الأصول" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding TotalAssets, StringFormat=N0}" Foreground="{DynamicResource PrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding TotalAssets, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource PrimaryBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource KataFinKpiCardStyle}" Margin="0,0,10,0">
                             <StackPanel>
                                 <TextBlock Text="إجمالي الخصوم" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding TotalLiabilities, StringFormat=N0}" Foreground="{DynamicResource WarningBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding TotalLiabilities, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource WarningBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource KataFinKpiCardStyle}">
                             <StackPanel>
                                 <TextBlock Text="حقوق الملكية" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding TotalEquity, StringFormat=N0}" Foreground="{DynamicResource SuccessBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding TotalEquity, Converter={StaticResource AmountConverter}}" Foreground="{DynamicResource SuccessBrush}" FontSize="22" FontWeight="Bold" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Border>
                     </UniformGrid>
@@ -438,7 +438,7 @@
                                 <DataGrid Grid.Row="1" Style="{StaticResource KataDataGridStyle}" BorderThickness="0" ItemsSource="{Binding AssetLines}" IsReadOnly="True">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="الحساب" Binding="{Binding AccountName}" Width="1.8*" ElementStyle="{StaticResource BoldCenterCellText}"/>
-                                        <DataGridTextColumn Header="الرصيد" Binding="{Binding Balance, StringFormat=N0}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                        <DataGridTextColumn Header="الرصيد" Binding="{Binding Balance, Converter={StaticResource AmountConverter}}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </Grid>
@@ -454,7 +454,7 @@
                                 <DataGrid Grid.Row="1" Style="{StaticResource KataDataGridStyle}" BorderThickness="0" ItemsSource="{Binding LiabilityAndEquityLines}" IsReadOnly="True">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="الحساب" Binding="{Binding AccountName}" Width="1.8*" ElementStyle="{StaticResource BoldCenterCellText}"/>
-                                        <DataGridTextColumn Header="الرصيد" Binding="{Binding Balance, StringFormat=N0}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                                        <DataGridTextColumn Header="الرصيد" Binding="{Binding Balance, Converter={StaticResource AmountConverter}}" Width="1*" ElementStyle="{StaticResource BoldCenterCellText}"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </Grid>

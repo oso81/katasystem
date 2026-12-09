@@ -393,7 +393,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
                 a.AccountType == AccountType.Main ? "رئيسي" : "فرعي",
                 CatName(a.Category),
                 a.Level.ToString(),
-                a.OpeningBalance.ToString("N2"),
+                a.OpeningBalance.ToAmountString(),
                 a.IsActive ? "نشط" : "موقوف"
             }).ToList();
             return (cols, rows);

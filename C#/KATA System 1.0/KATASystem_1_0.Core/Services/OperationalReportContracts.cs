@@ -27,7 +27,7 @@ namespace KATASystem_1_0.Core.Services
         public string CustomerName { get; set; } = string.Empty;
         public int InvoicesCount { get; set; }
         public decimal TotalSales { get; set; }
-        public string TotalSalesLabel => TotalSales.ToString("N0");
+        public string TotalSalesLabel => TotalSales.ToAmountString();
         public double BarHeight { get; set; }
     }
 
@@ -35,7 +35,7 @@ namespace KATASystem_1_0.Core.Services
     {
         public string PeriodLabel { get; set; } = string.Empty;
         public decimal Value { get; set; }
-        public string ValueLabel => Value.ToString("N0");
+        public string ValueLabel => Value.ToAmountString();
         public double BarHeight { get; set; }
     }
 
@@ -88,7 +88,7 @@ namespace KATASystem_1_0.Core.Services
         public string SupplierName { get; set; } = string.Empty;
         public int InvoicesCount { get; set; }
         public decimal TotalPurchases { get; set; }
-        public string TotalPurchasesLabel => TotalPurchases.ToString("N0");
+        public string TotalPurchasesLabel => TotalPurchases.ToAmountString();
         public double BarHeight { get; set; }
     }
 

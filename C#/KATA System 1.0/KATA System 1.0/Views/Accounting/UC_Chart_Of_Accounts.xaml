@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="KATASystem_1_0.Views.Accounting.UC_Chart_Of_Accounts"
+<UserControl x:Class="KATASystem_1_0.Views.Accounting.UC_Chart_Of_Accounts"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -127,7 +127,7 @@
 
                         <TextBlock Grid.Row="10" Grid.Column="3" Text="الرصيد الحالي" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <Border Grid.Row="10" Grid.Column="4" Height="36" Background="{DynamicResource PrimaryLightBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,0">
-                            <TextBlock Text="{Binding CurrentBalance, StringFormat=N0, Mode=OneWay}" Foreground="{DynamicResource PrimaryBrush}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            <TextBlock Text="{Binding CurrentBalance, Converter={StaticResource AmountConverter}, Mode=OneWay}" Foreground="{DynamicResource PrimaryBrush}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Left"/>
                         </Border>
                     </Grid>
                 </Border>
@@ -149,9 +149,9 @@
                             <DataGridTextColumn Header="رمز العملة" Binding="{Binding CurrencyCode}" Width="90" IsReadOnly="True" ElementStyle="{StaticResource BoldCenterCellText}"/>
                             <DataGridTextColumn Header="اسم العملة" Binding="{Binding CurrencyName}" Width="1.4*" IsReadOnly="True" ElementStyle="{StaticResource BoldCenterCellText}"/>
                             <DataGridTextColumn Header="سعر الصرف" Binding="{Binding ExchangeRate, StringFormat=N2}" Width="95" IsReadOnly="True" ElementStyle="{StaticResource CenterCellText}"/>
-                            <DataGridTextColumn Header="الحد الأدنى" Binding="{Binding MinLimit, StringFormat=N0}" Width="105" ElementStyle="{StaticResource CenterCellText}"/>
-                            <DataGridTextColumn Header="الحد الأعلى" Binding="{Binding MaxLimit, StringFormat=N0}" Width="115" ElementStyle="{StaticResource CenterCellText}"/>
-                            <DataGridTextColumn Header="الرصيد الافتتاحي" Binding="{Binding OpeningBalance, StringFormat=N0}" Width="115" ElementStyle="{StaticResource BoldCenterCellText}"/>
+                            <DataGridTextColumn Header="الحد الأدنى" Binding="{Binding MinLimit, Converter={StaticResource AmountConverter}}" Width="105" ElementStyle="{StaticResource CenterCellText}"/>
+                            <DataGridTextColumn Header="الحد الأعلى" Binding="{Binding MaxLimit, Converter={StaticResource AmountConverter}}" Width="115" ElementStyle="{StaticResource CenterCellText}"/>
+                            <DataGridTextColumn Header="الرصيد الافتتاحي" Binding="{Binding OpeningBalance, Converter={StaticResource AmountConverter}}" Width="115" ElementStyle="{StaticResource BoldCenterCellText}"/>
 
                             
                         </DataGrid.Columns>

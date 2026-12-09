@@ -217,5 +217,36 @@ namespace KATASystem_1_0.Tests.Unit
                 if (File.Exists(path)) File.Delete(path);
             }
         }
+
+        [TestMethod]
+        public void AmountFormat_And_AmountConverter_RespectShowDecimalPlaces_WithoutLosingPrecision()
+        {
+            var prev = KATASystem_1_0.Core.Services.AmountFormat.ShowDecimals;
+            try
+            {
+                var conv = new AmountConverter();
+                var ci = System.Globalization.CultureInfo.InvariantCulture;
+
+                // الافتراضي false: إخفاء الأرقام العشرية في العرض فقط
+                KATASystem_1_0.Core.Services.AmountFormat.ShowDecimals = false;
+                Assert.AreEqual("0", KATASystem_1_0.Core.Services.AmountFormat.Format(0m));
+                Assert.AreEqual("1,500", KATASystem_1_0.Core.Services.AmountFormat.Format(1500m));
+                Assert.AreEqual("1,500", conv.Convert(1500m, typeof(string), null, ci));
+
+                // التحويل العكسي يحافظ على كامل الدقة العشرية حتى عند إخفاء الكسور في العرض
+                Assert.AreEqual(1500.75m, conv.ConvertBack("1,500.75", typeof(decimal), null, ci));
+                Assert.AreEqual(1500.25m, conv.ConvertBack("١٥٠٠.٢٥", typeof(decimal), null, ci));
+
+                // التفعيل true: إظهار خانتين عشريتين
+                KATASystem_1_0.Core.Services.AmountFormat.ShowDecimals = true;
+                Assert.AreEqual("0.00", KATASystem_1_0.Core.Services.AmountFormat.Format(0m));
+                Assert.AreEqual("1,500.50", KATASystem_1_0.Core.Services.AmountFormat.Format(1500.50m));
+                Assert.AreEqual("1,500.50", conv.Convert(1500.50m, typeof(string), null, ci));
+            }
+            finally
+            {
+                KATASystem_1_0.Core.Services.AmountFormat.ShowDecimals = prev;
+            }
+        }
     }
 }

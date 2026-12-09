@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="KATASystem_1_0.Views.Sales.UC_Sales_Invoice"
+<UserControl x:Class="KATASystem_1_0.Views.Sales.UC_Sales_Invoice"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -256,7 +256,7 @@
                         <TextBlock Text="قبل الخصم" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
                         <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
                                  IsReadOnly="True" IsTabStop="False"
-                                 Text="{Binding SubtotalBeforeDiscount, StringFormat=N2, Mode=OneWay}"/>
+                                 Text="{Binding SubtotalBeforeDiscount, Converter={StaticResource AmountConverter}, Mode=OneWay}"/>
                     </StackPanel>
 
                     <!-- 2. إجمالي الخصم -->
@@ -264,7 +264,7 @@
                         <TextBlock Text="إجمالي الخصم" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
                         <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
                                  IsReadOnly="True" IsTabStop="False"
-                                 Text="{Binding TotalDiscount, StringFormat=N2, Mode=OneWay}"/>
+                                 Text="{Binding TotalDiscount, Converter={StaticResource AmountConverter}, Mode=OneWay}"/>
                     </StackPanel>
 
                     <!-- 3. إجمالي الضريبة -->
@@ -272,14 +272,14 @@
                         <TextBlock Text="إجمالي الضريبة" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
                         <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
                                  IsReadOnly="True" IsTabStop="False"
-                                 Text="{Binding TotalTax, StringFormat=N2, Mode=OneWay}"/>
+                                 Text="{Binding TotalTax, Converter={StaticResource AmountConverter}, Mode=OneWay}"/>
                     </StackPanel>
 
                     <!-- 4. الإجمالي النهائي -->
                     <StackPanel Grid.Column="6">
                         <TextBlock Text="الإجمالي النهائي" Foreground="{DynamicResource PrimaryBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,2"/>
                         <Border Height="32" Background="{DynamicResource PrimaryBrush}" CornerRadius="6" Padding="10,0">
-                            <TextBlock Text="{Binding GrandTotal, StringFormat=N2, Mode=OneWay}"
+                            <TextBlock Text="{Binding GrandTotal, Converter={StaticResource AmountConverter}, Mode=OneWay}"
                                        Foreground="#FFFFFF" FontSize="14" FontWeight="Bold"
                                        VerticalAlignment="Center" HorizontalAlignment="Left"/>
                         </Border>
@@ -290,7 +290,7 @@
                         <TextBlock Text="المبلغ المستلم" Foreground="{DynamicResource SuccessBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,2"/>
                         <TextBox Style="{StaticResource CompactTextBoxStyle}"
                                  Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" FontSize="13"
-                                 Text="{Binding PaidAmount, StringFormat=N2, UpdateSourceTrigger=PropertyChanged}"/>
+                                 Text="{Binding PaidAmount, Converter={StaticResource AmountConverter}, UpdateSourceTrigger=LostFocus}"/>
                     </StackPanel>
 
                     <!-- 6. المتبقي -->
@@ -299,7 +299,7 @@
                         <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
                                  Foreground="{DynamicResource DangerBrush}" FontWeight="Bold"
                                  IsReadOnly="True" IsTabStop="False"
-                                 Text="{Binding RemainingAmount, StringFormat=N2, Mode=OneWay}"/>
+                                 Text="{Binding RemainingAmount, Converter={StaticResource AmountConverter}, Mode=OneWay}"/>
                     </StackPanel>
                 </Grid>
 
@@ -324,7 +324,7 @@
                             <TextBox Style="{StaticResource CompactTextBoxStyle}" Height="28" Background="{DynamicResource PageBackgroundBrush}"
                                      Foreground="{DynamicResource WarningBrush}" FontWeight="Bold" FontSize="13"
                                      IsReadOnly="True" IsTabStop="False"
-                                     Text="{Binding CustomerPreviousBalance, StringFormat=N2, Mode=OneWay}"/>
+                                     Text="{Binding CustomerPreviousBalance, Converter={StaticResource AmountConverter}, Mode=OneWay}"/>
                         </DockPanel>
 
                         <DockPanel Grid.Column="2" VerticalAlignment="Center">
@@ -332,13 +332,13 @@
                             <TextBox Style="{StaticResource CompactTextBoxStyle}" Height="28" Background="{DynamicResource PageBackgroundBrush}"
                                      Foreground="{DynamicResource TextBrush}" FontWeight="Bold" FontSize="13"
                                      IsReadOnly="True" IsTabStop="False"
-                                     Text="{Binding GrandTotal, StringFormat=N2, Mode=OneWay}"/>
+                                     Text="{Binding GrandTotal, Converter={StaticResource AmountConverter}, Mode=OneWay}"/>
                         </DockPanel>
 
                         <DockPanel Grid.Column="4" VerticalAlignment="Center">
-                            <TextBlock DockPanel.Dock="Left" Text="الصافي (السابق + الفاتورة):" Foreground="{DynamicResource PrimaryBrush}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock DockPanel.Dock="Left" Text="الصافي المطلوب:" Foreground="{DynamicResource PrimaryBrush}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <Border Height="28" Background="{DynamicResource PrimaryLightBrush}" BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="1" CornerRadius="5" Padding="10,0">
-                                <TextBlock Text="{Binding CustomerNetBalance, StringFormat=N2, Mode=OneWay}"
+                                <TextBlock Text="{Binding CustomerNetBalance, Converter={StaticResource AmountConverter}, Mode=OneWay}"
                                            Foreground="{DynamicResource PrimaryBrush}" FontSize="13.5" FontWeight="Bold"
                                            VerticalAlignment="Center" HorizontalAlignment="Left"/>
                             </Border>
@@ -441,7 +441,7 @@
                         </DataGridTextColumn>
 
                         <DataGridTextColumn Header="سعر الوحدة"
-                                            Binding="{Binding UnitPrice, StringFormat=N2}"
+                                            Binding="{Binding UnitPrice, Converter={StaticResource AmountConverter}}"
                                             Width="105">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
@@ -452,7 +452,7 @@
                         </DataGridTextColumn>
 
                         <DataGridTextColumn Header="الخصم"
-                                            Binding="{Binding Discount, StringFormat=N2}"
+                                            Binding="{Binding Discount, Converter={StaticResource AmountConverter}}"
                                             Width="85">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
@@ -463,7 +463,7 @@
                         </DataGridTextColumn>
 
                         <DataGridTextColumn Header="الضريبة"
-                                            Binding="{Binding Tax, StringFormat=N2}"
+                                            Binding="{Binding Tax, Converter={StaticResource AmountConverter}}"
                                             Width="85">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
@@ -474,7 +474,7 @@
                         </DataGridTextColumn>
 
                         <DataGridTextColumn Header="الاجمالي"
-                                            Binding="{Binding LineTotal, StringFormat=N2, Mode=OneWay}"
+                                            Binding="{Binding LineTotal, Converter={StaticResource AmountConverter}, Mode=OneWay}"
                                             Width="115"
                                             IsReadOnly="True">
                             <DataGridTextColumn.ElementStyle>

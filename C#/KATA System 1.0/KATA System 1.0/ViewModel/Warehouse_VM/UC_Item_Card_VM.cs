@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -443,8 +443,8 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
                 var bc = string.Join(" / ", ItemBarcodes.Where(b => ReferenceEquals(b.UnitRow, u)).Select(b => b.Barcode));
                 return (IReadOnlyList<string>)new[]
                 {
-                    u.UnitName, u.ConversionFactor.ToString("0.###"), u.PurchasePrice.ToString("N2"),
-                    u.WholesalePrice.ToString("N2"), u.RetailPrice.ToString("N2"), string.IsNullOrWhiteSpace(bc) ? "-" : bc
+                    u.UnitName, u.ConversionFactor.ToString("0.###"), u.PurchasePrice.ToAmountString(),
+                    u.WholesalePrice.ToAmountString(), u.RetailPrice.ToAmountString(), string.IsNullOrWhiteSpace(bc) ? "-" : bc
                 };
             }).ToList();
             return (sub, cols, rows);

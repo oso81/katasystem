@@ -31,7 +31,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         public string Status { get; set; } = "نشط";
         public string Notes { get; set; } = string.Empty;
         public decimal Balance { get; set; }
-        public string BalanceText => Balance > 0 ? $"{Balance:N2} عليه" : Balance < 0 ? $"{-Balance:N2} له" : "0.00";
+        public string BalanceText => Balance > 0 ? $"{AmountFormat.Format(Balance)} عليه" : Balance < 0 ? $"{AmountFormat.Format(-Balance)} له" : AmountFormat.Format(0m);
         [ObservableProperty] private bool _isSelected;
         [ObservableProperty] private bool _isExpanded;
         public ObservableCollection<CustomerInvoiceRow> Invoices { get; } = new();
@@ -299,9 +299,9 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             };
             var rows = Customers.Select((c, i) => (IReadOnlyList<string>)new[]
             {
-                (i + 1).ToString(), c.CustomerName, c.Phone, c.AccountNumber ?? "-", c.Status, c.Balance.ToString("N2"), c.Notes
+                (i + 1).ToString(), c.CustomerName, c.Phone, c.AccountNumber ?? "-", c.Status, c.Balance.ToAmountString(), c.Notes
             }).ToList();
-            var sum = new[] { "", $"الإجمالي ({Customers.Count} عميل)", "", "", "", Customers.Sum(c => c.Balance).ToString("N2"), "" };
+            var sum = new[] { "", $"الإجمالي ({Customers.Count} عميل)", "", "", "", Customers.Sum(c => c.Balance).ToAmountString(), "" };
             return (cols, rows, sum);
         }
 

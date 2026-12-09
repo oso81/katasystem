@@ -48,6 +48,8 @@ namespace KATASystem_1_0.Core.Services
         public const string ResetNumberingYearly = "ResetNumberingYearly";
         public const string FontSize = "FontSize";
         public const string CompactSidebar = "CompactSidebar";
+        /// <summary>إظهار الأرقام العشرية في المبالغ (Boolean، الافتراضي false = إخفاء). للعرض والتنسيق فقط.</summary>
+        public const string ShowDecimalPlaces = "ShowDecimalPlaces";
     }
 
     /// <summary>مفاتيح AppSettings لإعدادات المستودعات والباركود</summary>

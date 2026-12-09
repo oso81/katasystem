@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using KATASystem_1_0.Core.Services;
 
 namespace KATASystem_1_0.Helpers
 {
@@ -29,7 +30,8 @@ namespace KATASystem_1_0.Helpers
                 FlowDirection = FlowDirection.RightToLeft, FontFamily = new FontFamily("Segoe UI"), FontSize = 12,
                 PageWidth = dlg.PrintableAreaWidth, PageHeight = dlg.PrintableAreaHeight, PagePadding = new Thickness(24)
             };
-            string N(decimal v) => v.ToString("N2", CultureInfo.InvariantCulture);
+            string N(decimal v) => AmountFormat.Format(v);
+            string Q(decimal v) => v.ToString("0.###", CultureInfo.InvariantCulture);
             doc.Blocks.Add(new Paragraph(new Run(title)) { FontSize = 18, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center });
             doc.Blocks.Add(new Paragraph(new Run($"رقم الفاتورة: {number}    التاريخ: {date:yyyy/MM/dd}\nالعميل: {customer}")));
             var t = new Table { CellSpacing = 0 };
@@ -44,7 +46,7 @@ namespace KATASystem_1_0.Helpers
                 return r;
             }
             g.Rows.Add(Row("الصنف", "الوحدة", "الكمية", "السعر", "الإجمالي", true));
-            foreach (var l in lines) g.Rows.Add(Row(l.Name, l.Unit, N(l.Qty), N(l.Price), N(l.Total), false));
+            foreach (var l in lines) g.Rows.Add(Row(l.Name, l.Unit, Q(l.Qty), N(l.Price), N(l.Total), false));
             t.RowGroups.Add(g);
             doc.Blocks.Add(t);
             doc.Blocks.Add(new Paragraph(new Run($"الإجمالي قبل الخصم: {N(subtotal)}\nالخصم: {N(discount)}\nالضريبة: {N(tax)}\nالصافي المطلوب: {N(total)}\nالمبلغ المستلم: {N(paid)}\nالباقي للعميل: {N(change)}")) { FontWeight = FontWeights.SemiBold });

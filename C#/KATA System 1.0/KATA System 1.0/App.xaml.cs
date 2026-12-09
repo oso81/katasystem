@@ -31,6 +31,7 @@ namespace KATASystem_1_0
             var services = new ServiceCollection();
             ConfigureServices(services);
             Services = services.BuildServiceProvider();
+            Helpers.AmountDisplay.Hook();
 
             base.OnStartup(e);
             _ = MigrateThenShowLoginAsync();
@@ -224,6 +225,11 @@ namespace KATASystem_1_0
                     && bool.TryParse(cs, out var parsedCompact)
                     && parsedCompact;
                 ThemeManager.ApplyCompactSidebar(compactSidebar);
+
+                bool showDecimals = generalSettings.TryGetValue(GeneralSettingKeys.ShowDecimalPlaces, out var sd)
+                    && bool.TryParse(sd, out var parsedDecimals)
+                    && parsedDecimals;
+                AmountFormat.ShowDecimals = showDecimals;
             }
             catch { }
         }

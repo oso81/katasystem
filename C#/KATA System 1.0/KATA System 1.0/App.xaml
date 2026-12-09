@@ -18,7 +18,8 @@
              xmlns:acc="clr-namespace:KATASystem_1_0.Views.Accounting"
              xmlns:set="clr-namespace:KATASystem_1_0.Views.Settings"
              xmlns:db="clr-namespace:KATASystem_1_0.Views.Database"
-             xmlns:bu="clr-namespace:KATASystem_1_0.Views.Backup">
+             xmlns:bu="clr-namespace:KATASystem_1_0.Views.Backup"
+              xmlns:helpers="clr-namespace:KATASystem_1_0.Helpers">
 
     <Application.Resources>
 
@@ -46,6 +47,9 @@
             <FontFamily x:Key="ApplicationFont">
                 Segoe UI
             </FontFamily>
+
+            <!-- محوّل عرض المبالغ حسب إعداد «إظهار الأرقام العشرية» (للعرض فقط) -->
+            <helpers:AmountConverter x:Key="AmountConverter"/>
 
             <!-- أحجام الخطوط الديناميكية (الافتراضي 14 — يتم تحديثها فورياً عبر ThemeManager.ApplyFontSize) -->
             <sys:Double x:Key="KataBaseFontSize">14</sys:Double>

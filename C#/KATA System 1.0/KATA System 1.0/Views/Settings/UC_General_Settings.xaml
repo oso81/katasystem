@@ -474,7 +474,20 @@
                             <TextBlock Text="حجم الخط الافتراضي" Style="{StaticResource KataLabelText}"/>
                             <ComboBox Width="240" HorizontalAlignment="Left" Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding FontSizes}" SelectedItem="{Binding SelectedFontSize, Mode=TwoWay}" Margin="0,0,0,16"/>
 
-                            <CheckBox Content="تصغير القائمة الجانبية افتراضيًا" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding CompactSidebar, Mode=TwoWay}"/>
+                            <CheckBox Content="تصغير القائمة الجانبية افتراضيًا" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding CompactSidebar, Mode=TwoWay}" Margin="0,0,0,14"/>
+
+                            <Border Style="{StaticResource SettingRowBorder}" BorderThickness="0,1,0,0" Padding="0,14,0,0">
+                                <StackPanel>
+                                    <CheckBox Content="إظهار الأرقام العشرية (ما بعد الفاصلة) في المبالغ"
+                                              Style="{StaticResource KataToggleSwitchStyle}"
+                                              IsChecked="{Binding ShowDecimalPlaces, Mode=TwoWay}"/>
+                                    <TextBlock Text="عند التعطيل تُعرض المبالغ بدون كسور (مثل 1,500) وعند التفعيل تُعرض بخانتين عشريتين (مثل 1,500.50). هذا الخيار للعرض فقط ولا يؤثر على دقة الحسابات أو القيود المحاسبية."
+                                               Style="{StaticResource KataMutedText}"
+                                               FontSize="{DynamicResource KataCaptionFontSize}"
+                                               TextWrapping="Wrap"
+                                               Margin="60,4,0,0"/>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
                     </Border>
                 </ScrollViewer>
