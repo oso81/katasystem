@@ -20,12 +20,20 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         public string UnitName { get; set; } = string.Empty;
         public string Note { get; set; } = string.Empty;
         public decimal TaxRate { get; set; }
+        public ObservableCollection<ItemUnit> AvailableUnits { get; } = new();
 
+        [ObservableProperty] private ItemUnit? _selectedUnit;
         [ObservableProperty] private bool _isSelected;
         [ObservableProperty] private decimal _orderedQuantity = 1;
         [ObservableProperty] private decimal _unitPrice;
         [ObservableProperty] private decimal _discount;
         [ObservableProperty] private decimal _tax;
+
+        public decimal Quantity
+        {
+            get => OrderedQuantity;
+            set => OrderedQuantity = value;
+        }
 
         public decimal LineTotal => MoneyMath.TryLineTotal(OrderedQuantity, UnitPrice, Discount, Tax, out var total) ? total : 0m;
 
@@ -36,10 +44,36 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         private void AutoTax() => Tax = MoneyMath.TryAutoTax(OrderedQuantity, UnitPrice, Discount, TaxRate, out var tax) ? tax : 0m;
         private void Touch() { OnPropertyChanged(nameof(LineTotal)); Changed?.Invoke(); }
 
-        partial void OnOrderedQuantityChanged(decimal value) { if (_suppress) return; AutoTax(); Touch(); }
+        partial void OnSelectedUnitChanged(ItemUnit? value)
+        {
+            if (_suppress || value == null) return;
+            ItemUnitId = value.Id;
+            UnitName = value.Unit?.Name ?? string.Empty;
+            Barcode = value.Barcodes.OrderByDescending(b => b.IsPrimary).Select(b => b.Barcode).FirstOrDefault() ?? string.Empty;
+            OnPropertyChanged(nameof(UnitName));
+            OnPropertyChanged(nameof(Barcode));
+            var nextPrice = value.RetailPrice > 0 ? value.RetailPrice : value.WholesalePrice;
+            if (UnitPrice != nextPrice) UnitPrice = nextPrice;
+            else { AutoTax(); Touch(); }
+        }
+
+        partial void OnOrderedQuantityChanged(decimal value) { OnPropertyChanged(nameof(Quantity)); if (_suppress) return; AutoTax(); Touch(); }
         partial void OnUnitPriceChanged(decimal value) { if (_suppress) return; AutoTax(); Touch(); }
         partial void OnDiscountChanged(decimal value) { if (_suppress) return; AutoTax(); Touch(); }
         partial void OnTaxChanged(decimal value) { if (_suppress) return; Touch(); }
+
+        public void SetUnits(IEnumerable<ItemUnit> units, int selectedUnitId)
+        {
+            _suppress = true;
+            try
+            {
+                AvailableUnits.Clear();
+                foreach (var u in units.OrderByDescending(x => x.IsSaleUnit).ThenByDescending(x => x.IsDefault))
+                    AvailableUnits.Add(u);
+                SelectedUnit = AvailableUnits.FirstOrDefault(u => u.Id == selectedUnitId) ?? AvailableUnits.FirstOrDefault();
+            }
+            finally { _suppress = false; }
+        }
 
         public void SetInitial(decimal qty, decimal price, decimal discount, decimal tax)
         {
@@ -49,6 +83,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 OrderedQuantity = qty; UnitPrice = price; Discount = discount; Tax = tax;
             }
             finally { _suppress = false; }
+            OnPropertyChanged(nameof(Quantity));
             OnPropertyChanged(nameof(LineTotal));
         }
     }
@@ -58,6 +93,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
     public abstract partial class SalesInvoiceVMBase : ObservableObject
     {
         private readonly ISalesService _svc;
+        private readonly IPartyLedgerService _ledger;
         private readonly SalesInvoiceType _type;
         protected abstract string ScreenTitle { get; }
         protected readonly IMessageService _msg;
@@ -68,10 +104,12 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         private DocumentStatus _status = DocumentStatus.Draft;
         private bool _loading;
         private bool _overflowWarned;
+        private decimal _customerLedgerBalance;
+        private int _balanceVersion;
 
-        protected SalesInvoiceVMBase(ISalesService svc, IMessageService msg, SalesInvoiceType type)
+        protected SalesInvoiceVMBase(ISalesService svc, IMessageService msg, IPartyLedgerService ledger, SalesInvoiceType type)
         {
-            _svc = svc; _msg = msg; _type = type;
+            _svc = svc; _msg = msg; _ledger = ledger; _type = type;
             SaveCommand = new AsyncRelayCommand(SaveDraftAsync);
             ApproveInvoiceCommand = new AsyncRelayCommand(ApproveAsync);
             NewCommand = new AsyncRelayCommand(NewAsync);
@@ -138,7 +176,8 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         [ObservableProperty] private string _selectedPaymentMethod = "نقدي";
         [ObservableProperty] private string _selectedStatus = "مسودة";
         [ObservableProperty] private decimal _exchangeRate = 1m;
-        [ObservableProperty] private bool _isReadOnlyDocument;
+        [ObservableProperty] [NotifyPropertyChangedFor(nameof(IsEditableDocument))] private bool _isReadOnlyDocument;
+        public bool IsEditableDocument => !IsReadOnlyDocument;
         [ObservableProperty] private string _searchText = string.Empty;
 
         // ---- إضافة صنف ----
@@ -156,7 +195,13 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         [ObservableProperty] private decimal _grandTotal;
         [ObservableProperty] private decimal _paidAmount;
         [ObservableProperty] private decimal _remainingAmount;
+        [ObservableProperty] private decimal _customerPreviousBalance;
+        [ObservableProperty] private decimal _customerNetBalance;
 
+        partial void OnSelectedCustomerChanged(Customer? value)
+        {
+            if (!_loading) _ = RefreshCustomerBalanceAsync();
+        }
         partial void OnIsAllItemsSelectedChanged(bool value) { foreach (var r in InvoiceItems) r.IsSelected = value; }
         partial void OnPaidAmountChanged(decimal value)
         {
@@ -232,6 +277,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 GrandTotal = 0m;
                 if (FullyPaidMethod && !_loading) PaidAmount = 0m;
                 RemainingAmount = 0m;
+                UpdateCustomerBalanceDisplay();
                 NotifyOverflowIfNeeded();
                 return;
             }
@@ -243,6 +289,44 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             GrandTotal = grand;
             if (FullyPaidMethod && !_loading) PaidAmount = GrandTotal;
             RemainingAmount = MoneyMath.TrySubtractAmount(GrandTotal, PaidAmount, out var rem) ? Math.Max(0m, rem) : 0m;
+            UpdateCustomerBalanceDisplay();
+        }
+
+        private void UpdateCustomerBalanceDisplay()
+        {
+            if (SelectedCustomer == null)
+            {
+                CustomerPreviousBalance = 0m;
+                CustomerNetBalance = GrandTotal;
+                return;
+            }
+
+            decimal prev = _status == DocumentStatus.Posted
+                ? (MoneyMath.TrySubtractAmount(_customerLedgerBalance, RemainingAmount, out var p) ? p : 0m)
+                : MoneyMath.RoundAmount(_customerLedgerBalance);
+
+            CustomerPreviousBalance = prev;
+            CustomerNetBalance = MoneyMath.TryAddAmount(prev, GrandTotal, out var net) ? net : prev;
+        }
+
+        public async Task RefreshCustomerBalanceAsync()
+        {
+            var version = ++_balanceVersion;
+            var customerId = SelectedCustomer?.Id;
+            if (customerId == null)
+            {
+                _customerLedgerBalance = 0m;
+                UpdateCustomerBalanceDisplay();
+                return;
+            }
+
+            decimal bal = 0m;
+            try { bal = await _ledger.GetBalanceAsync(PartyKind.Customer, customerId.Value); }
+            catch { bal = 0m; }
+
+            if (version != _balanceVersion) return;
+            _customerLedgerBalance = bal;
+            UpdateCustomerBalanceDisplay();
         }
 
         /// <summary>تسجيل LiveData واحد فقط (في الأساس). الفئات المشتقة تتجاوز هذه الدالة بدل التسجيل مرة ثانية (التسجيل المزدوج يرمي استثناء).</summary>
@@ -299,6 +383,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 SelectedCurrency = Currencies.FirstOrDefault(c => c.IsBase) ?? Currencies.FirstOrDefault();
                 ExchangeRate = SelectedCurrency?.IsBase == true ? 1m : (SelectedCurrency?.ExchangeRate ?? 1m);
                 SelectedPaymentMethod = "نقدي"; SelectedStatus = "مسودة"; PaidAmount = 0;
+                _customerLedgerBalance = 0m; CustomerPreviousBalance = 0m; CustomerNetBalance = 0m;
                 IsReadOnlyDocument = false;
                 InvoiceNumber = await _svc.PeekNextNumberAsync();
                 _loading = false;
@@ -332,6 +417,9 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                     Barcode = l.ItemUnit.Barcodes.OrderByDescending(b => b.IsPrimary).Select(b => b.Barcode).FirstOrDefault() ?? string.Empty,
                     TaxRate = l.Item.DefaultTaxRate
                 };
+                var itemUnits = _items.FirstOrDefault(i => i.Id == l.ItemId)?.Units
+                                ?? (l.Item.Units.Count > 0 ? l.Item.Units : new List<ItemUnit> { l.ItemUnit });
+                row.SetUnits(itemUnits, l.ItemUnitId);
                 row.SetInitial(l.Quantity, l.UnitPrice, l.DiscountAmount, l.TaxAmount);
                 InvoiceItems.Add(row);
             }
@@ -340,6 +428,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             RecalcTotals();
             PaidAmount = inv.PaidAmount;
             RemainingAmount = inv.RemainingAmount;
+            _ = RefreshCustomerBalanceAsync();
         }
 
         // ---- إضافة وحذف الأصناف ----
@@ -370,6 +459,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
                 Barcode = unit.Barcodes.OrderByDescending(b => b.IsPrimary).Select(b => b.Barcode).FirstOrDefault() ?? string.Empty,
                 TaxRate = item.DefaultTaxRate
             };
+            row.SetUnits(item.Units, unit.Id);
             row.SetInitial(qty, price, 0, 0);
             row.UnitPrice = price;   // يحسب الضريبة التلقائية من نسبة الصنف
             InvoiceItems.Add(row);
@@ -552,24 +642,15 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         private async Task<(decimal PreviousBalance, decimal NetBalance)> GetCustomerBalancesSafeAsync()
         {
             decimal ledgerBalance = 0m;
-            if (SelectedCustomer != null && App.Services?.GetService(typeof(IPartyLedgerService)) is IPartyLedgerService ledger)
+            if (SelectedCustomer != null)
             {
-                try { ledgerBalance = await ledger.GetBalanceAsync(PartyKind.Customer, SelectedCustomer.Id); }
+                try { ledgerBalance = await _ledger.GetBalanceAsync(PartyKind.Customer, SelectedCustomer.Id); }
                 catch { ledgerBalance = 0m; }
             }
 
-            if (_status == DocumentStatus.Posted)
-            {
-                // الفاتورة مرحّلة بالفعل داخل رصيد العميل: الرصيد السابق = الرصيد الحالي - المتبقي من هذه الفاتورة
-                var prev = MoneyMath.TrySubtractAmount(ledgerBalance, RemainingAmount, out var p) ? p : 0m;
-                return (prev, MoneyMath.RoundAmount(ledgerBalance));
-            }
-            else
-            {
-                // مسودة لم تُرحّل بعد: الرصيد السابق = الرصيد الحالي، والصافي بعد الترحيل = السابق + المتبقي
-                var net = MoneyMath.TryAddAmount(ledgerBalance, RemainingAmount, out var n) ? n : 0m;
-                return (MoneyMath.RoundAmount(ledgerBalance), net);
-            }
+            _customerLedgerBalance = ledgerBalance;
+            UpdateCustomerBalanceDisplay();
+            return (CustomerPreviousBalance, CustomerNetBalance);
         }
 
         private static async Task<string?> ResolvePrintedByFullNameAsync()

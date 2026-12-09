@@ -243,5 +243,99 @@ namespace KATASystem_1_0.Tests.Integration
             Assert.IsNotNull(dbMaintVm.SaveDbSettingsCommand);
             Assert.IsTrue(dbMaintVm.ConnectionTimeoutSeconds is >= 5 and <= 300);
         }
+
+        [TestMethod]
+        public async Task SalesInvoice_CustomerBalance_And_QuickSale_UnitAndPriceEditing()
+        {
+            await using var env = await TestEnvironment.CreateAsync();
+
+            var services = new ServiceCollection();
+            App.ConfigureServices(services, env.ConnectionString);
+            var silent = new SilentMessageService();
+            services.AddSingleton<IMessageService>(silent);
+            using var provider = services.BuildServiceProvider();
+
+            var auth = provider.GetRequiredService<IAuthService>();
+            var login = await auth.LoginAsync("admin", "Admin@123");
+            Assert.IsTrue(login.Success, login.Error);
+
+            var unitSvc = provider.GetRequiredService<IUnitService>();
+            var itemSvc = provider.GetRequiredService<IItemService>();
+            var custSvc = provider.GetRequiredService<ICustomerService>();
+            var salesSvc = provider.GetRequiredService<ISalesService>();
+
+            var unit1 = await unitSvc.AddAsync("حبة اختبار");
+            var unit2 = await unitSvc.AddAsync("كرتون اختبار");
+
+            var itemId = await itemSvc.SaveAsync(new Item
+            {
+                Code = "POS-UNIT-01",
+                Name = "صنف متعدد الوحدات",
+                IsActive = true,
+                Units = new List<ItemUnit>
+                {
+                    new() { UnitId = unit1, ConversionFactor = 1m, RetailPrice = 50m, WholesalePrice = 45m, IsDefault = true, IsSaleUnit = true },
+                    new() { UnitId = unit2, ConversionFactor = 12m, RetailPrice = 550m, WholesalePrice = 520m, IsDefault = false, IsSaleUnit = false }
+                }
+            });
+
+            var custId = (await custSvc.SaveAsync(new Customer { Name = "عميل الرصيد السابق", IsActive = true })).Id;
+            var lk = await salesSvc.GetLookupsAsync(SalesInvoiceType.Normal);
+            var whId = lk.Warehouses.First().Id;
+            var curId = lk.Currencies.First(c => c.IsBase).Id;
+            var savedItem = (await salesSvc.GetItemChoicesAsync(SalesInvoiceType.Normal)).First(i => i.Id == itemId);
+            var pieceUnit = savedItem.Units.First(u => u.UnitId == unit1);
+
+            // فاتورة سابقة آجلة بقيمة 300 للعميل
+            await salesSvc.PostAsync(new SalesInvoiceDto
+            {
+                Date = DateTime.Today,
+                InvoiceType = SalesInvoiceType.Normal,
+                CustomerId = custId,
+                WarehouseId = whId,
+                CurrencyId = curId,
+                ExchangeRate = 1m,
+                PaymentMethod = PaymentMethod.Credit,
+                PaidAmount = 0m,
+                Lines = new List<SalesLineDto> { new() { ItemId = itemId, ItemUnitId = pieceUnit.Id, Quantity = 6m, UnitPrice = 50m } }
+            });
+
+            // 1) فتح فاتورة مبيعات جديدة واختيار العميل -> الرصيد السابق = 300، وعند إضافة 150 يصبح الصافي = 450
+            var salesVm = provider.GetRequiredService<UC_Sales_Invoice_VM>();
+            await Task.Delay(250);
+            salesVm.SelectedCustomer = salesVm.Customers.First(c => c.Id == custId);
+            await salesVm.RefreshCustomerBalanceAsync();
+            Assert.AreEqual(300m, salesVm.CustomerPreviousBalance);
+            Assert.AreEqual(300m, salesVm.CustomerNetBalance);
+
+            salesVm.PickedItem = salesVm.ItemChoices.First(i => i.Id == itemId);
+            salesVm.PickedQuantity = 3m;
+            salesVm.AddPickedItemCommand.Execute(null);
+            Assert.AreEqual(150m, salesVm.GrandTotal);
+            Assert.AreEqual(300m, salesVm.CustomerPreviousBalance);
+            Assert.AreEqual(450m, salesVm.CustomerNetBalance);
+
+            // 2) البيع السريع: تعديل نوع الوحدة (حبة -> كرتون) وتعديل سعر البيع
+            var quickVm = provider.GetRequiredService<UC_Quick_Sale_VM>();
+            await Task.Delay(300);
+            var card = quickVm.QuickItems.First(c => c.Item.Id == itemId);
+            quickVm.AddItemToCartCommand.Execute(card);
+            Assert.AreEqual(1, quickVm.CartItems.Count);
+            var row = quickVm.CartItems[0];
+            Assert.AreEqual(1m, row.Quantity);
+            Assert.AreEqual(50m, row.UnitPrice);
+            Assert.AreEqual(2, row.AvailableUnits.Count);
+
+            var cartonUnit = row.AvailableUnits.First(u => u.UnitId == unit2);
+            row.SelectedUnit = cartonUnit;
+            Assert.AreEqual(cartonUnit.Id, row.ItemUnitId);
+            Assert.AreEqual("كرتون اختبار", row.UnitName);
+            Assert.AreEqual(550m, row.UnitPrice);
+            Assert.AreEqual(550m, quickVm.GrandTotal);
+
+            row.UnitPrice = 520m;
+            Assert.AreEqual(520m, row.LineTotal);
+            Assert.AreEqual(520m, quickVm.GrandTotal);
+        }
     }
 }

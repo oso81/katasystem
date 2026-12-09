@@ -16,7 +16,10 @@ namespace KATASystem_1_0_Data.Services
         private void RequireView(PartyKind kind)
         {
             var own = kind == PartyKind.Customer ? "Sales.CustomersManagement" : "Purchases.SuppliersManagement";
-            if (!(_perm.Can(own, PermissionAction.View) || _perm.Can("Accounting.PaymentVoucher", PermissionAction.View) || _perm.Can("Accounting.FinancialReports", PermissionAction.View)))
+            var extraDoc = kind == PartyKind.Customer
+                ? (_perm.Can("Sales.SalesInvoice", PermissionAction.View) || _perm.Can("Sales.QuickSale", PermissionAction.View) || _perm.Can("Sales.Management", PermissionAction.View))
+                : (_perm.Can("Purchases.PurchaseInvoice", PermissionAction.View) || _perm.Can("Purchases.Management", PermissionAction.View));
+            if (!(_perm.Can(own, PermissionAction.View) || extraDoc || _perm.Can("Accounting.PaymentVoucher", PermissionAction.View) || _perm.Can("Accounting.FinancialReports", PermissionAction.View)))
                 throw new ValidationException("ليست لديك صلاحية عرض أرصدة الحسابات.");
         }
 

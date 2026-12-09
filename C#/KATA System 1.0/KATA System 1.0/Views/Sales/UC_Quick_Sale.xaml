@@ -179,12 +179,36 @@
                 <!-- جدول أصناف السلة -->
                 <Border Grid.Row="1" CornerRadius="8" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}" Margin="0,0,0,10">
                     <Grid>
-                        <DataGrid x:Name="CartGrid" Style="{StaticResource KataDataGridStyle}" BorderThickness="0" ItemsSource="{Binding CartItems}" SelectedItem="{Binding SelectedCartItem, Mode=TwoWay}">
+                        <DataGrid x:Name="CartGrid" Style="{StaticResource KataDataGridStyle}" BorderThickness="0"
+                                  ItemsSource="{Binding CartItems}"
+                                  SelectedItem="{Binding SelectedCartItem, Mode=TwoWay}"
+                                  IsReadOnly="{Binding IsReadOnlyDocument}"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="الصنف" Binding="{Binding ItemName}" Width="2*" IsReadOnly="True" ElementStyle="{StaticResource BoldCenterCellText}"/>
-                                <DataGridTextColumn Header="الوحدة" Binding="{Binding UnitName}" Width="75" IsReadOnly="True" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="الصنف" Binding="{Binding ItemName}" Width="1.8*" IsReadOnly="True" ElementStyle="{StaticResource BoldCenterCellText}"/>
 
-                                <DataGridTemplateColumn Header="الكمية" Width="110">
+                                <DataGridTemplateColumn Header="الوحدة" Width="105">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ComboBox Height="28"
+                                                      Padding="6,2"
+                                                      FontSize="12"
+                                                      Style="{StaticResource KataComboBoxStyle}"
+                                                      ItemsSource="{Binding AvailableUnits}"
+                                                      SelectedItem="{Binding SelectedUnit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      IsEnabled="{Binding DataContext.IsEditableDocument, RelativeSource={RelativeSource AncestorType=DataGrid}}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding Unit.Name}"/>
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTemplateColumn Header="الكمية" Width="105">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -198,9 +222,23 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
 
-                                <DataGridTextColumn Header="السعر" Binding="{Binding UnitPrice, StringFormat=N0}" Width="85" IsReadOnly="True" ElementStyle="{StaticResource CenterCellText}"/>
-                                <DataGridTextColumn Header="الخصم" Binding="{Binding Discount, StringFormat=N0, UpdateSourceTrigger=PropertyChanged}" Width="75" ElementStyle="{StaticResource CenterCellText}"/>
-                                <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, StringFormat=N0}" Width="95" IsReadOnly="True">
+                                <DataGridTemplateColumn Header="سعر البيع" Width="95">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBox Height="28"
+                                                     Padding="4,2"
+                                                     FontSize="12"
+                                                     HorizontalContentAlignment="Center"
+                                                     VerticalContentAlignment="Center"
+                                                     Style="{StaticResource KataTextBoxStyle}"
+                                                     IsReadOnly="{Binding DataContext.IsReadOnlyDocument, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                     Text="{Binding UnitPrice, StringFormat=0.##, UpdateSourceTrigger=LostFocus}"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTextColumn Header="الخصم" Binding="{Binding Discount, StringFormat=N2, UpdateSourceTrigger=LostFocus}" Width="75" ElementStyle="{StaticResource CenterCellText}"/>
+                                <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, StringFormat=N2, Mode=OneWay}" Width="95" IsReadOnly="True">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -258,35 +296,35 @@
                         <!-- الصف 1 -->
                         <StackPanel Grid.Row="0" Grid.Column="0">
                             <TextBlock Text="الإجمالي قبل الخصم" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,3"/>
-                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="34" IsReadOnly="True" Text="{Binding SubtotalBeforeDiscount, StringFormat=N0, Mode=OneWay}"/>
+                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="34" IsReadOnly="True" Text="{Binding SubtotalBeforeDiscount, StringFormat=N2, Mode=OneWay}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Row="0" Grid.Column="2">
                             <TextBlock Text="الخصم" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,3"/>
-                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="34" Text="{Binding InvoiceDiscount, StringFormat=N0, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="34" Text="{Binding InvoiceDiscount, StringFormat=N2, UpdateSourceTrigger=LostFocus}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Row="0" Grid.Column="4">
                             <TextBlock Text="الضريبة" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,3"/>
-                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="34" IsReadOnly="True" Text="{Binding TotalTax, StringFormat=N0, Mode=OneWay}"/>
+                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="34" IsReadOnly="True" Text="{Binding TotalTax, StringFormat=N2, Mode=OneWay}"/>
                         </StackPanel>
 
                         <!-- الصف 2 -->
                         <Border Grid.Row="2" Grid.Column="0" Background="{DynamicResource PrimaryBrush}" CornerRadius="6" Padding="10,5">
                             <StackPanel>
                                 <TextBlock Text="الصافي المطلوب" Foreground="#FFFFFF" Opacity="0.85" FontSize="11" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding GrandTotal, StringFormat=N0, Mode=OneWay}" Foreground="{DynamicResource AccentBrush}" FontSize="19" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding GrandTotal, StringFormat=N2, Mode=OneWay}" Foreground="{DynamicResource AccentBrush}" FontSize="19" FontWeight="Bold"/>
                             </StackPanel>
                         </Border>
 
                         <StackPanel Grid.Row="2" Grid.Column="2">
                             <TextBlock Text="المبلغ المستلم" Foreground="{DynamicResource SuccessBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,3"/>
-                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="36" Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" Text="{Binding PaidAmount, StringFormat=N0, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="36" Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" Text="{Binding PaidAmount, StringFormat=N2, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
 
                         <StackPanel Grid.Row="2" Grid.Column="4">
                             <TextBlock Text="الباقي للعميل" Foreground="{DynamicResource TextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,3"/>
-                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="36" IsReadOnly="True" Text="{Binding ChangeAmount, StringFormat=N0, Mode=OneWay}"/>
+                            <TextBox Style="{StaticResource KataTextBoxStyle}" Height="36" IsReadOnly="True" Text="{Binding ChangeAmount, StringFormat=N2, Mode=OneWay}"/>
                         </StackPanel>
 
                         <!-- الصف 3: أزرار الإتمام (حفظ وطباعة | القيد المالي | تعليق | إلغاء) -->

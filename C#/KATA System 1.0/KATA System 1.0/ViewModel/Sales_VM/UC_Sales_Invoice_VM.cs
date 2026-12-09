@@ -6,7 +6,8 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
 {
     public class UC_Sales_Invoice_VM : SalesInvoiceVMBase
     {
-        public UC_Sales_Invoice_VM(ISalesService svc, IMessageService msg) : base(svc, msg, SalesInvoiceType.Normal) { }
+        public UC_Sales_Invoice_VM(ISalesService svc, IMessageService msg, IPartyLedgerService ledger)
+            : base(svc, msg, ledger, SalesInvoiceType.Normal) { }
         protected override string ScreenTitle => "فاتورة مبيعات";
     }
 }

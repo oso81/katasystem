@@ -31,10 +31,15 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         private readonly ItemCategory _allCategory = new() { Id = 0, Name = "الكل" };
         protected override string ScreenTitle => "بيع سريع";
 
-        public UC_Quick_Sale_VM(ISalesService svc, IMessageService msg, IStockService stock) : base(svc, msg, SalesInvoiceType.Quick)
+        public UC_Quick_Sale_VM(ISalesService svc, IMessageService msg, IPartyLedgerService ledger, IStockService stock)
+            : base(svc, msg, ledger, SalesInvoiceType.Quick)
         {
             _stock = stock;
-            IncreaseQtyCommand = new RelayCommand<SalesLineRow>(r => { if (r != null && !IsReadOnlyDocument) r.OrderedQuantity += 1; });
+            IncreaseQtyCommand = new RelayCommand<SalesLineRow>(r =>
+            {
+                if (r != null && !IsReadOnlyDocument && MoneyMath.TryAddQuantity(r.OrderedQuantity, 1m, out var next))
+                    r.OrderedQuantity = next;
+            });
             DecreaseQtyCommand = new RelayCommand<SalesLineRow>(r => { if (r != null && !IsReadOnlyDocument && r.OrderedQuantity > 1) r.OrderedQuantity -= 1; });
             RemoveItemCommand = new RelayCommand<SalesLineRow>(r => { if (r != null && !IsReadOnlyDocument) InvoiceItems.Remove(r); });
             AddItemToCartCommand = new RelayCommand<QuickItemCard>(c => { if (c != null && !IsReadOnlyDocument) AddLine(c.Item, c.Unit, 1); });

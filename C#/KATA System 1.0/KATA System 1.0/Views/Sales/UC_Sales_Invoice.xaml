@@ -230,70 +230,121 @@
                 Padding="10,6"
                 Margin="0,8,0,0">
             <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="10"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="10"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="10"/>
-                    <ColumnDefinition Width="1.15*"/>
-                    <ColumnDefinition Width="10"/>
-                    <ColumnDefinition Width="1.15*"/>
-                    <ColumnDefinition Width="10"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="6"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                <!-- 1. الإجمالي قبل الخصم -->
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="قبل الخصم" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
-                    <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
-                             IsReadOnly="True" IsTabStop="False"
-                             Text="{Binding SubtotalBeforeDiscount, StringFormat=N2, Mode=OneWay}"/>
-                </StackPanel>
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="1.15*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="1.15*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                <!-- 2. إجمالي الخصم -->
-                <StackPanel Grid.Column="2">
-                    <TextBlock Text="إجمالي الخصم" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
-                    <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
-                             IsReadOnly="True" IsTabStop="False"
-                             Text="{Binding TotalDiscount, StringFormat=N2, Mode=OneWay}"/>
-                </StackPanel>
+                    <!-- 1. الإجمالي قبل الخصم -->
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="قبل الخصم" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                        <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
+                                 IsReadOnly="True" IsTabStop="False"
+                                 Text="{Binding SubtotalBeforeDiscount, StringFormat=N2, Mode=OneWay}"/>
+                    </StackPanel>
 
-                <!-- 3. إجمالي الضريبة -->
-                <StackPanel Grid.Column="4">
-                    <TextBlock Text="إجمالي الضريبة" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
-                    <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
-                             IsReadOnly="True" IsTabStop="False"
-                             Text="{Binding TotalTax, StringFormat=N2, Mode=OneWay}"/>
-                </StackPanel>
+                    <!-- 2. إجمالي الخصم -->
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="إجمالي الخصم" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                        <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
+                                 IsReadOnly="True" IsTabStop="False"
+                                 Text="{Binding TotalDiscount, StringFormat=N2, Mode=OneWay}"/>
+                    </StackPanel>
 
-                <!-- 4. الإجمالي النهائي -->
-                <StackPanel Grid.Column="6">
-                    <TextBlock Text="الإجمالي النهائي" Foreground="{DynamicResource PrimaryBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,2"/>
-                    <Border Height="32" Background="{DynamicResource PrimaryBrush}" CornerRadius="6" Padding="10,0">
-                        <TextBlock Text="{Binding GrandTotal, StringFormat=N2, Mode=OneWay}"
-                                   Foreground="#FFFFFF" FontSize="14" FontWeight="Bold"
-                                   VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                    </Border>
-                </StackPanel>
+                    <!-- 3. إجمالي الضريبة -->
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="إجمالي الضريبة" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,2"/>
+                        <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
+                                 IsReadOnly="True" IsTabStop="False"
+                                 Text="{Binding TotalTax, StringFormat=N2, Mode=OneWay}"/>
+                    </StackPanel>
 
-                <!-- 5. المبلغ المدفوع -->
-                <StackPanel Grid.Column="8">
-                    <TextBlock Text="المبلغ المستلم" Foreground="{DynamicResource SuccessBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,2"/>
-                    <TextBox Style="{StaticResource CompactTextBoxStyle}"
-                             Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" FontSize="13"
-                             Text="{Binding PaidAmount, StringFormat=N2, UpdateSourceTrigger=PropertyChanged}"/>
-                </StackPanel>
+                    <!-- 4. الإجمالي النهائي -->
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Text="الإجمالي النهائي" Foreground="{DynamicResource PrimaryBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,2"/>
+                        <Border Height="32" Background="{DynamicResource PrimaryBrush}" CornerRadius="6" Padding="10,0">
+                            <TextBlock Text="{Binding GrandTotal, StringFormat=N2, Mode=OneWay}"
+                                       Foreground="#FFFFFF" FontSize="14" FontWeight="Bold"
+                                       VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                        </Border>
+                    </StackPanel>
 
-                <!-- 6. المتبقي -->
-                <StackPanel Grid.Column="10">
-                    <TextBlock Text="المتبقي" Foreground="{DynamicResource DangerBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,2"/>
-                    <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
-                             Foreground="{DynamicResource DangerBrush}" FontWeight="Bold"
-                             IsReadOnly="True" IsTabStop="False"
-                             Text="{Binding RemainingAmount, StringFormat=N2, Mode=OneWay}"/>
-                </StackPanel>
+                    <!-- 5. المبلغ المدفوع -->
+                    <StackPanel Grid.Column="8">
+                        <TextBlock Text="المبلغ المستلم" Foreground="{DynamicResource SuccessBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,2"/>
+                        <TextBox Style="{StaticResource CompactTextBoxStyle}"
+                                 Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" FontSize="13"
+                                 Text="{Binding PaidAmount, StringFormat=N2, UpdateSourceTrigger=PropertyChanged}"/>
+                    </StackPanel>
+
+                    <!-- 6. المتبقي -->
+                    <StackPanel Grid.Column="10">
+                        <TextBlock Text="المتبقي" Foreground="{DynamicResource DangerBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,2"/>
+                        <TextBox Style="{StaticResource CompactTextBoxStyle}" Background="{DynamicResource SurfaceBrush}"
+                                 Foreground="{DynamicResource DangerBrush}" FontWeight="Bold"
+                                 IsReadOnly="True" IsTabStop="False"
+                                 Text="{Binding RemainingAmount, StringFormat=N2, Mode=OneWay}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- شريط رصيد العميل: الرصيد السابق + إجمالي الفاتورة الحالية = الصافي -->
+                <Border Grid.Row="2"
+                        Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12,5">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="1.25*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <DockPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock DockPanel.Dock="Left" Text="الرصيد السابق:" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Style="{StaticResource CompactTextBoxStyle}" Height="28" Background="{DynamicResource PageBackgroundBrush}"
+                                     Foreground="{DynamicResource WarningBrush}" FontWeight="Bold" FontSize="13"
+                                     IsReadOnly="True" IsTabStop="False"
+                                     Text="{Binding CustomerPreviousBalance, StringFormat=N2, Mode=OneWay}"/>
+                        </DockPanel>
+
+                        <DockPanel Grid.Column="2" VerticalAlignment="Center">
+                            <TextBlock DockPanel.Dock="Left" Text="إجمالي الفاتورة:" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Style="{StaticResource CompactTextBoxStyle}" Height="28" Background="{DynamicResource PageBackgroundBrush}"
+                                     Foreground="{DynamicResource TextBrush}" FontWeight="Bold" FontSize="13"
+                                     IsReadOnly="True" IsTabStop="False"
+                                     Text="{Binding GrandTotal, StringFormat=N2, Mode=OneWay}"/>
+                        </DockPanel>
+
+                        <DockPanel Grid.Column="4" VerticalAlignment="Center">
+                            <TextBlock DockPanel.Dock="Left" Text="الصافي (السابق + الفاتورة):" Foreground="{DynamicResource PrimaryBrush}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <Border Height="28" Background="{DynamicResource PrimaryLightBrush}" BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="1" CornerRadius="5" Padding="10,0">
+                                <TextBlock Text="{Binding CustomerNetBalance, StringFormat=N2, Mode=OneWay}"
+                                           Foreground="{DynamicResource PrimaryBrush}" FontSize="13.5" FontWeight="Bold"
+                                           VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                            </Border>
+                        </DockPanel>
+                    </Grid>
+                </Border>
             </Grid>
         </Border>
 
@@ -358,17 +409,25 @@
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
 
-                        <DataGridTextColumn Header="الوحدة"
-                                            Binding="{Binding UnitName}"
-                                            IsReadOnly="True"
-                                            Width="85">
-                            <DataGridTextColumn.ElementStyle>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="HorizontalAlignment" Value="Center"/>
-                                    <Setter Property="VerticalAlignment" Value="Center"/>
-                                </Style>
-                            </DataGridTextColumn.ElementStyle>
-                        </DataGridTextColumn>
+                        <DataGridTemplateColumn Header="الوحدة" Width="110">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <ComboBox Height="28"
+                                              Padding="6,2"
+                                              FontSize="12"
+                                              Style="{StaticResource KataComboBoxStyle}"
+                                              ItemsSource="{Binding AvailableUnits}"
+                                              SelectedItem="{Binding SelectedUnit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              IsEnabled="{Binding DataContext.IsEditableDocument, RelativeSource={RelativeSource AncestorType=DataGrid}}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Unit.Name}"/>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
 
                         <DataGridTextColumn Header="الكمية"
                                             Binding="{Binding OrderedQuantity}"
