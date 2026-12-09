@@ -45,6 +45,7 @@ namespace KATASystem_1_0.ViewModel
         public ICommand OpenSubNavInNewWindowCommand { get; }
         public ICommand OpenNotificationsCommand { get; }
         public ICommand TopbarSearchCommand { get; }
+        public IAsyncRelayCommand LogoutOrExitCommand { get; }
 
         private string _topbarSearchText = string.Empty;
         public string TopbarSearchText
@@ -183,6 +184,7 @@ namespace KATASystem_1_0.ViewModel
             OpenSubNavInNewWindowCommand = new RelayCommand<AdministrationAction>(OpenSubNavInNewWindow);
             OpenNotificationsCommand = new AsyncRelayCommand(ShowNotificationsAsync);
             TopbarSearchCommand = new RelayCommand(ExecuteTopbarSearch);
+            LogoutOrExitCommand = new AsyncRelayCommand(ExecuteLogoutOrExitAsync);
             _ = RefreshNotificationsIndicatorAsync();
 
             // الوضع الليلي
@@ -248,6 +250,33 @@ namespace KATASystem_1_0.ViewModel
         // التنقل داخل نفس النافذة افتراضياً، مع فتح نافذة جديدة فقط بالزر المخصص
         // ==========================================================
         public void MarkAsActiveTarget() => _activeNavigationTarget = this;
+
+        public static void ResetOpenWindows()
+        {
+            _openInstances.Clear();
+            _activeNavigationTarget = null;
+        }
+
+        private static async Task ExecuteLogoutOrExitAsync()
+        {
+            var msg = App.Services?.GetService(typeof(IMessageService)) as IMessageService;
+            var res = msg?.Show(new MessageModel
+            {
+                Title = "تسجيل الخروج / إغلاق النظام",
+                Message = "اختر الإجراء المطلوب:\n• تسجيل الخروج: العودة إلى شاشة الدخول لتبديل المستخدم.\n• إغلاق النظام: إنهاء البرنامج بالكامل.",
+                Type = MessageType.Question,
+                Buttons = MessageBoxButtons.YesNoCancel,
+                YesButtonText = "تسجيل الخروج",
+                NoButtonText = "إغلاق النظام",
+                CancelButtonText = "إلغاء"
+            }) ?? DialogResult.Cancel;
+
+            if (Application.Current is not App app) return;
+            if (res == DialogResult.Yes)
+                await app.LogoutAndReloginAsync();
+            else if (res == DialogResult.No)
+                await app.ExitApplicationAsync();
+        }
 
         // رسالة من شاشة معروفة تُعالَج في النافذة التي تعرضها فعلاً. بدون مصدر نبقى على سلوك "النافذة النشطة".
         private bool AcceptsNavigation(object? source)

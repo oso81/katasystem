@@ -22,6 +22,7 @@ namespace KATASystem_1_0
 
         /// <summary>حاوية الخدمات (Dependency Injection). استعملها: App.Services.GetRequiredService&lt;T&gt;()</summary>
         public static IServiceProvider Services { get; private set; } = null!;
+        private bool _exitBackupDone;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -131,13 +132,59 @@ namespace KATASystem_1_0
             }
         }
 
+        /// <summary>تسجيل الخروج والعودة إلى شاشة الدخول لتبديل المستخدم بأمان.</summary>
+        public async Task LogoutAndReloginAsync()
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var auth = Services.GetRequiredService<IAuthService>();
+                await auth.LogoutAsync();
+            }
+            catch { }
+
+            foreach (var win in Windows.OfType<Window>().ToList())
+            {
+                try { win.Close(); } catch { }
+            }
+            MainViewModel.ResetOpenWindows();
+            ShowLoginThenMain();
+        }
+
+        /// <summary>إغلاق النظام بالكامل بعد تسجيل الخروج وتنفيذ النسخ الاحتياطي عند الإغلاق إن كان مفعّلاً.</summary>
+        public async Task ExitApplicationAsync()
+        {
+            try
+            {
+                var cur = Services?.GetService<ICurrentUser>();
+                if (cur?.Id != null && !_exitBackupDone)
+                {
+                    _exitBackupDone = true;
+                    var backup = Services!.GetRequiredService<IBackupService>();
+                    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                    await Task.Run(() => backup.TryRunAutomaticBackupAsync("نسخة تلقائية عند إغلاق النظام", forceRun: true, cts.Token), cts.Token);
+                }
+            }
+            catch { }
+
+            try
+            {
+                var auth = Services?.GetService<IAuthService>();
+                if (auth != null) await auth.LogoutAsync();
+            }
+            catch { }
+
+            Shutdown();
+        }
+
         protected override void OnExit(ExitEventArgs e)
         {
             try
             {
                 var cur = Services?.GetService<ICurrentUser>();
-                if (cur?.Id != null)
+                if (cur?.Id != null && !_exitBackupDone)
                 {
+                    _exitBackupDone = true;
                     var backup = Services!.GetRequiredService<IBackupService>();
                     using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
                     Task.Run(() => backup.TryRunAutomaticBackupAsync("نسخة تلقائية عند إغلاق النظام", forceRun: true, cts.Token), cts.Token)

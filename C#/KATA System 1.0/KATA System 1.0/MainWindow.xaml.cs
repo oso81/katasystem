@@ -33,6 +33,7 @@ namespace KATASystem_1_0
             SidebarLogoPanel.Visibility = textVisibility;
             MainMenuHeader.Visibility = textVisibility;
             SystemMenuHeader.Visibility = textVisibility;
+            SidebarLogoutText.Visibility = textVisibility;
             SidebarFooterText.Visibility = textVisibility;
 
             foreach (var child in SidebarMenuStack.Children)
