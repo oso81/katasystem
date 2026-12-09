@@ -433,7 +433,7 @@
                                         </StackPanel>
                                     </Grid>
                                     <Border Style="{StaticResource SettingRowBorder}" Margin="0,0,0,10">
-                                        <CheckBox Content="تسجيل الخروج التلقائي عند الخمول (قريباً: غير مفعّل بعد)" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding EnableAutoLogout, Mode=TwoWay}"/>
+                                        <CheckBox Content="تسجيل الخروج التلقائي عند الخمول" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding EnableAutoLogout, Mode=TwoWay}"/>
                                     </Border>
                                     <Grid Margin="0,0,0,10">
                                         <Grid.ColumnDefinitions>
@@ -444,7 +444,7 @@
                                         <TextBox Grid.Column="1" Style="{StaticResource KataTextBoxStyle}" Height="36" Text="{Binding IdleLogoutMinutes, UpdateSourceTrigger=PropertyChanged}"/>
                                     </Grid>
                                     <Border Padding="0,9,0,0">
-                                        <CheckBox Content="منع دخول نفس المستخدم من أكثر من جهاز (قريباً: غير مفعّل بعد)" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding PreventConcurrentSessions, Mode=TwoWay}"/>
+                                        <CheckBox Content="منع دخول نفس المستخدم من أكثر من جهاز" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding PreventConcurrentSessions, Mode=TwoWay}"/>
                                     </Border>
                                 </StackPanel>
                             </Border>

@@ -105,6 +105,47 @@ namespace KATASystem_1_0
             MainWindow = main;
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             main.Show();
+            _ = RunScheduledBackupIfDueAsync();
+        }
+
+        private static async Task RunScheduledBackupIfDueAsync()
+        {
+            try
+            {
+                var backup = Services.GetRequiredService<IBackupService>();
+                await Task.Run(() => backup.TryRunAutomaticBackupAsync("نسخة تلقائية مجدولة", forceRun: false));
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    var settings = Services.GetRequiredService<ISettingsService>();
+                    var g = await settings.GetGroupAsync("Backup");
+                    if (!g.TryGetValue("AlertOnBackupFailure", out var v) || v != "0")
+                    {
+                        var msg = Services.GetRequiredService<IMessageService>();
+                        msg.Show("فشل النسخ الاحتياطي التلقائي المجدول:\n" + ex.GetBaseException().Message, "النسخ الاحتياطي التلقائي", MessageType.Warning);
+                    }
+                }
+                catch { }
+            }
+        }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            try
+            {
+                var cur = Services?.GetService<ICurrentUser>();
+                if (cur?.Id != null)
+                {
+                    var backup = Services!.GetRequiredService<IBackupService>();
+                    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                    Task.Run(() => backup.TryRunAutomaticBackupAsync("نسخة تلقائية عند إغلاق النظام", forceRun: true, cts.Token), cts.Token)
+                        .Wait(TimeSpan.FromSeconds(15));
+                }
+            }
+            catch { /* لا نمنع إغلاق التطبيق عند تعذر النسخ */ }
+            base.OnExit(e);
         }
 
         /// <summary>

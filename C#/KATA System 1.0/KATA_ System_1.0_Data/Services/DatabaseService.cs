@@ -30,7 +30,17 @@ namespace KATASystem_1_0_Data.Services
             if (!_perm.Can(ConnScreen, PermissionAction.View) && !_perm.Can(MaintScreen, PermissionAction.View))
                 throw new ValidationException("ليست لديك صلاحية عرض حالة الاتصال وقاعدة البيانات.");
             var cfg = ConnectionConfig.Load();
-            var info = new DatabaseInfo { ServerName = cfg.ServerName, DatabaseName = cfg.DatabaseName, WindowsAuth = cfg.WindowsAuth, UserName = cfg.WindowsAuth ? string.Empty : cfg.UserName };
+            var info = new DatabaseInfo
+            {
+                ServerName = cfg.ServerName,
+                DatabaseName = cfg.DatabaseName,
+                WindowsAuth = cfg.WindowsAuth,
+                UserName = cfg.WindowsAuth ? string.Empty : cfg.UserName,
+                ConnectTimeoutSeconds = cfg.ConnectTimeoutSeconds,
+                Encrypt = cfg.Encrypt,
+                TrustServerCertificate = cfg.TrustServerCertificate,
+                AutoReconnect = cfg.AutoReconnect
+            };
             try
             {
                 await using var db = await _factory.CreateDbContextAsync(ct);
@@ -97,6 +107,40 @@ namespace KATASystem_1_0_Data.Services
                     $"{dto.ServerName.Trim()} / {dto.DatabaseName.Trim()} (WindowsAuth={dto.WindowsAuth})", "تحديث إعدادات الاتصال", force: true);
             }
             catch { /* لا نوقف الحفظ إن تغيرت القاعدة */ }
+        }
+
+        public async Task SaveAdvancedSettingsAsync(int timeoutSeconds, bool encrypt, bool trustServerCertificate, bool autoReconnect, CancellationToken ct = default)
+        {
+            Need(MaintScreen, PermissionAction.Edit, "ليست لديك صلاحية تعديل إعدادات وصيانة قاعدة البيانات.");
+            if (timeoutSeconds < 5 || timeoutSeconds > 300)
+                throw new ValidationException("مهلة الاتصال يجب أن تكون بين 5 و 300 ثانية.");
+
+            var dto = ConnectionConfig.Load();
+            dto.ConnectTimeoutSeconds = timeoutSeconds;
+            dto.Encrypt = encrypt;
+            dto.TrustServerCertificate = trustServerCertificate;
+            dto.AutoReconnect = autoReconnect;
+
+            // التحقق من نجاح الاتصال بالإعدادات الجديدة قبل اعتمادها
+            var cs = ConnectionConfig.BuildConnectionString(dto, connectTimeoutSeconds: Math.Min(timeoutSeconds, 8));
+            try
+            {
+                await using var cn = new SqlConnection(cs);
+                await cn.OpenAsync(ct);
+            }
+            catch (Exception ex)
+            {
+                throw new ValidationException("تعذر الاتصال بقاعدة البيانات مع خيارات التشفير/الشهادة المختارة:\n" + ex.GetBaseException().Message);
+            }
+
+            ConnectionConfig.Save(dto);
+            try
+            {
+                await _audit.LogAsync(AuditAction.Update, MaintScreen, "DatabaseConnection", dto.DatabaseName, null,
+                    $"Timeout={timeoutSeconds}s, Encrypt={encrypt}, TrustCert={trustServerCertificate}, AutoReconnect={autoReconnect}",
+                    "تحديث إعدادات الاتصال والأداء", force: true);
+            }
+            catch { /* السجل اختياري */ }
         }
 
         private async Task StampAsync(string what, CancellationToken ct)

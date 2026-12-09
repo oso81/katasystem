@@ -62,7 +62,7 @@
                         Height="38"
                         MinWidth="205"
                         Style="{StaticResource KataAccentButton}"
-                        Visibility="Collapsed" Command="{Binding SaveDbSettingsCommand}">
+                        Command="{Binding SaveDbSettingsCommand}">
                     <StackPanel Orientation="Horizontal">
                         <Path Data="M20,6 L9,17 L4,12" Stroke="#FFFFFF" StrokeThickness="2" StrokeStartLineCap="Round" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0"/>
                         <TextBlock Text="حفظ إعدادات قاعدة البيانات" VerticalAlignment="Center"/>
@@ -109,20 +109,20 @@
                                         <TextBlock Text="مهلة الاتصال (بالثواني)" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold"/>
                                         <TextBlock Text="الحد الأقصى للانتظار قبل انتهاء محاولة الاتصال بالسيرفر" Style="{StaticResource KataMutedText}" FontSize="11.5" Margin="0,2,0,0"/>
                                     </StackPanel>
-                                    <TextBox Grid.Column="1" Style="{StaticResource KataTextBoxStyle}" Height="36" IsEnabled="False" Text="{Binding ConnectionTimeoutSeconds, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBox Grid.Column="1" Style="{StaticResource KataTextBoxStyle}" Height="36" Text="{Binding ConnectionTimeoutSeconds, UpdateSourceTrigger=PropertyChanged}"/>
                                 </Grid>
                             </Border>
 
                             <Border Style="{StaticResource SettingRowBorder}">
-                                <CheckBox Content="تشفير الاتصال بقاعدة البيانات (Encrypt)" Style="{StaticResource KataToggleSwitchStyle}" IsEnabled="False" IsChecked="{Binding EncryptConnection, Mode=TwoWay}"/>
+                                <CheckBox Content="تشفير الاتصال بقاعدة البيانات (Encrypt)" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding EncryptConnection, Mode=TwoWay}"/>
                             </Border>
 
                             <Border Style="{StaticResource SettingRowBorder}">
-                                <CheckBox Content="الوثوق بشهادة السيرفر (TrustServerCertificate)" Style="{StaticResource KataToggleSwitchStyle}" IsEnabled="False" IsChecked="{Binding TrustServerCertificate, Mode=TwoWay}"/>
+                                <CheckBox Content="الوثوق بشهادة السيرفر (TrustServerCertificate)" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding TrustServerCertificate, Mode=TwoWay}"/>
                             </Border>
 
                             <Border Padding="0,11,0,0">
-                                <CheckBox Content="إعادة المحاولة التلقائية عند انقطاع الاتصال" Style="{StaticResource KataToggleSwitchStyle}" IsEnabled="False" IsChecked="{Binding AutoReconnect, Mode=TwoWay}"/>
+                                <CheckBox Content="إعادة المحاولة التلقائية عند انقطاع الاتصال" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding AutoReconnect, Mode=TwoWay}"/>
                             </Border>
                         </StackPanel>
                     </Border>

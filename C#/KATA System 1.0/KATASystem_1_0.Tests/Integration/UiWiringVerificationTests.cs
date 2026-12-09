@@ -153,5 +153,95 @@ namespace KATASystem_1_0.Tests.Integration
 
             await Task.Delay(150);
         }
+
+        [TestMethod]
+        public async Task Settings_Accounting_Init_Backup_DatabaseMaintenance_PersistAndReload()
+        {
+            await using var env = await TestEnvironment.CreateAsync();
+
+            var services = new ServiceCollection();
+            App.ConfigureServices(services, env.ConnectionString);
+            var silent = new SilentMessageService();
+            services.AddSingleton<IMessageService>(silent);
+            using var provider = services.BuildServiceProvider();
+
+            var auth = provider.GetRequiredService<IAuthService>();
+            var login = await auth.LoginAsync("admin", "Admin@123");
+            Assert.IsTrue(login.Success, login.Error);
+
+            // 1) إعدادات الحسابات: سياسات القيود + ربط الحسابات الافتراضية
+            var accVm = provider.GetRequiredService<UC_Accounting_Settings_VM>();
+            await Task.Delay(250);
+            Assert.IsTrue(accVm.Accounts.Count > 0, "Accounts list should be loaded");
+            Assert.IsNotNull(accVm.CashAccount, "Default CashAccount should be loaded");
+            accVm.AutoPostOnSave = true;
+            accVm.RequireAuditBeforeClosing = true;
+            await accVm.SaveAccountingSettingsCommand.ExecuteAsync(null);
+
+            var accVmReload = provider.GetRequiredService<UC_Accounting_Settings_VM>();
+            await Task.Delay(250);
+            Assert.IsTrue(accVmReload.AutoPostOnSave, "AutoPostOnSave did not persist");
+            Assert.IsTrue(accVmReload.RequireAuditBeforeClosing, "RequireAuditBeforeClosing did not persist");
+
+            // 2) إدارة التهيئة: تصنيف بوصف + وحدة برمز + صندوق + بنك + طريقة دفع
+            var initVm = provider.GetRequiredService<UC_Initialization_Management_VM>();
+            await Task.Delay(250);
+            Assert.IsTrue(initVm.ParentCategories.Count > 0);
+            Assert.IsTrue(initVm.Currencies.Count > 0);
+            Assert.IsTrue(initVm.CashBoxes.Count > 0, "Seeded cash box should appear");
+            Assert.IsTrue(initVm.Banks.Count > 0, "Seeded bank should appear");
+
+            initVm.CategoryName = "أجهزة شبكات";
+            initVm.CategoryDescription = "تصنيف اختبارات التهيئة";
+            await initVm.SaveCategoryCommand.ExecuteAsync(null);
+            Assert.IsTrue(initVm.Categories.Any(c => c.Name == "أجهزة شبكات" && c.Description == "تصنيف اختبارات التهيئة"));
+
+            initVm.UnitName = "علبة";
+            initVm.UnitSymbol = "BOX";
+            initVm.UnitDescription = "علبة كرتونية";
+            await initVm.SaveUnitCommand.ExecuteAsync(null);
+            Assert.IsTrue(initVm.Units.Any(u => u.Name == "علبة" && u.Symbol == "BOX" && u.Description == "علبة كرتونية"));
+
+            initVm.CashBoxName = "صندوق الفرع الثاني";
+            initVm.CashBoxDescription = "صندوق مبيعات الفرع";
+            await initVm.SaveCashBoxCommand.ExecuteAsync(null);
+            Assert.IsTrue(initVm.CashBoxes.Any(c => c.Name == "صندوق الفرع الثاني" && c.Description == "صندوق مبيعات الفرع"));
+
+            initVm.BankName = "بنك التجربة التجاري";
+            initVm.BankAccountNumber = "YE00123456789";
+            initVm.BankPhone = "777000111";
+            await initVm.SaveBankCommand.ExecuteAsync(null);
+            Assert.IsTrue(initVm.Banks.Any(b => b.BankName == "بنك التجربة التجاري" && b.BankAccountNumber == "YE00123456789"));
+
+            initVm.PaymentMethodName = "بطاقة مصرفية";
+            initVm.PaymentMethodDescription = "دفع إلكتروني";
+            await initVm.SavePaymentMethodCommand.ExecuteAsync(null);
+            Assert.IsTrue(initVm.PaymentMethods.Any(p => p.Name == "بطاقة مصرفية" && p.Description == "دفع إلكتروني"));
+
+            // 3) إعدادات النسخ الاحتياطي: الجدولة + عند الإغلاق + التنبيه + التكرار
+            var buVm = provider.GetRequiredService<UC_Backup_Settings_VM>();
+            await Task.Delay(200);
+            Assert.IsTrue(buVm.BackupFrequencies.Count >= 4);
+            buVm.EnableAutoBackup = true;
+            buVm.BackupOnExit = true;
+            buVm.AlertOnBackupFailure = false;
+            buVm.SelectedBackupFrequency = "أسبوعياً";
+            buVm.MaxBackupCopies = 7;
+            await buVm.SaveBackupSettingsCommand.ExecuteAsync(null);
+
+            var buSvc = provider.GetRequiredService<IBackupService>();
+            var savedBu = await buSvc.GetSettingsAsync();
+            Assert.IsTrue(savedBu.EnableAutoBackup);
+            Assert.IsTrue(savedBu.BackupOnExit);
+            Assert.IsFalse(savedBu.AlertOnBackupFailure);
+            Assert.AreEqual("أسبوعياً", savedBu.Frequency);
+            Assert.AreEqual(7, savedBu.MaxCopies);
+
+            // 4) صيانة قاعدة البيانات: التحقق من تحميل خيارات الاتصال وتفعيل أمر الحفظ
+            var dbMaintVm = provider.GetRequiredService<UC_Database_Maintenance_VM>();
+            await Task.Delay(200);
+            Assert.IsNotNull(dbMaintVm.SaveDbSettingsCommand);
+            Assert.IsTrue(dbMaintVm.ConnectionTimeoutSeconds is >= 5 and <= 300);
+        }
     }
 }

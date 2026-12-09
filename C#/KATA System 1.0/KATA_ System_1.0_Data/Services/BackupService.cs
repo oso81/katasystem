@@ -114,7 +114,18 @@ namespace KATASystem_1_0_Data.Services
         {
             var g = await _settings.GetGroupAsync(SetGroup, ct);
             string V(string k) => g.TryGetValue(k, out var v) ? v : string.Empty;
-            return new BackupSettingsDto { PrimaryPath = V("PrimaryPath"), SecondaryPath = V("SecondaryPath"), Compress = V("Compress") == "1", MaxCopies = int.TryParse(V("MaxCopies"), out var n) ? n : 0 };
+            var freq = V("Frequency");
+            return new BackupSettingsDto
+            {
+                PrimaryPath = V("PrimaryPath"),
+                SecondaryPath = V("SecondaryPath"),
+                Compress = V("Compress") == "1",
+                MaxCopies = int.TryParse(V("MaxCopies"), out var n) ? n : 0,
+                EnableAutoBackup = V("EnableAutoBackup") == "1",
+                BackupOnExit = V("BackupOnExit") == "1",
+                AlertOnBackupFailure = V("AlertOnBackupFailure") != "0",
+                Frequency = string.IsNullOrWhiteSpace(freq) ? "يدوي فقط" : freq
+            };
         }
 
         public async Task<BackupSettingsDto> GetSettingsAsync(CancellationToken ct = default)
@@ -129,10 +140,74 @@ namespace KATASystem_1_0_Data.Services
             if (s.MaxCopies < 0 || s.MaxCopies > 1000) throw new ValidationException("عدد النسخ المحتفظ بها يجب أن يكون بين 0 و1000 (0 = بلا حد).");
             await _settings.SaveGroupAsync(SetGroup, new Dictionary<string, string>
             {
-                ["PrimaryPath"] = s.PrimaryPath?.Trim() ?? string.Empty, ["SecondaryPath"] = s.SecondaryPath?.Trim() ?? string.Empty,
-                ["Compress"] = s.Compress ? "1" : "0", ["MaxCopies"] = s.MaxCopies.ToString()
+                ["PrimaryPath"] = s.PrimaryPath?.Trim() ?? string.Empty,
+                ["SecondaryPath"] = s.SecondaryPath?.Trim() ?? string.Empty,
+                ["Compress"] = s.Compress ? "1" : "0",
+                ["MaxCopies"] = s.MaxCopies.ToString(),
+                ["EnableAutoBackup"] = s.EnableAutoBackup ? "1" : "0",
+                ["BackupOnExit"] = s.BackupOnExit ? "1" : "0",
+                ["AlertOnBackupFailure"] = s.AlertOnBackupFailure ? "1" : "0",
+                ["Frequency"] = string.IsNullOrWhiteSpace(s.Frequency) ? "يدوي فقط" : s.Frequency.Trim()
             }, ct);
             await _audit.LogAsync(AuditAction.Update, "Backup.Settings", "AppSettings", SetGroup, null, null, "تعديل إعدادات النسخ الاحتياطي");
+        }
+
+        private async Task<string> ResolveDefaultFolderInternalAsync(string? preferred, CancellationToken ct)
+        {
+            if (!string.IsNullOrWhiteSpace(preferred)) return preferred.Trim();
+            try
+            {
+                await using var db = await _factory.CreateDbContextAsync(ct);
+                var cn = db.Database.GetDbConnection();
+                await cn.OpenAsync(ct);
+                await using var cmd = cn.CreateCommand();
+                cmd.CommandText = "SELECT CAST(SERVERPROPERTY('InstanceDefaultBackupPath') AS nvarchar(500))";
+                var o = await cmd.ExecuteScalarAsync(ct);
+                return o as string ?? string.Empty;
+            }
+            catch { return string.Empty; }
+        }
+
+        public async Task<BackupResult?> TryRunAutomaticBackupAsync(string reason, bool forceRun = false, CancellationToken ct = default)
+        {
+            var opt = await GetSettingsInternalAsync(ct);
+            if (forceRun)
+            {
+                if (!opt.BackupOnExit) return null;
+            }
+            else
+            {
+                if (!opt.EnableAutoBackup) return null;
+                var minAge = opt.Frequency switch
+                {
+                    "يومياً" => TimeSpan.FromDays(1),
+                    "أسبوعياً" => TimeSpan.FromDays(7),
+                    "شهرياً" => TimeSpan.FromDays(30),
+                    _ => TimeSpan.MaxValue
+                };
+                if (minAge == TimeSpan.MaxValue) return null;
+
+                await using var db = await _factory.CreateDbContextAsync(ct);
+                var last = await db.BackupLogs.AsNoTracking()
+                    .Where(x => x.Status == BackupStatus.Success && x.Type != BackupType.Restore)
+                    .OrderByDescending(x => x.CreatedAt)
+                    .Select(x => (DateTime?)x.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+                if (last.HasValue && (DateTime.Now - last.Value) < minAge) return null;
+            }
+
+            var folder = await ResolveDefaultFolderInternalAsync(opt.PrimaryPath, ct);
+            if (string.IsNullOrWhiteSpace(folder)) return null;
+
+            if (!await Gate.WaitAsync(0, ct)) return null;
+            try
+            {
+                var r = await RunBackupAsync(folder, reason, BackupType.Scheduled, ct);
+                await ApplyCopyAndRetentionAsync(r, folder, ct);
+                try { await _audit.LogAsync(AuditAction.Backup, Screen, "BackupLog", null, null, null, $"{reason}: {r.FileName}", force: true); } catch { }
+                return r;
+            }
+            finally { Gate.Release(); }
         }
 
         private async Task ApplyCopyAndRetentionAsync(BackupResult r, string folder, CancellationToken ct)
@@ -149,7 +224,7 @@ namespace KATASystem_1_0_Data.Services
                 {
                     var prefix = folder.TrimEnd('\\', '/') + "\\";
                     await using var db = await _factory.CreateDbContextAsync(ct);
-                    var old = await db.BackupLogs.AsNoTracking().Where(x => x.Status == BackupStatus.Success && x.Type == BackupType.Manual && x.FilePath != null && x.FilePath.StartsWith(prefix))
+                    var old = await db.BackupLogs.AsNoTracking().Where(x => x.Status == BackupStatus.Success && x.Type != BackupType.Restore && x.FilePath != null && x.FilePath.StartsWith(prefix))
                         .OrderByDescending(x => x.CreatedAt).Skip(opt.MaxCopies).Select(x => x.FilePath!).ToListAsync(ct);
                     foreach (var f in old)
                     {

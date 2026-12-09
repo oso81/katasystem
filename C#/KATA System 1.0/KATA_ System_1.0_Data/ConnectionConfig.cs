@@ -23,6 +23,10 @@ namespace KATA__System_1._0_Data
             public bool WindowsAuth { get; set; } = true;
             public string UserName { get; set; } = string.Empty;
             public string EncryptedPassword { get; set; } = string.Empty;
+            public int ConnectTimeoutSeconds { get; set; } = 30;
+            public bool Encrypt { get; set; } = true;
+            public bool TrustServerCertificate { get; set; } = true;
+            public bool AutoReconnect { get; set; } = true;
         }
 
         public static string ConfigFilePath =>
@@ -57,7 +61,11 @@ namespace KATA__System_1._0_Data
                             DatabaseName = cfg.DatabaseName,
                             WindowsAuth = cfg.WindowsAuth,
                             UserName = cfg.UserName ?? string.Empty,
-                            Password = cfg.WindowsAuth ? string.Empty : Unprotect(cfg.EncryptedPassword)
+                            Password = cfg.WindowsAuth ? string.Empty : Unprotect(cfg.EncryptedPassword),
+                            ConnectTimeoutSeconds = cfg.ConnectTimeoutSeconds is >= 5 and <= 300 ? cfg.ConnectTimeoutSeconds : 30,
+                            Encrypt = cfg.Encrypt,
+                            TrustServerCertificate = cfg.TrustServerCertificate,
+                            AutoReconnect = cfg.AutoReconnect
                         };
                     }
                 }
@@ -71,7 +79,11 @@ namespace KATA__System_1._0_Data
                 DatabaseName = b.InitialCatalog,
                 WindowsAuth = b.IntegratedSecurity,
                 UserName = b.IntegratedSecurity ? string.Empty : b.UserID,
-                Password = b.IntegratedSecurity ? string.Empty : b.Password
+                Password = b.IntegratedSecurity ? string.Empty : b.Password,
+                ConnectTimeoutSeconds = b.ConnectTimeout is >= 5 and <= 300 ? b.ConnectTimeout : 30,
+                Encrypt = b.Encrypt,
+                TrustServerCertificate = b.TrustServerCertificate,
+                AutoReconnect = b.ConnectRetryCount > 0
             };
         }
 
@@ -82,13 +94,17 @@ namespace KATA__System_1._0_Data
             if (server.Length == 0) throw new ValidationException("اسم السيرفر مطلوب.");
             if (db.Length == 0) throw new ValidationException("اسم قاعدة البيانات مطلوب.");
 
+            var timeout = connectTimeoutSeconds ?? (dto.ConnectTimeoutSeconds is >= 5 and <= 300 ? dto.ConnectTimeoutSeconds : 30);
             var b = new SqlConnectionStringBuilder
             {
                 DataSource = server,
                 InitialCatalog = db,
-                Encrypt = true,
-                TrustServerCertificate = true,
-                IntegratedSecurity = dto.WindowsAuth
+                Encrypt = dto.Encrypt,
+                TrustServerCertificate = dto.TrustServerCertificate,
+                IntegratedSecurity = dto.WindowsAuth,
+                ConnectTimeout = timeout,
+                ConnectRetryCount = dto.AutoReconnect ? 3 : 0,
+                ConnectRetryInterval = dto.AutoReconnect ? 5 : 1
             };
 
             if (!dto.WindowsAuth)
@@ -98,9 +114,6 @@ namespace KATA__System_1._0_Data
                 b.UserID = user;
                 b.Password = dto.Password ?? string.Empty;
             }
-
-            if (connectTimeoutSeconds != null)
-                b.ConnectTimeout = connectTimeoutSeconds.Value;
 
             return b.ConnectionString;
         }
@@ -117,7 +130,11 @@ namespace KATA__System_1._0_Data
                 DatabaseName = dto.DatabaseName.Trim(),
                 WindowsAuth = dto.WindowsAuth,
                 UserName = dto.WindowsAuth ? string.Empty : (dto.UserName ?? string.Empty).Trim(),
-                EncryptedPassword = dto.WindowsAuth ? string.Empty : Protect(dto.Password ?? string.Empty)
+                EncryptedPassword = dto.WindowsAuth ? string.Empty : Protect(dto.Password ?? string.Empty),
+                ConnectTimeoutSeconds = dto.ConnectTimeoutSeconds is >= 5 and <= 300 ? dto.ConnectTimeoutSeconds : 30,
+                Encrypt = dto.Encrypt,
+                TrustServerCertificate = dto.TrustServerCertificate,
+                AutoReconnect = dto.AutoReconnect
             };
 
             var json = JsonSerializer.Serialize(cfg, new JsonSerializerOptions { WriteIndented = true });

@@ -36,13 +36,22 @@ namespace KATASystem_1_0.ViewModel.Database_VM
         [ObservableProperty] private string _databaseSize = "-";
         [ObservableProperty] private string _serverVersion = "-";
 
+        private int _connectTimeoutSeconds = 30;
+        private bool _encrypt = true;
+        private bool _trustServerCertificate = true;
+        private bool _autoReconnect = true;
+
         private ConnectionSettingsDto BuildDto() => new()
         {
             ServerName = ServerName,
             DatabaseName = DatabaseName,
             WindowsAuth = IsWindowsAuth,
             UserName = SqlUsername,
-            Password = SqlPassword
+            Password = SqlPassword,
+            ConnectTimeoutSeconds = _connectTimeoutSeconds,
+            Encrypt = _encrypt,
+            TrustServerCertificate = _trustServerCertificate,
+            AutoReconnect = _autoReconnect
         };
 
         private void ApplyInfo(DatabaseInfo i)
@@ -63,6 +72,10 @@ namespace KATASystem_1_0.ViewModel.Database_VM
                 IsWindowsAuth = i.WindowsAuth;
                 IsSqlAuth = !i.WindowsAuth;
                 SqlUsername = i.UserName;
+                _connectTimeoutSeconds = i.ConnectTimeoutSeconds;
+                _encrypt = i.Encrypt;
+                _trustServerCertificate = i.TrustServerCertificate;
+                _autoReconnect = i.AutoReconnect;
                 ApplyInfo(i);
             }
             catch (ValidationException ex) { _msg.Show(ex.Message, Title, MessageType.Warning); }

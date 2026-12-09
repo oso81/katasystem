@@ -6,7 +6,7 @@ using KATASystem_1_0.Views.Services;
 
 namespace KATASystem_1_0.ViewModel.Database_VM
 {
-    /// <summary>صيانة القاعدة: فحص السلامة، إعادة بناء الفهارس، تقليص السجل. خيارات الاتصال للعرض فقط.</summary>
+    /// <summary>إعدادات الاتصال والأداء وصيانة القاعدة: مهلة الاتصال، التشفير، الشهادة، إعادة المحاولة، فحص السلامة، إعادة بناء الفهارس، تقليص السجل.</summary>
     public partial class UC_Database_Maintenance_VM : ObservableObject
     {
         private const string Title = "صيانة قاعدة البيانات";
@@ -35,20 +35,19 @@ namespace KATASystem_1_0.ViewModel.Database_VM
                 if (!Confirm("سيُقلَّص ملف السجل (log). يُنصح بأخذ نسخة احتياطية قبلها. متابعة؟")) return;
                 await Run(async () => { var m = await _svc.ShrinkLogAsync(); _msg.Show(m, Title, MessageType.Success); });
             });
-            SaveDbSettingsCommand = new RelayCommand(() => { });
+            SaveDbSettingsCommand = new AsyncRelayCommand(SaveSettingsAsync);
             _ = LoadAsync();
         }
 
         public IAsyncRelayCommand CheckDbIntegrityCommand { get; }
         public IAsyncRelayCommand RebuildIndexesCommand { get; }
         public IAsyncRelayCommand ShrinkLogCommand { get; }
-        public IRelayCommand SaveDbSettingsCommand { get; }
+        public IAsyncRelayCommand SaveDbSettingsCommand { get; }
 
-        // خيارات الاتصال: للعرض فقط (الاتصال ثابت في البرنامج)
         [ObservableProperty] private int _connectionTimeoutSeconds = 30;
-        [ObservableProperty] private bool _encryptConnection;
-        [ObservableProperty] private bool _trustServerCertificate;
-        [ObservableProperty] private bool _autoReconnect;
+        [ObservableProperty] private bool _encryptConnection = true;
+        [ObservableProperty] private bool _trustServerCertificate = true;
+        [ObservableProperty] private bool _autoReconnect = true;
         [ObservableProperty] private string _lastSuccessfulBackupDate = "-";
         [ObservableProperty] private string _lastMaintenanceDate = "-";
 
@@ -61,11 +60,24 @@ namespace KATASystem_1_0.ViewModel.Database_VM
             catch (Exception ex) { _msg.Show("تعذر تنفيذ العملية.", Title, MessageType.Error, details: ex.GetBaseException().Message); }
         }
 
+        private async Task SaveSettingsAsync()
+        {
+            await Run(async () =>
+            {
+                await _svc.SaveAdvancedSettingsAsync(ConnectionTimeoutSeconds, EncryptConnection, TrustServerCertificate, AutoReconnect);
+                _msg.Show("تم اختبار وحفظ إعدادات الاتصال والأداء بنجاح.", Title, MessageType.Success);
+            });
+        }
+
         private async Task LoadAsync()
         {
             try
             {
                 var i = await _svc.GetInfoAsync();
+                ConnectionTimeoutSeconds = i.ConnectTimeoutSeconds;
+                EncryptConnection = i.Encrypt;
+                TrustServerCertificate = i.TrustServerCertificate;
+                AutoReconnect = i.AutoReconnect;
                 LastSuccessfulBackupDate = i.LastBackup?.ToString("yyyy/MM/dd HH:mm") ?? "لا توجد";
                 LastMaintenanceDate = i.LastMaintenance?.ToString("yyyy/MM/dd HH:mm") ?? "لم تُنفَّذ";
             }
