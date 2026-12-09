@@ -17,8 +17,11 @@ namespace KATASystem_1_0
         public MainWindow(MainViewModel? viewModel)
         {
             InitializeComponent();
-            Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
-            Thread.CurrentThread.CurrentUICulture = new CultureInfo("en-US");
+            var culture = (CultureInfo)new CultureInfo("en-US").Clone();
+            culture.DateTimeFormat.ShortDatePattern = "yyyy/MM/dd";
+            culture.DateTimeFormat.DateSeparator = "/";
+            Thread.CurrentThread.CurrentCulture = culture;
+            Thread.CurrentThread.CurrentUICulture = culture;
 
             DataContext = viewModel ?? new MainViewModel();
             Activated += (_, _) => (DataContext as MainViewModel)?.MarkAsActiveTarget();

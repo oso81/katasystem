@@ -14,10 +14,14 @@
 
         <!-- نمط أزرار الأيقونات داخل شريط الإجراءات -->
         <Style x:Key="ToolbarIconButtonStyle" TargetType="{x:Type Button}">
-            <Setter Property="Width" Value="38"/>
-            <Setter Property="Height" Value="36"/>
+            <Setter Property="MinWidth" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="8,0"/>
             <Setter Property="Margin" Value="2,0"/>
             <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
@@ -27,6 +31,7 @@
                         <Border x:Name="BtnBorder"
                                 Background="{TemplateBinding Background}"
                                 CornerRadius="6"
+                                Padding="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
@@ -37,6 +42,7 @@
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource ShellItemHoverBrush}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="BtnBorder" Property="Opacity" Value="0.8"/>
@@ -61,6 +67,7 @@
                         <Border x:Name="BtnBorder"
                                 Background="{TemplateBinding Background}"
                                 CornerRadius="6"
+                                Padding="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
@@ -71,6 +78,7 @@
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource DangerBrush}"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="BtnBorder" Property="Opacity" Value="0.8"/>
@@ -115,58 +123,78 @@
                 <Button Style="{StaticResource ToolbarIconButtonStyle}"
                         Command="{Binding NewCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         Visibility="{Binding ShowNew, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"
-                        ToolTip="جديد">
-                    <Image Source="/IMG/toolbar/Add_Plus_Circle.png"
-                           Width="21" Height="21"
-                           Stretch="Uniform"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                        ToolTip="إنشاء سجل جديد">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="/IMG/toolbar/Add_Plus_Circle.png"
+                               Width="18" Height="18"
+                               Stretch="Uniform"
+                               Margin="0,0,5,0"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="جديد" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Button>
 
                 <!-- حفظ -->
                 <Button Style="{StaticResource ToolbarIconButtonStyle}"
                         Command="{Binding SaveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         Visibility="{Binding ShowSave, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"
-                        ToolTip="حفظ">
-                    <Image Source="/IMG/toolbar/Save.png"
-                           Width="19" Height="19"
-                           Stretch="Uniform"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                        ToolTip="حفظ السجل الحالي كمسودة">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="/IMG/toolbar/Save.png"
+                               Width="17" Height="17"
+                               Stretch="Uniform"
+                               Margin="0,0,5,0"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="حفظ" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Button>
 
                 <!-- تعديل -->
                 <Button Style="{StaticResource ToolbarIconButtonStyle}"
                         Command="{Binding EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         Visibility="{Binding ShowEdit, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"
-                        ToolTip="تعديل">
-                    <Image Source="/IMG/toolbar/Edit_Pencil_01.png"
-                           Width="19" Height="19"
-                           Stretch="Uniform"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                        ToolTip="تعديل السجل المحدد">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="/IMG/toolbar/Edit_Pencil_01.png"
+                               Width="17" Height="17"
+                               Stretch="Uniform"
+                               Margin="0,0,5,0"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="تعديل" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Button>
 
                 <!-- فاصل عمودي خفيف -->
-                <Border Width="1" Height="20" Background="#244E7A" Margin="6,0"/>
+                <Border Width="1" Height="20" Background="#244E7A" Margin="5,0"/>
 
                 <!-- حذف -->
                 <Button Style="{StaticResource ToolbarDangerIconButtonStyle}"
                         Command="{Binding DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         Visibility="{Binding ShowDelete, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"
-                        ToolTip="حذف">
-                    <Image Source="/IMG/toolbar/Trash_Empty.png"
-                           Width="19" Height="19"
-                           Stretch="Uniform"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                        ToolTip="حذف السجل الحالي">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="/IMG/toolbar/Trash_Empty.png"
+                               Width="17" Height="17"
+                               Stretch="Uniform"
+                               Margin="0,0,5,0"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="حذف" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Button>
 
                 <!-- طباعة -->
                 <Button Style="{StaticResource ToolbarIconButtonStyle}"
                         Command="{Binding PrintCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         Visibility="{Binding ShowPrint, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"
-                        ToolTip="طباعة">
-                    <Image Source="/IMG/toolbar/Vector.png"
-                           Width="19" Height="19"
-                           Stretch="Uniform"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                        ToolTip="طباعة المستند">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="/IMG/toolbar/Vector.png"
+                               Width="17" Height="17"
+                               Stretch="Uniform"
+                               Margin="0,0,5,0"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="طباعة" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Button>
             </StackPanel>
 
@@ -180,20 +208,22 @@
 
                 <!-- التالي -->
                 <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                        Padding="4,0"
                         Command="{Binding NextCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        ToolTip="السجل التالي">
+                        ToolTip="الانتقال إلى السجل التالي">
                     <Image Source="/IMG/toolbar/Chevron_Left_Duo-1.png"
-                           Width="34" Height="26"
+                           Width="28" Height="22"
                            Stretch="Uniform"
                            RenderOptions.BitmapScalingMode="HighQuality"/>
                 </Button>
 
                 <!-- الأخير -->
                 <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                        Padding="4,0"
                         Command="{Binding LastCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        ToolTip="آخر سجل">
+                        ToolTip="الانتقال إلى آخر سجل">
                     <Image Source="/IMG/toolbar/Chevron_Left_MD.png"
-                           Width="33" Height="26"
+                           Width="28" Height="22"
                            Stretch="Uniform"
                            RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.5">
                         <Image.RenderTransform>
@@ -213,11 +243,11 @@
                         BorderThickness="1"
                         CornerRadius="7"
                         Height="34"
-                        Width="284"
-                        Margin="8,0">
+                        Width="215"
+                        Margin="6,0">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="32"/>
+                            <ColumnDefinition Width="30"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
@@ -238,10 +268,10 @@
                                  CaretBrush="#FFFFFF"
                                  BorderThickness="0"
                                  Padding="2,0,8,0"
-                                 FontSize="12.5"
+                                 FontSize="12"
                                  VerticalContentAlignment="Center"
                                  HorizontalContentAlignment="Left"
-                                 ToolTip="بحث سريع (اضغط Enter)">
+                                 ToolTip="ابحث برقم المستند واضغط Enter">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Return"
                                             Command="{Binding SearchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
@@ -252,20 +282,22 @@
 
                 <!-- الأول -->
                 <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                        Padding="4,0"
                         Command="{Binding FirstCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        ToolTip="أول سجل">
+                        ToolTip="الانتقال إلى أول سجل">
                     <Image Source="/IMG/toolbar/Chevron_Left_MD.png"
-                           Width="34" Height="26"
+                           Width="28" Height="22"
                            Stretch="Uniform"
                            RenderOptions.BitmapScalingMode="HighQuality"/>
                 </Button>
 
                 <!-- السابق -->
                 <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                        Padding="4,0"
                         Command="{Binding PreviousCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                        ToolTip="السجل السابق">
+                        ToolTip="الانتقال إلى السجل السابق">
                     <Image Source="/IMG/toolbar/Chevron_Left_Duo.png"
-                           Width="34" Height="26"
+                           Width="28" Height="22"
                            Stretch="Uniform"
                            RenderOptions.BitmapScalingMode="HighQuality"/>
                 </Button>
@@ -283,22 +315,30 @@
                 <Button Style="{StaticResource ToolbarIconButtonStyle}"
                         Command="{Binding ExportCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         Visibility="{Binding ShowExport, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"
-                        ToolTip="تصدير PDF">
-                    <Image Source="/IMG/toolbar/File_Document.png"
-                           Width="19" Height="19"
-                           Stretch="Uniform"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                        ToolTip="تصدير المستند إلى ملف PDF">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="/IMG/toolbar/File_Document.png"
+                               Width="17" Height="17"
+                               Stretch="Uniform"
+                               Margin="0,0,5,0"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="PDF" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Button>
 
                 <!-- تصدير Excel -->
                 <Button Style="{StaticResource ToolbarIconButtonStyle}"
                         Command="{Binding ListCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         Visibility="{Binding ShowList, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"
-                        ToolTip="تصدير إلى إكسل">
-                    <Image Source="/IMG/toolbar/Notebook.png"
-                           Width="19" Height="19"
-                           Stretch="Uniform"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                        ToolTip="تصدير البيانات إلى ملف Excel">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="/IMG/toolbar/Notebook.png"
+                               Width="17" Height="17"
+                               Stretch="Uniform"
+                               Margin="0,0,5,0"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="إكسل" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Button>
             </StackPanel>
         </Grid>

@@ -11,6 +11,7 @@
              FontFamily="Segoe UI">
 
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <Style x:Key="CenterCellText" TargetType="{x:Type TextBlock}">
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -20,81 +21,90 @@
         </Style>
     </UserControl.Resources>
 
-    <DockPanel Margin="12,10,12,10" LastChildFill="True">
+    <DockPanel Margin="10,6,10,6" LastChildFill="True">
 
-        <!-- 1. بطاقة بيانات السند (أعلى) -->
+        <!-- 1. بطاقة بيانات السند (أعلى - مدمجة لإعطاء مساحة أكبر لجدول الفواتير) -->
         <Border DockPanel.Dock="Top"
                 Background="{DynamicResource PageBackgroundBrush}"
                 BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
-                Padding="14,10"
-                Margin="0,0,0,10">
+                Padding="12,7"
+                Margin="0,0,0,6">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="5"/>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="5"/>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="8"/>
+                    <RowDefinition Height="5"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="95"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="16"/>
                     <ColumnDefinition Width="95"/>
                     <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="18"/>
-                    <ColumnDefinition Width="95"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="90"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- الصف 1 -->
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="نوع السند" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <ComboBox Grid.Row="0" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding VoucherTypes}" SelectedItem="{Binding SelectedVoucherType}"/>
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="نوع السند" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="0" Grid.Column="1" Height="32" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding VoucherTypes}" SelectedItem="{Binding SelectedVoucherType}"/>
 
-                <TextBlock Grid.Row="0" Grid.Column="3" Text="تاريخ السند" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <DatePicker Grid.Row="0" Grid.Column="4" Height="36" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding VoucherDate}"/>
+                <TextBlock Grid.Row="0" Grid.Column="3" Text="تاريخ السند" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <DatePicker Grid.Row="0" Grid.Column="4" Height="32" Style="{StaticResource KataDatePickerStyle}" SelectedDate="{Binding VoucherDate}"/>
 
-                <TextBlock Grid.Row="0" Grid.Column="6" Text="رقم المستند" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <TextBox Grid.Row="0" Grid.Column="7" Height="36" Style="{StaticResource KataTextBoxStyle}" Background="{DynamicResource DisabledBrush}" IsReadOnly="True" IsTabStop="False" Text="{Binding VoucherNumber, Mode=OneWay}"/>
+                <TextBlock Grid.Row="0" Grid.Column="6" Text="رقم المستند" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="0" Grid.Column="7" Height="32" Style="{StaticResource KataTextBoxStyle}" Background="{DynamicResource DisabledBrush}" IsReadOnly="True" IsTabStop="False" Text="{Binding VoucherNumber, Mode=OneWay}"/>
 
                 <!-- الصف 2 -->
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="الصندوق / البنك" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <ComboBox Grid.Row="2" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding CashBoxes}" SelectedItem="{Binding SelectedCashBox}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="الصندوق / البنك" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="2" Grid.Column="1" Height="32" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding CashBoxes}" SelectedItem="{Binding SelectedCashBox}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
-                <TextBlock Grid.Row="2" Grid.Column="3" Text="العملة" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <ComboBox Grid.Row="2" Grid.Column="4" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Currencies}" SelectedItem="{Binding SelectedCurrency}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+                <TextBlock Grid.Row="2" Grid.Column="3" Text="العملة" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="2" Grid.Column="4" Height="32" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Currencies}" SelectedItem="{Binding SelectedCurrency}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
-                <TextBlock Grid.Row="2" Grid.Column="6" Text="سعر الصرف" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <TextBox Grid.Row="2" Grid.Column="7" Height="36" Style="{StaticResource KataTextBoxStyle}" Text="{Binding ExchangeRate, StringFormat=N2, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Grid.Row="2" Grid.Column="6" Text="سعر الصرف" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="2" Grid.Column="7" Height="32" Style="{StaticResource KataTextBoxStyle}" Text="{Binding ExchangeRate, StringFormat=N2, UpdateSourceTrigger=PropertyChanged}"/>
 
                 <!-- الصف 3 -->
-                <TextBlock Grid.Row="4" Grid.Column="0" Text="{Binding PartyLabel}" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <ComboBox Grid.Row="4" Grid.Column="1" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Parties}" SelectedItem="{Binding SelectedParty}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="{Binding PartyLabel}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="4" Grid.Column="1" Height="32" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Parties}" SelectedItem="{Binding SelectedParty}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Name}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
-                <TextBlock Grid.Row="4" Grid.Column="3" Text="المستلم" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <TextBox Grid.Row="4" Grid.Column="4" Height="36" Style="{StaticResource KataTextBoxStyle}" Tag="اسم المستلم" Text="{Binding ReceiverName, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Grid.Row="4" Grid.Column="3" Text="المستلم" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="4" Grid.Column="4" Height="32" Style="{StaticResource KataTextBoxStyle}" Tag="اسم المستلم" Text="{Binding ReceiverName, UpdateSourceTrigger=PropertyChanged}"/>
 
-                <TextBlock Grid.Row="4" Grid.Column="6" Text="المبلغ" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center"/>
-                <TextBox Grid.Row="4" Grid.Column="7" Height="36" Style="{StaticResource KataTextBoxStyle}" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" Text="{Binding Amount, Converter={StaticResource AmountConverter}, UpdateSourceTrigger=LostFocus}"/>
+                <TextBlock Grid.Row="4" Grid.Column="6" Text="المبلغ" Foreground="{DynamicResource PrimaryBrush}" FontSize="13.5" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="4" Grid.Column="7" Height="36"
+                         Style="{StaticResource KataTextBoxStyle}"
+                         Background="{DynamicResource PrimaryLightBrush}"
+                         BorderBrush="{DynamicResource PrimaryBrush}"
+                         BorderThickness="1.5"
+                         FontSize="17"
+                         FontWeight="Bold"
+                         HorizontalContentAlignment="Center"
+                         Foreground="{DynamicResource PrimaryBrush}"
+                         Text="{Binding Amount, Converter={StaticResource AmountConverter}, UpdateSourceTrigger=LostFocus}"/>
 
                 <!-- الصف 4 -->
-                <TextBlock Grid.Row="6" Grid.Column="0" Text="طريقة الدفع" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <Border Grid.Row="6" Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Height="36" Padding="10,0">
+                <TextBlock Grid.Row="6" Grid.Column="0" Text="طريقة الدفع" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <Border Grid.Row="6" Grid.Column="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Height="32" Padding="10,0">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <RadioButton Content="نقد" GroupName="VoucherPayMethod" IsChecked="{Binding IsCash, Mode=TwoWay}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,12,0"/>
+                        <RadioButton Content="نقد" GroupName="VoucherPayMethod" IsChecked="{Binding IsCash, Mode=TwoWay}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,14,0"/>
                         <RadioButton Content="تحويل" GroupName="VoucherPayMethod" IsChecked="{Binding IsBankTransfer, Mode=TwoWay}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold"/>
                     </StackPanel>
                 </Border>
 
-                <TextBlock Grid.Row="6" Grid.Column="3" Text="البيان" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <TextBox Grid.Row="6" Grid.Column="4" Height="36" Style="{StaticResource KataTextBoxStyle}" Tag="بيان السند..." Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Grid.Row="6" Grid.Column="3" Text="بيان القيد" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBox Grid.Row="6" Grid.Column="4" Height="32" Style="{StaticResource KataTextBoxStyle}" Tag="بيان القيد المحاسبي..." Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"/>
 
                 <Button Grid.Row="6" Grid.Column="6" Grid.ColumnSpan="2"
-                        Height="36"
+                        Height="32"
                         Style="{StaticResource KataPrimaryButton}"
                         Command="{Binding ApproveVoucherCommand}">
                     <StackPanel Orientation="Horizontal">
@@ -105,18 +115,18 @@
             </Grid>
         </Border>
 
-        <!-- 3. التذييل (أسفل - مثبت) -->
+        <!-- 3. التذييل (أسفل - مدمج ومثبت) -->
         <Border DockPanel.Dock="Bottom"
                 Background="{DynamicResource PageBackgroundBrush}"
                 BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
-                Padding="14,10"
-                Margin="0,10,0,0">
+                Padding="12,7"
+                Margin="0,6,0,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="10"/>
+                    <RowDefinition Height="6"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
@@ -124,63 +134,77 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="14"/>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="14"/>
                         <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="1.4*"/>
+                        <ColumnDefinition Width="1.5*"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Column="0" Text="إجمالي المدين" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <TextBox Grid.Column="1" Height="36" Style="{StaticResource KataTextBoxStyle}" Background="{DynamicResource SurfaceBrush}" FontWeight="Bold" IsReadOnly="True" Text="{Binding TotalDebit, Converter={StaticResource AmountConverter}, Mode=OneWay}"/>
+                    <TextBlock Grid.Column="0" Text="إجمالي المدين" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox Grid.Column="1" Height="32" Style="{StaticResource KataTextBoxStyle}" Background="{DynamicResource SurfaceBrush}" FontWeight="Bold" IsReadOnly="True" Text="{Binding TotalDebit, Converter={StaticResource AmountConverter}, Mode=OneWay}"/>
 
-                    <TextBlock Grid.Column="3" Text="إجمالي الدائن" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <TextBox Grid.Column="4" Height="36" Style="{StaticResource KataTextBoxStyle}" Background="{DynamicResource SurfaceBrush}" FontWeight="Bold" IsReadOnly="True" Text="{Binding TotalCredit, Converter={StaticResource AmountConverter}, Mode=OneWay}"/>
+                    <TextBlock Grid.Column="3" Text="إجمالي الدائن" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox Grid.Column="4" Height="32" Style="{StaticResource KataTextBoxStyle}" Background="{DynamicResource SurfaceBrush}" FontWeight="Bold" IsReadOnly="True" Text="{Binding TotalCredit, Converter={StaticResource AmountConverter}, Mode=OneWay}"/>
 
-                    <TextBlock Grid.Column="6" Text="ملاحظة" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <TextBox Grid.Column="7" Height="36" Style="{StaticResource KataTextBoxStyle}" Tag="ملاحظات السند..." Text="{Binding Remarks, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Grid.Column="6" Text="ملاحظات داخلية" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBox Grid.Column="7" Height="32" Style="{StaticResource KataTextBoxStyle}" Tag="ملاحظات داخلية..." Text="{Binding Remarks, UpdateSourceTrigger=PropertyChanged}"/>
                 </Grid>
 
                 <DockPanel Grid.Row="2" LastChildFill="False">
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
-                        <Button Height="36" Style="{StaticResource KataAccentButton}" Margin="0,0,14,0" Command="{Binding ViewJournalEntryCommand}">
+                        <Button Height="32" Style="{StaticResource KataAccentButton}" Margin="0,0,12,0" Command="{Binding ViewJournalEntryCommand}">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="M14,2 H6 A2,2 0 0,0 4,4 V20 A2,2 0 0,0 6,22 H18 A2,2 0 0,0 20,20 V8 Z M14,2 V8 H20"
                                       Stroke="#FFFFFF" StrokeThickness="1.8" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0"/>
                                 <TextBlock Text="معاينة القيد المالي" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <TextBlock Text="نموذج الطباعة" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                        <ComboBox Width="170" Height="36" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding PrintTemplates}" SelectedItem="{Binding SelectedPrintTemplate}"/>
+                        <TextBlock Text="نموذج الطباعة" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox Width="160" Height="32" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding PrintTemplates}" SelectedItem="{Binding SelectedPrintTemplate}"/>
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
-                        <CheckBox Content="القيد مرحّل" IsChecked="{Binding IsReadOnlyDocument, Mode=OneWay}" IsHitTestVisible="False" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,16,0" VerticalAlignment="Center"/>
-                        <CheckBox Content="قيد دوري" IsChecked="{Binding IsRecurring, Mode=TwoWay}" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,16,0" VerticalAlignment="Center"/>
-                        <CheckBox Content="إظهار الحسابات الرئيسية المتأثرة" IsChecked="{Binding ShowAffectedParentAccounts, Mode=TwoWay}" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <CheckBox Content="القيد مرحّل" IsChecked="{Binding IsReadOnlyDocument, Mode=OneWay}" IsHitTestVisible="False" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                        <CheckBox Content="قيد دوري" IsChecked="{Binding IsRecurring, Mode=TwoWay}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                        <CheckBox Content="إظهار الحسابات الرئيسية المتأثرة" IsChecked="{Binding ShowAffectedParentAccounts, Mode=TwoWay}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </StackPanel>
                 </DockPanel>
             </Grid>
         </Border>
 
-        <!-- توزيع السند على الفواتير المفتوحة -->
-        <Border DockPanel.Dock="Top" Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,6" Margin="0,0,0,8">
-            <WrapPanel VerticalAlignment="Center">
-                <TextBlock Text="{Binding StatusText}" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                <TextBlock Text="{Binding PartyBalanceText}" Foreground="{DynamicResource TextBrush}" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                <TextBlock Text="الموزَّع على الفواتير:" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                <TextBlock Text="{Binding AllocatedTotal, Converter={StaticResource AmountConverter}}" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <TextBlock Text="دفعة على الحساب:" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                <TextBlock Text="{Binding OnAccount, Converter={StaticResource AmountConverter}}" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                <Button Height="30" MinWidth="110" Margin="0,0,6,0" Content="توزيع تلقائي (الأقدم)" Command="{Binding AutoAllocateCommand}" Style="{StaticResource KataAccentButton}"/>
-                <Button Height="30" MinWidth="70" Margin="0,0,16,0" Content="مسح" Command="{Binding ClearAllocationCommand}" Style="{StaticResource KataPrimaryButton}"/>
-                <TextBox Width="190" Height="30" Style="{StaticResource KataTextBoxStyle}" Tag="سبب العكس" Text="{Binding ReverseReason, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
-                <Button Height="30" MinWidth="90" Content="عكس السند" Command="{Binding ReverseCommand}" IsEnabled="{Binding CanReverse}" Style="{StaticResource KataPrimaryButton}"/>
-            </WrapPanel>
+        <!-- شريط حالة السند وتوزيع الفواتير (زر عكس السند يظهر فقط عند الاعتماد) -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,5" Margin="0,0,0,6">
+            <DockPanel LastChildFill="False">
+                <WrapPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding StatusText}" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                    <TextBlock Text="{Binding PartyBalanceText}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                    <TextBlock Text="الموزَّع على الفواتير:" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBlock Text="{Binding AllocatedTotal, Converter={StaticResource AmountConverter}}" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <TextBlock Text="دفعة على الحساب:" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBlock Text="{Binding OnAccount, Converter={StaticResource AmountConverter}}" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                    <TextBlock Text="{Binding CancelInfo}" Foreground="{DynamicResource DangerBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                               Visibility="{Binding HasCancelInfo, Converter={StaticResource BoolToVis}}"/>
+                </WrapPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Height="28" MinWidth="112" Margin="0,0,6,0" Content="توزيع تلقائي (الأقدم)" Command="{Binding AutoAllocateCommand}" Style="{StaticResource KataAccentButton}"/>
+                    <Button Height="28" MinWidth="64" Margin="0,0,6,0" Content="مسح" Command="{Binding ClearAllocationCommand}" Style="{StaticResource KataSecondaryButton}"/>
+                    <Button Height="28" MinWidth="95" Content="عكس السند"
+                            Command="{Binding ReverseCommand}"
+                            Visibility="{Binding CanReverse, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource KataPrimaryButton}"
+                            ToolTip="إنشاء قيد عكسي لهذا السند المعتمد"/>
+                </StackPanel>
+            </DockPanel>
         </Border>
-        <Border DockPanel.Dock="Top" Height="170" CornerRadius="8" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}" Margin="0,0,0,8">
-            <DataGrid Style="{StaticResource KataDataGridStyle}" BorderThickness="0" ItemsSource="{Binding OpenInvoices}" AutoGenerateColumns="False" CanUserAddRows="False">
+
+        <!-- جدول توزيع الفواتير (موسّع لعرض 4-5 صفوف بوضوح بدون تمرير مستمر) -->
+        <Border DockPanel.Dock="Top" Height="210" CornerRadius="8" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Background="{DynamicResource SurfaceBrush}" Margin="0,0,0,6">
+            <DataGrid Style="{StaticResource KataDataGridStyle}" BorderThickness="0"
+                      RowHeight="34" ColumnHeaderHeight="34"
+                      ItemsSource="{Binding OpenInvoices}" AutoGenerateColumns="False" CanUserAddRows="False">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding Number}" IsReadOnly="True" Width="1.2*" ElementStyle="{StaticResource BoldCenterCellText}"/>
                     <DataGridTextColumn Header="التاريخ" Binding="{Binding Date, StringFormat=yyyy/MM/dd}" IsReadOnly="True" Width="1*" ElementStyle="{StaticResource CenterCellText}"/>

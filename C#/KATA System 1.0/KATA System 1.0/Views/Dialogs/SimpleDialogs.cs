@@ -6,17 +6,26 @@ namespace KATASystem_1_0.Views.Dialogs
     /// <summary>نافذة إدخال نص بسيطة (مبنية بالكود)</summary>
     public static class InputDialog
     {
-        public static string? Ask(string title, string prompt)
+        public static string? Ask(string title, string prompt, string okText = "موافق")
         {
-            var box = new TextBox { Height = 32, Margin = new Thickness(0, 8, 0, 12), VerticalContentAlignment = VerticalAlignment.Center };
-            var ok = new Button { Content = "موافق", Width = 90, Height = 32, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
-            var cancel = new Button { Content = "إلغاء", Width = 90, Height = 32, IsCancel = true };
+            var box = new TextBox
+            {
+                Height = 36,
+                Margin = new Thickness(0, 8, 0, 14),
+                Padding = new Thickness(8, 4, 8, 4),
+                FontSize = 13,
+                VerticalContentAlignment = VerticalAlignment.Center
+            };
+            var ok = new Button { Content = okText, MinWidth = 96, Height = 34, Padding = new Thickness(12, 0, 12, 0), IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+            var cancel = new Button { Content = "إلغاء", MinWidth = 84, Height = 34, Padding = new Thickness(12, 0, 12, 0), IsCancel = true };
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, Children = { ok, cancel } };
-            var panel = new StackPanel { Margin = new Thickness(20), Children = { new TextBlock { Text = prompt }, box, buttons } };
+            var promptBlock = new TextBlock { Text = prompt, FontSize = 13, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
+            var panel = new StackPanel { Margin = new Thickness(20), Children = { promptBlock, box, buttons } };
             var win = new Window
             {
-                Title = title, Content = panel, Width = 380, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
-                WindowStartupLocation = WindowStartupLocation.CenterScreen, FlowDirection = FlowDirection.RightToLeft
+                Title = title, Content = panel, Width = 420, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen, FlowDirection = FlowDirection.RightToLeft,
+                FontFamily = new System.Windows.Media.FontFamily("Segoe UI")
             };
             ok.Click += (_, _) => win.DialogResult = true;
             win.Loaded += (_, _) => box.Focus();

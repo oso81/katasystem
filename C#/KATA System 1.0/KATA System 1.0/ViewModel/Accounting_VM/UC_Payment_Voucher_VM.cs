@@ -148,7 +148,28 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         [ObservableProperty] private decimal _onAccount;
         [ObservableProperty] private string _typeTitle = "سند قبض من عميل";
         [ObservableProperty] private string _partyLabel = "العميل";
-        [ObservableProperty] private string _cancelInfo = string.Empty;
+        [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasCancelInfo))] private string _cancelInfo = string.Empty;
+        public bool HasCancelInfo => !string.IsNullOrWhiteSpace(CancelInfo);
+
+        public decimal TotalDebit => MoneyMath.TryToLocal(Amount, ExchangeRate, out var loc) ? loc : 0m;
+        public decimal TotalCredit => TotalDebit;
+
+        private static bool IsBankAccount(Account? account)
+        {
+            if (account == null) return false;
+            var name = account.Name ?? string.Empty;
+            var num = account.AccountNumber ?? string.Empty;
+            return name.Contains("بنك", StringComparison.OrdinalIgnoreCase)
+                || name.Contains("مصرف", StringComparison.OrdinalIgnoreCase)
+                || name.Contains("bank", StringComparison.OrdinalIgnoreCase)
+                || num.StartsWith("1102", StringComparison.Ordinal);
+        }
+
+        partial void OnSelectedCashBoxChanged(Account? value)
+        {
+            if (_loading || value == null) return;
+            SelectedPaymentMethod = IsBankAccount(value) ? "تحويل" : "نقدي";
+        }
 
         partial void OnAmountChanged(decimal value) => RecalcAllocation();
         partial void OnExchangeRateChanged(decimal value) { if (!_loading) RecalcAllocation(); }
@@ -257,6 +278,8 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             _overflowWarned = false;
             AllocatedTotal = alloc;
             OnAccount = onAcc;
+            OnPropertyChanged(nameof(TotalDebit));
+            OnPropertyChanged(nameof(TotalCredit));
         }
 
         // الأقدم أولاً: يوزع المبلغ على الفواتير المفتوحة ويترك الزائد دفعة على الحساب
@@ -327,8 +350,8 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
                 var kind = IsReceipt ? PartyKind.Customer : PartyKind.Supplier;
                 var b = await _ledger.GetBalanceAsync(kind, partyId.Value);
                 PartyBalanceText = IsReceipt
-                    ? (b > 0 ? $"عليه لنا: {b:N2}" : b < 0 ? $"له عندنا (دفعة مقدمة): {-b:N2}" : "الرصيد: 0.00")
-                    : (b > 0 ? $"له علينا: {b:N2}" : b < 0 ? $"لنا عنده (دفعة مقدمة): {-b:N2}" : "الرصيد: 0.00");
+                    ? (b > 0 ? $"عليه لنا: {AmountFormat.Format(b)}" : b < 0 ? $"له عندنا (دفعة مقدمة): {AmountFormat.Format(-b)}" : $"الرصيد: {AmountFormat.Format(0m)}")
+                    : (b > 0 ? $"له علينا: {AmountFormat.Format(b)}" : b < 0 ? $"لنا عنده (دفعة مقدمة): {AmountFormat.Format(-b)}" : $"الرصيد: {AmountFormat.Format(0m)}");
             }
             catch (Exception) { PartyBalanceText = string.Empty; }
         }
@@ -368,8 +391,9 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
                 OpenInvoices.Clear();
                 SelectedParty = null; PartyBalanceText = string.Empty;
                 Amount = 0; ReceiverName = string.Empty; Notes = string.Empty; Remarks = string.Empty; VoucherLines.Clear(); ReverseReason = string.Empty; CancelInfo = string.Empty;
-                VoucherDate = DateTime.Today; SelectedPaymentMethod = "نقدي";
+                VoucherDate = DateTime.Today;
                 SelectedCashBox = CashBoxes.FirstOrDefault();
+                SelectedPaymentMethod = IsBankAccount(SelectedCashBox) ? "تحويل" : "نقدي";
                 SelectedCurrency = Currencies.FirstOrDefault(c => c.IsBase) ?? Currencies.FirstOrDefault();
                 ExchangeRate = SelectedCurrency?.ExchangeRate ?? 1m;
                 IsReadOnlyDocument = false; CanReverse = false; StatusText = "مسودة";
@@ -497,8 +521,8 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             if (!GuardEditable()) return;
             try
             {
-                var extra = OnAccount > 0 ? $"\nمبلغ {OnAccount:N3} بلا تخصيص سيبقى دفعة على حساب {(IsReceipt ? "العميل" : "المورد")}." : string.Empty;
-                var ask = _msg.Show($"سيتم اعتماد {TypeTitle} بمبلغ {Amount:N3} وإنشاء قيد محاسبي، ولا يمكن تعديله بعد ذلك (يُعكس بقيد عكسي فقط).{extra}\nمتابعة؟",
+                var extra = OnAccount > 0 ? $"\nمبلغ {AmountFormat.Format(OnAccount)} بلا تخصيص سيبقى دفعة على حساب {(IsReceipt ? "العميل" : "المورد")}." : string.Empty;
+                var ask = _msg.Show($"سيتم اعتماد {TypeTitle} بمبلغ {AmountFormat.Format(Amount)} وإنشاء قيد محاسبي، ولا يمكن تعديله بعد ذلك (يُعكس بقيد عكسي فقط).{extra}\nمتابعة؟",
                     "تأكيد الاعتماد", MessageType.Question, MessageBoxButtons.YesNo);
                 if (ask != DialogResult.Yes) return;
                 var res = await _svc.PostAsync(BuildDto());
@@ -516,11 +540,22 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             try
             {
                 if (_currentId == 0 || _status != DocumentStatus.Posted) { _msg.Show("يُعكس السند المعتمد فقط.", TypeTitle, MessageType.Warning); return; }
-                if (string.IsNullOrWhiteSpace(ReverseReason)) { _msg.Show("اكتب سبب العكس في خانة \"سبب العكس\" أولاً.", TypeTitle, MessageType.Warning); return; }
-                var ask = _msg.Show($"سيُنشأ قيد عكسي للسند {VoucherNumber} ويرجع متبقي الفواتير المخصصة. لا يمكن التراجع عن العكس. متابعة؟",
+                var reason = ReverseReason;
+                if (string.IsNullOrWhiteSpace(reason))
+                {
+                    var input = KATASystem_1_0.Views.Dialogs.InputDialog.Ask(
+                        "عكس السند",
+                        $"أدخل سبب عكس السند رقم {VoucherNumber} (سيُنشأ قيد عكسي ويرجع متبقي الفواتير المخصصة):",
+                        okText: "تأكيد العكس");
+                    if (input == null) return;   // ألغى المستخدم النافذة
+                    reason = input.Trim();
+                }
+                if (string.IsNullOrWhiteSpace(reason)) { _msg.Show("يرجى إدخال سبب العكس لإتمام العملية.", TypeTitle, MessageType.Warning); return; }
+                var ask = _msg.Show($"سيُنشأ قيد عكسي للسند {VoucherNumber} ويرجع متبقي الفواتير المخصصة. لا يمكن التراجع عن العكس.\nالسبب: {reason}\nمتابعة؟",
                     "تأكيد عكس السند", MessageType.Question, MessageBoxButtons.YesNo);
                 if (ask != DialogResult.Yes) return;
-                var res = await _svc.ReverseAsync(_currentId, ReverseReason);
+                ReverseReason = reason;
+                var res = await _svc.ReverseAsync(_currentId, reason);
                 var v = await _svc.GetAsync(res.Id);
                 if (v != null) await LoadVoucherAsync(v);
                 _msg.Show($"تم عكس السند {res.DocumentNumber} بالقيد {res.JournalNumber}.", TypeTitle, MessageType.Success);
@@ -604,8 +639,8 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
                 var je = await _svc.GetJournalAsync(_currentId, reversal);
                 if (je == null) { _msg.Show(reversal ? "السند غير معكوس." : "لا يوجد قيد لهذا السند.", "القيد المحاسبي", MessageType.Warning); return; }
                 var lines = string.Join("\n", je.Lines.Select(l =>
-                    $"{l.Account.AccountNumber} {l.Account.Name}: مدين {l.DebitLocal:N3} | دائن {l.CreditLocal:N3}"));
-                _msg.Show($"القيد {je.DocumentNumber} بتاريخ {je.EntryDate:yyyy/MM/dd}\n{lines}\nالإجمالي: {je.TotalDebit:N3}", "القيد المحاسبي", MessageType.Information);
+                    $"{l.Account.AccountNumber} {l.Account.Name}: مدين {AmountFormat.Format(l.DebitLocal)} | دائن {AmountFormat.Format(l.CreditLocal)}"));
+                _msg.Show($"القيد {je.DocumentNumber} بتاريخ {je.EntryDate:yyyy/MM/dd}\n{lines}\nالإجمالي: {AmountFormat.Format(je.TotalDebit)}", "القيد المحاسبي", MessageType.Information);
             }
             catch (Exception ex) { Fail(ex); }
         }
