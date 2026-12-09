@@ -66,6 +66,9 @@ namespace KATASystem_1_0_Data.Services
             if (number.Any(char.IsWhiteSpace)) throw new ValidationException("رقم الحساب لا يحتوي على مسافات.");
             if (name.Length == 0) throw new ValidationException("اسم الحساب مطلوب.");
             if (input.MinBalance < 0 || input.MaxBalance < 0) throw new ValidationException("حدود الرصيد لا تكون سالبة.");
+            MoneyMath.EnsureAmount(input.MinBalance, "الحد الأدنى للرصيد");
+            MoneyMath.EnsureAmount(input.MaxBalance, "الحد الأعلى للرصيد");
+            MoneyMath.EnsureAmount(input.OpeningBalance, "الرصيد الافتتاحي");
             if (input.MaxBalance > 0 && input.MinBalance > input.MaxBalance) throw new ValidationException("الحد الأدنى أكبر من الحد الأعلى.");
             if (input.AccountType == AccountType.Main && input.OpeningBalance != 0)
                 throw new ValidationException("الرصيد الافتتاحي يُدخل على الحسابات الفرعية فقط؛ الحساب الرئيسي يجمع أرصدة فروعه.");

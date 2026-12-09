@@ -1,4 +1,5 @@
 ﻿using KATASystem_1_0.ViewModel;
+using KATASystem_1_0.Views.Services;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -7,7 +8,7 @@ namespace KATASystem_1_0
 {
     public partial class MainWindow : Window
     {
-        private bool _isSidebarCollapsed = false;
+        private bool _isSidebarCollapsed;
 
         public MainWindow() : this(null)
         {
@@ -21,13 +22,35 @@ namespace KATASystem_1_0
 
             DataContext = viewModel ?? new MainViewModel();
             Activated += (_, _) => (DataContext as MainViewModel)?.MarkAsActiveTarget();
+
+            SetSidebarCollapsed(ThemeManager.IsCompactSidebar);
         }
 
-        private void SidebarToggleButton_Click(object sender, RoutedEventArgs e)
+        public void SetSidebarCollapsed(bool collapsed)
         {
-            _isSidebarCollapsed = !_isSidebarCollapsed;
+            _isSidebarCollapsed = collapsed;
+            ApplySidebarState();
+        }
 
-            SidebarColumn.Width = _isSidebarCollapsed ? new GridLength(64) : new GridLength(205);
+        public void UpdateSidebarWidthForFontSize()
+        {
+            if (!_isSidebarCollapsed)
+            {
+                SidebarColumn.Width = new GridLength(GetExpandedSidebarWidth());
+            }
+        }
+
+        private static double GetExpandedSidebarWidth()
+        {
+            int extra = Math.Max(0, ThemeManager.CurrentFontSize - ThemeManager.DefaultFontSize);
+            return 205 + extra * 8;
+        }
+
+        private void ApplySidebarState()
+        {
+            SidebarColumn.Width = _isSidebarCollapsed
+                ? new GridLength(64)
+                : new GridLength(GetExpandedSidebarWidth());
             var textVisibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
 
             SidebarLogoPanel.Visibility = textVisibility;
@@ -44,6 +67,12 @@ namespace KATASystem_1_0
                 }
             }
         }
+
+        private void SidebarToggleButton_Click(object sender, RoutedEventArgs e)
+        {
+            SetSidebarCollapsed(!_isSidebarCollapsed);
+        }
+
         private void TabsScrollViewer_PreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
         {
             if (sender is ScrollViewer scrollViewer)

@@ -25,6 +25,7 @@ namespace KATASystem_1_0.Tests.Integration
         public AuthService Auth { get; }
         public UserService Users { get; }
         public AccountService Accounts { get; }
+        public CurrencyService Currencies { get; }
         public WarehouseService Warehouses { get; }
         public UnitService Units { get; }
         public ItemCategoryService Categories { get; }
@@ -60,6 +61,7 @@ namespace KATASystem_1_0.Tests.Integration
             Auth = new AuthService(Factory, Settings, Audit, CurrentUser, Permissions);
             Users = new UserService(Factory, Auth, Permissions, Audit, CurrentUser);
             Accounts = new AccountService(Factory, Permissions, Audit);
+            Currencies = new CurrencyService(Factory, Permissions, Audit);
             Warehouses = new WarehouseService(Factory, Permissions, Audit);
             Units = new UnitService(Factory, Permissions, Audit);
             Categories = new ItemCategoryService(Factory, Permissions, Audit);

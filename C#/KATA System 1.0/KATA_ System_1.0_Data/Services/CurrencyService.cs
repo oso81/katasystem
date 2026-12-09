@@ -32,7 +32,6 @@ namespace KATASystem_1_0_Data.Services
             if (name.Length == 0) throw new ValidationException("اسم العملة مطلوب.");
             if (name.Length > 100) throw new ValidationException("اسم العملة لا يزيد عن 100 خانة.");
             if (symbol.Length > 10) throw new ValidationException("رمز العملة المختصر لا يزيد عن 10 خانات.");
-            var rate = Math.Round(i.Rate, 6);
             await using var db = await _factory.CreateDbContextAsync(ct);
             Currency c;
             string? old = null;
@@ -40,6 +39,8 @@ namespace KATASystem_1_0_Data.Services
             {
                 if (code.Length == 0 || code.Length > 10) throw new ValidationException("رمز العملة مطلوب (حتى 10 خانات).");
                 if (await db.Currencies.AnyAsync(x => x.Code == code, ct)) throw new ValidationException("رمز العملة موجود من قبل.");
+                MoneyMath.EnsureRate(i.Rate, "سعر الصرف");
+                var rate = MoneyMath.RoundPrice(i.Rate);
                 if (rate <= 0) throw new ValidationException("سعر الصرف يجب أن يكون أكبر من صفر.");
                 c = new Currency { Code = code, Name = name, Symbol = symbol.Length == 0 ? code : symbol, ExchangeRate = rate, IsBase = false, IsActive = i.IsActive };
                 db.Currencies.Add(c);
@@ -56,6 +57,8 @@ namespace KATASystem_1_0_Data.Services
                 }
                 else
                 {
+                    MoneyMath.EnsureRate(i.Rate, "سعر الصرف");
+                    var rate = MoneyMath.RoundPrice(i.Rate);
                     if (rate <= 0) throw new ValidationException("سعر الصرف يجب أن يكون أكبر من صفر.");
                     c.ExchangeRate = rate; c.IsActive = i.IsActive;
                 }

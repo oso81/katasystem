@@ -48,6 +48,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         private byte[]? _rowVersion;
         private DocumentStatus _status = DocumentStatus.Draft;
         private bool _loading;
+        private bool _overflowWarned;
 
         public UC_Payment_Voucher_VM(IVoucherService svc, IPartyLedgerService ledger, IMessageService msg)
         {
@@ -150,6 +151,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         [ObservableProperty] private string _cancelInfo = string.Empty;
 
         partial void OnAmountChanged(decimal value) => RecalcAllocation();
+        partial void OnExchangeRateChanged(decimal value) { if (!_loading) RecalcAllocation(); }
         partial void OnSelectedPartyChanged(PartyOption? value) { if (!_loading) _ = OnPartyPickedAsync(value); }
         partial void OnSelectedCurrencyChanged(CurrencyOption? value)
         {
@@ -216,19 +218,52 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         private void Fail(Exception ex)
         {
             if (ex is ValidationException) _msg.Show(ex.Message, "تحقق من البيانات", MessageType.Warning);
+            else if (ex is OverflowException || ex.GetBaseException() is OverflowException)
+                _msg.Show($"القيم المدخلة تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxAmount:N0}). يرجى إدخال قيم صحيحة.", "تحقق من البيانات", MessageType.Warning);
             else _msg.Show("حدث خطأ غير متوقع.", TypeTitle, MessageType.Error, details: ex.GetBaseException().Message);
+        }
+
+        private void NotifyOverflowIfNeeded()
+        {
+            if (_loading || _overflowWarned) return;
+            _overflowWarned = true;
+            _msg.Show($"القيم المدخلة تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxAmount:N0}). يرجى إدخال قيم صحيحة.", "تحقق من البيانات", MessageType.Warning);
         }
 
         private void RecalcAllocation()
         {
-            AllocatedTotal = MoneyMath.RoundAmount(OpenInvoices.Sum(r => r.Allocated));
-            OnAccount = MoneyMath.RoundAmount(Amount - AllocatedTotal);
+            decimal alloc = 0m;
+            bool overflow = !MoneyMath.IsValidAmount(Amount) || !MoneyMath.IsValidRate(ExchangeRate);
+            if (!overflow && SelectedCurrency?.IsBase != true && ExchangeRate > 0 && !MoneyMath.TryToLocal(Amount, ExchangeRate, out _))
+                overflow = true;
+            if (!overflow)
+            {
+                foreach (var r in OpenInvoices)
+                {
+                    if (!MoneyMath.IsValidAmount(r.Allocated) || !MoneyMath.TryAddAmount(alloc, r.Allocated, out alloc))
+                    {
+                        overflow = true;
+                        break;
+                    }
+                }
+            }
+            if (overflow || !MoneyMath.TrySubtractAmount(Amount, alloc, out var onAcc))
+            {
+                AllocatedTotal = 0m;
+                OnAccount = 0m;
+                NotifyOverflowIfNeeded();
+                return;
+            }
+            _overflowWarned = false;
+            AllocatedTotal = alloc;
+            OnAccount = onAcc;
         }
 
         // الأقدم أولاً: يوزع المبلغ على الفواتير المفتوحة ويترك الزائد دفعة على الحساب
         private void AutoAllocate()
         {
             if (IsReadOnlyDocument) return;
+            if (!MoneyMath.IsValidAmount(Amount)) { NotifyOverflowIfNeeded(); return; }
             var left = MoneyMath.RoundAmount(Amount);
             foreach (var r in OpenInvoices.OrderBy(r => r.Date).ThenBy(r => r.InvoiceId))
             {
@@ -328,6 +363,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
             try
             {
                 _loading = true;
+                _overflowWarned = false;
                 _currentId = 0; _rowVersion = null; _status = DocumentStatus.Draft;
                 OpenInvoices.Clear();
                 SelectedParty = null; PartyBalanceText = string.Empty;
@@ -366,6 +402,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         private async Task LoadVoucherAsync(Voucher v)
         {
             _loading = true;
+            _overflowWarned = false;
             var receipt = v.VoucherType == VoucherType.Receipt;
             if (IsReceipt != receipt)
             {

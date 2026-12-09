@@ -17,6 +17,7 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         public int CurrencyId { get; private set; }
         public decimal Rate { get; private set; } = 1m;
         public bool IsBase { get; private set; } = true;
+        public bool HasOverflow { get; private set; }
         public event Action? Changed;
 
         [ObservableProperty] private bool _isSelected;
@@ -58,38 +59,102 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         private void SyncFromForeign(bool debit)
         {
             _sync = true;
-            if (debit) LocalDebit = IsBase ? ForeignDebit : MoneyMath.ToLocal(ForeignDebit, Rate);
-            else LocalCredit = IsBase ? ForeignCredit : MoneyMath.ToLocal(ForeignCredit, Rate);
-            _sync = false;
+            try
+            {
+                var src = debit ? ForeignDebit : ForeignCredit;
+                if (IsBase)
+                {
+                    HasOverflow = !MoneyMath.IsValidAmount(src);
+                    var safe = HasOverflow ? 0m : MoneyMath.RoundAmount(src);
+                    if (debit) LocalDebit = safe; else LocalCredit = safe;
+                }
+                else if (MoneyMath.TryToLocal(src, Rate, out var local))
+                {
+                    HasOverflow = false;
+                    if (debit) LocalDebit = local; else LocalCredit = local;
+                }
+                else
+                {
+                    HasOverflow = true;
+                    if (debit) LocalDebit = 0m; else LocalCredit = 0m;
+                }
+            }
+            finally { _sync = false; }
         }
         partial void OnLocalDebitChanged(decimal value)
         {
             if (_sync) return;
             _sync = true;
-            ForeignDebit = IsBase || Rate == 0 ? value : MoneyMath.RoundAmount(value / Rate);
-            if (value > 0) { LocalCredit = 0; ForeignCredit = 0; }
-            _sync = false; Changed?.Invoke();
+            try
+            {
+                if (!MoneyMath.IsValidAmount(value))
+                {
+                    HasOverflow = true;
+                    ForeignDebit = 0m;
+                }
+                else if (IsBase || Rate == 0)
+                {
+                    HasOverflow = false;
+                    ForeignDebit = value;
+                }
+                else if (MoneyMath.TryDivideAmount(value, Rate, out var foreign))
+                {
+                    HasOverflow = false;
+                    ForeignDebit = foreign;
+                }
+                else
+                {
+                    HasOverflow = true;
+                    ForeignDebit = 0m;
+                }
+                if (value > 0) { LocalCredit = 0; ForeignCredit = 0; }
+            }
+            finally { _sync = false; }
+            Changed?.Invoke();
         }
         partial void OnLocalCreditChanged(decimal value)
         {
             if (_sync) return;
             _sync = true;
-            ForeignCredit = IsBase || Rate == 0 ? value : MoneyMath.RoundAmount(value / Rate);
-            if (value > 0) { LocalDebit = 0; ForeignDebit = 0; }
-            _sync = false; Changed?.Invoke();
+            try
+            {
+                if (!MoneyMath.IsValidAmount(value))
+                {
+                    HasOverflow = true;
+                    ForeignCredit = 0m;
+                }
+                else if (IsBase || Rate == 0)
+                {
+                    HasOverflow = false;
+                    ForeignCredit = value;
+                }
+                else if (MoneyMath.TryDivideAmount(value, Rate, out var foreign))
+                {
+                    HasOverflow = false;
+                    ForeignCredit = foreign;
+                }
+                else
+                {
+                    HasOverflow = true;
+                    ForeignCredit = 0m;
+                }
+                if (value > 0) { LocalDebit = 0; ForeignDebit = 0; }
+            }
+            finally { _sync = false; }
+            Changed?.Invoke();
         }
         partial void OnForeignDebitChanged(decimal value)
         {
             if (_sync) return;
             SyncFromForeign(true);
-            if (value > 0) { _sync = true; LocalCredit = 0; ForeignCredit = 0; _sync = false; }
+            if (value > 0) { _sync = true; try { LocalCredit = 0; ForeignCredit = 0; } finally { _sync = false; } }
             Changed?.Invoke();
         }
         partial void OnForeignCreditChanged(decimal value)
         {
             if (_sync) return;
             SyncFromForeign(false);
-            if (value > 0) { _sync = true; LocalDebit = 0; ForeignDebit = 0; _sync = false; }
+            if (value > 0) { _sync = true; try { LocalDebit = 0; ForeignDebit = 0; } finally { _sync = false; } }
             Changed?.Invoke();
         }
     }
@@ -103,6 +168,8 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         private List<int> _ids = new();
         private int _currentId;
         private byte[]? _rowVersion;
+        private bool _loading;
+        private bool _overflowWarned;
 
         public UC_Journal_Entry_VM(IJournalService svc, IMessageService msg)
         {
@@ -170,11 +237,42 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         /// <summary>للعرض فقط: الترحيل يتم بزر «اعتماد وترحيل» وليس بهذا المربع</summary>
         public bool IsPosted { get => _isPosted; set { OnPropertyChanged(); } }
 
+        private void NotifyOverflowIfNeeded()
+        {
+            if (_loading || _overflowWarned) return;
+            _overflowWarned = true;
+            _msg.Show($"القيم المدخلة تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxAmount:N0}). يرجى إدخال قيم صحيحة.", "تحقق من البيانات", MessageType.Warning);
+        }
+
         private void Recalc()
         {
-            TotalDebit = MoneyMath.RoundAmount(JournalLines.Sum(l => l.LocalDebit));
-            TotalCredit = MoneyMath.RoundAmount(JournalLines.Sum(l => l.LocalCredit));
-            BalanceDifference = MoneyMath.RoundAmount(TotalDebit - TotalCredit);
+            decimal td = 0m, tc = 0m;
+            bool overflow = false;
+            foreach (var l in JournalLines)
+            {
+                if (l.HasOverflow ||
+                    !MoneyMath.IsValidAmount(l.LocalDebit) || !MoneyMath.IsValidAmount(l.LocalCredit) ||
+                    !MoneyMath.IsValidAmount(l.ForeignDebit) || !MoneyMath.IsValidAmount(l.ForeignCredit) ||
+                    !MoneyMath.TryAddAmount(td, l.LocalDebit, out td) ||
+                    !MoneyMath.TryAddAmount(tc, l.LocalCredit, out tc))
+                {
+                    overflow = true;
+                    break;
+                }
+            }
+            if (overflow || !MoneyMath.TrySubtractAmount(td, tc, out var diff))
+            {
+                TotalDebit = 0m;
+                TotalCredit = 0m;
+                BalanceDifference = 0m;
+                IsBalanced = false;
+                NotifyOverflowIfNeeded();
+                return;
+            }
+            _overflowWarned = false;
+            TotalDebit = td;
+            TotalCredit = tc;
+            BalanceDifference = diff;
             IsBalanced = TotalDebit > 0 && BalanceDifference == 0;
         }
 
@@ -240,6 +338,8 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         private void Fail(Exception ex)
         {
             if (ex is ValidationException) _msg.Show(ex.Message, "تحقق من البيانات", MessageType.Warning);
+            else if (ex is OverflowException || ex.GetBaseException() is OverflowException)
+                _msg.Show($"القيم المدخلة تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxAmount:N0}). يرجى إدخال قيم صحيحة.", "تحقق من البيانات", MessageType.Warning);
             else _msg.Show("حدث خطأ غير متوقع.", Title, MessageType.Error, details: ex.GetBaseException().Message);
         }
 
@@ -327,11 +427,15 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
         {
             try
             {
+                _loading = true;
+                _overflowWarned = false;
                 _currentId = 0; _rowVersion = null; _isPosted = false; OnPropertyChanged(nameof(IsPosted));
                 JournalLines.Clear(); EntryDate = DateTime.Today; ReferenceNumber = string.Empty; Description = string.Empty; Notes = string.Empty; IsRecurring = false;
                 EntryNumber = await _svc.PeekNumberAsync();
+                _loading = false;
+                Recalc();
             }
-            catch (Exception ex) { Fail(ex); }
+            catch (Exception ex) { _loading = false; Fail(ex); }
         }
 
         private JournalDto BuildDto()
@@ -341,8 +445,13 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
                 Id = _currentId, RowVersion = _rowVersion, Date = (EntryDate ?? DateTime.Today).Date, ReferenceNumber = ReferenceNumber,
                 Description = Description, Notes = Notes, IsRecurring = IsRecurring
             };
-            foreach (var r in JournalLines.Where(r => r.AccountCode.Trim().Length > 0 || r.LocalDebit != 0 || r.LocalCredit != 0))
+            foreach (var r in JournalLines.Where(r => r.AccountCode.Trim().Length > 0 || r.LocalDebit != 0 || r.LocalCredit != 0 || r.ForeignDebit != 0 || r.ForeignCredit != 0))
             {
+                MoneyMath.EnsureAmount(r.LocalDebit, "المدين");
+                MoneyMath.EnsureAmount(r.LocalCredit, "الدائن");
+                MoneyMath.EnsureAmount(r.ForeignDebit, "المدين الأجنبي");
+                MoneyMath.EnsureAmount(r.ForeignCredit, "الدائن الأجنبي");
+                if (r.HasOverflow) throw new ValidationException($"القيم المدخلة تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxAmount:N0}).");
                 if (r.AccountId == 0) throw new ValidationException($"رقم الحساب «{r.AccountCode}» غير موجود أو غير فرعي.");
                 if (r.CurrencyId == 0) throw new ValidationException($"حدد عملة الحساب {r.AccountCode}.");
                 dto.Lines.Add(new JournalLineDto
@@ -376,22 +485,28 @@ namespace KATASystem_1_0.ViewModel.Accounting_VM
 
         private void Load(JournalEntry j)
         {
-            _currentId = j.Id; _rowVersion = j.RowVersion; _isPosted = j.IsPosted; OnPropertyChanged(nameof(IsPosted));
-            EntryNumber = j.DocumentNumber; EntryDate = j.EntryDate; ReferenceNumber = j.ReferenceNumber ?? string.Empty;
-            Description = j.Description ?? string.Empty; Notes = j.Notes ?? string.Empty; IsRecurring = j.IsRecurring;
-            JournalLines.Clear();
-            foreach (var l in j.Lines.OrderBy(x => x.Id))
+            _loading = true;
+            _overflowWarned = false;
+            try
             {
-                var r = new JournalRow { Lookups = _lookups };
-                r.AccountCode = l.Account.AccountNumber;
-                r.ApplyCurrency(_lookups.Currencies.FirstOrDefault(c => c.Id == l.CurrencyId) ?? l.Currency);
-                r.SetRate(l.ExchangeRate);
-                r.LineDescription = l.Description ?? string.Empty;
-                r.ForeignDebit = l.DebitForeign; r.ForeignCredit = l.CreditForeign;
-                r.LocalDebit = l.DebitLocal; r.LocalCredit = l.CreditLocal;
-                r.CustomerCode = l.CustomerId?.ToString() ?? string.Empty; r.SupplierCode = l.SupplierId?.ToString() ?? string.Empty;
-                JournalLines.Add(r);
+                _currentId = j.Id; _rowVersion = j.RowVersion; _isPosted = j.IsPosted; OnPropertyChanged(nameof(IsPosted));
+                EntryNumber = j.DocumentNumber; EntryDate = j.EntryDate; ReferenceNumber = j.ReferenceNumber ?? string.Empty;
+                Description = j.Description ?? string.Empty; Notes = j.Notes ?? string.Empty; IsRecurring = j.IsRecurring;
+                JournalLines.Clear();
+                foreach (var l in j.Lines.OrderBy(x => x.Id))
+                {
+                    var r = new JournalRow { Lookups = _lookups };
+                    r.AccountCode = l.Account.AccountNumber;
+                    r.ApplyCurrency(_lookups.Currencies.FirstOrDefault(c => c.Id == l.CurrencyId) ?? l.Currency);
+                    r.SetRate(l.ExchangeRate);
+                    r.LineDescription = l.Description ?? string.Empty;
+                    r.ForeignDebit = l.DebitForeign; r.ForeignCredit = l.CreditForeign;
+                    r.LocalDebit = l.DebitLocal; r.LocalCredit = l.CreditLocal;
+                    r.CustomerCode = l.CustomerId?.ToString() ?? string.Empty; r.SupplierCode = l.SupplierId?.ToString() ?? string.Empty;
+                    JournalLines.Add(r);
+                }
             }
+            finally { _loading = false; }
             Recalc();
         }
 

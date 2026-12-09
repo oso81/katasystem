@@ -138,6 +138,8 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
         private void Fail(Exception ex)
         {
             if (ex is ValidationException) _msg.Show(ex.Message, "تحقق من البيانات", MessageType.Warning);
+            else if (ex is OverflowException || ex.GetBaseException() is OverflowException)
+                _msg.Show("القيم المدخلة تتجاوز الحد الأقصى المسموح به للأسعار أو الكميات. يرجى إدخال قيم صحيحة.", "تحقق من البيانات", MessageType.Warning);
             else _msg.Show("حدث خطأ غير متوقع.", "بطاقة الصنف", MessageType.Error, details: ex.GetBaseException().Message);
         }
 

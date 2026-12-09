@@ -12,19 +12,32 @@ namespace KATASystem_1_0_Data.Services
         /// <summary>وارد: يرفع الكمية ويعيد حساب المتوسط المتحرك. value = القيمة الكلية للوارد بالعملة الأساسية.</summary>
         public static async Task ApplyInAsync(DBContext db, int itemId, int warehouseId, decimal qty, decimal value, CancellationToken ct)
         {
+            MoneyMath.EnsureStockQuantity(qty, "الكمية الواردة للمخزون");
             var bal = await db.StockBalances.FirstOrDefaultAsync(b => b.ItemId == itemId && b.WarehouseId == warehouseId, ct);
             if (bal == null)
             {
                 bal = new StockBalance { ItemId = itemId, WarehouseId = warehouseId, Quantity = 0, AverageCost = 0 };
                 db.StockBalances.Add(bal);
             }
+            var newQty = MoneyMath.SafeAddStockQuantity(bal.Quantity, qty, "رصيد المخزون");
             if (qty > 0)
             {
                 var have = bal.Quantity > 0 ? bal.Quantity : 0m;
-                var total = have + qty;
-                bal.AverageCost = total > 0 ? MoneyMath.RoundPrice((have * bal.AverageCost + value) / total) : bal.AverageCost;
+                var total = MoneyMath.SafeAddStockQuantity(have, qty, "إجمالي كمية المخزون");
+                if (total > 0)
+                {
+                    try
+                    {
+                        var totalValue = have * bal.AverageCost + value;
+                        bal.AverageCost = MoneyMath.SafeDividePrice(totalValue, total, "متوسط تكلفة الصنف");
+                    }
+                    catch (OverflowException)
+                    {
+                        throw new ValidationException($"قيمة تكلفة المخزون تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxAmount:N0}).");
+                    }
+                }
             }
-            bal.Quantity += qty;
+            bal.Quantity = newQty;
         }
     }
 
@@ -94,11 +107,12 @@ namespace KATASystem_1_0_Data.Services
                 var avg = posQty > 0 ? MoneyMath.RoundPrice(pos.Sum(b => b.Quantity * b.AverageCost) / posQty) : (mine.FirstOrDefault()?.AverageCost ?? 0m);
                 var unit = i.Units.OrderBy(u => u.ConversionFactor != 1m).ThenByDescending(u => u.IsDefault).FirstOrDefault()?.UnitName ?? string.Empty;
                 var status = qty <= 0 ? "تحت الحد" : (i.MinQuantity > 0 && qty < i.MinQuantity) ? "تحت الحد" : (i.MaxQuantity > 0 && qty > i.MaxQuantity) ? "زائد" : "متوفر";
+                var rowVal = canCost && MoneyMath.TryMultiplyAmount(Math.Max(qty, 0), avg, out var v) ? v : 0m;
                 rows.Add(new StockBalanceRow
                 {
                     ItemId = i.Id, ItemCode = i.Code, ItemName = i.Name, CategoryName = i.Category, UnitName = unit, Quantity = qty,
                     MinLimit = i.MinQuantity, MaxLimit = i.MaxQuantity, AverageCost = canCost ? avg : 0m,
-                    Value = canCost ? MoneyMath.RoundAmount(Math.Max(qty, 0) * avg) : 0m, Status = status
+                    Value = rowVal, Status = status
                 });
             }
             return rows;
@@ -121,8 +135,10 @@ namespace KATASystem_1_0_Data.Services
             {
                 n++;
                 if (l.ItemId == 0 || !units.TryGetValue(l.ItemUnitId, out var u) || u.ItemId != l.ItemId) throw new ValidationException($"السطر {n}: اختر الصنف والوحدة.");
-                if (l.Quantity < 0 || l.Quantity > 999999999m) throw new ValidationException($"السطر {n}: الكمية غير صالحة.");
+                if (l.Quantity < 0) throw new ValidationException($"السطر {n}: الكمية لا تكون سالبة.");
+                MoneyMath.EnsureQuantity(l.Quantity, $"السطر {n} - الكمية");
                 if (u.ConversionFactor <= 0) throw new ValidationException($"السطر {n}: معامل تحويل الوحدة غير صالح.");
+                _ = MoneyMath.SafeBaseQuantity(l.Quantity, u.ConversionFactor, $"السطر {n} - الكمية الأساسية");
                 if (l.Notes != null && l.Notes.Length > 200) throw new ValidationException($"السطر {n}: الملاحظة أطول من 200 خانة.");
             }
             return units;
@@ -209,14 +225,21 @@ namespace KATASystem_1_0_Data.Services
                     foreach (var l in dto.Lines)
                     {
                         var u = units[l.ItemUnitId];
-                        t.Lines.Add(new StockTransferLine { ItemId = l.ItemId, ItemUnitId = l.ItemUnitId, Quantity = l.Quantity, ConversionFactor = u.ConversionFactor,
-                            NetQuantity = l.Quantity * u.ConversionFactor, Notes = string.IsNullOrWhiteSpace(l.Notes) ? null : l.Notes.Trim() });
+                        var qty = MoneyMath.RoundPrice(l.Quantity);
+                        var netQty = MoneyMath.SafeBaseQuantity(qty, u.ConversionFactor, "الكمية الأساسية");
+                        t.Lines.Add(new StockTransferLine { ItemId = l.ItemId, ItemUnitId = l.ItemUnitId, Quantity = qty, ConversionFactor = u.ConversionFactor,
+                            NetQuantity = netQty, Notes = string.IsNullOrWhiteSpace(l.Notes) ? null : l.Notes.Trim() });
                     }
                     await db.SaveChangesAsync(ct);
 
                     if (post)
                     {
-                        var groups = t.Lines.GroupBy(l => l.ItemId).Select(g => new { ItemId = g.Key, Qty = g.Sum(x => x.NetQuantity) }).ToList();
+                        var groups = t.Lines.GroupBy(l => l.ItemId).Select(g =>
+                        {
+                            decimal sum = 0m;
+                            foreach (var x in g) sum = MoneyMath.SafeAddStockQuantity(sum, x.NetQuantity, "إجمالي الكمية المحوّلة");
+                            return new { ItemId = g.Key, Qty = sum };
+                        }).ToList();
                         var costs = await CostsAsync(db, t.FromWarehouseId, groups.Select(g => g.ItemId).ToList(), ct);
                         var names = await db.Items.AsNoTracking().Where(i => groups.Select(g => g.ItemId).Contains(i.Id)).ToDictionaryAsync(i => i.Id, i => i.Name, ct);
                         foreach (var g in groups)
@@ -225,8 +248,9 @@ namespace KATASystem_1_0_Data.Services
                             if (src == null || src.Quantity < g.Qty)
                                 throw new ValidationException($"رصيد الصنف {names[g.ItemId]} في المخزن المصدر ({(src?.Quantity ?? 0m):0.###}) لا يكفي لتحويل {g.Qty:0.###}.");
                             var cost = costs.TryGetValue(g.ItemId, out var c) ? c : 0m;
-                            src.Quantity -= g.Qty;
-                            await StockCosting.ApplyInAsync(db, g.ItemId, t.ToWarehouseId, g.Qty, MoneyMath.RoundAmount(g.Qty * cost), ct);
+                            src.Quantity = MoneyMath.SafeAddStockQuantity(src.Quantity, -g.Qty, "رصيد المخزن المصدر");
+                            var transferVal = MoneyMath.SafeMultiplyAmount(g.Qty, cost, "قيمة التحويل المخزني");
+                            await StockCosting.ApplyInAsync(db, g.ItemId, t.ToWarehouseId, g.Qty, transferVal, ct);
                             db.StockMovements.Add(new StockMovement { ItemId = g.ItemId, WarehouseId = t.FromWarehouseId, MovementType = StockMovementType.TransferOut, Quantity = g.Qty, UnitCost = cost,
                                 DocumentType = DocumentType.StockTransfer, DocumentId = t.Id, DocumentNumber = t.DocumentNumber, MovementDate = t.TransferDate });
                             db.StockMovements.Add(new StockMovement { ItemId = g.ItemId, WarehouseId = t.ToWarehouseId, MovementType = StockMovementType.TransferIn, Quantity = g.Qty, UnitCost = cost,
@@ -243,6 +267,7 @@ namespace KATASystem_1_0_Data.Services
                 });
             }
             catch (DbUpdateConcurrencyException) { throw new ValidationException("تغيّر هذا التحويل من مستخدم آخر. أعد فتحه وحاول من جديد."); }
+            catch (OverflowException) { throw new ValidationException($"القيم المدخلة تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxAmount:N0})."); }
         }
 
         public async Task DeleteTransferDraftAsync(int id, CancellationToken ct = default)
@@ -337,8 +362,9 @@ namespace KATASystem_1_0_Data.Services
                     {
                         var f = units[l.ItemUnitId].ConversionFactor;
                         var s = sys.TryGetValue(l.ItemId, out var q) ? q : 0m;
-                        var actual = l.Quantity * f;
-                        c.Lines.Add(new InventoryCountLine { ItemId = l.ItemId, ItemUnitId = l.ItemUnitId, SystemQuantity = s, ActualQuantity = actual, Difference = actual - s,
+                        var actual = MoneyMath.SafeBaseQuantity(MoneyMath.RoundPrice(l.Quantity), f, "الكمية الفعلية");
+                        var diff = MoneyMath.SafeAddStockQuantity(actual, -s, "فرق الجرد");
+                        c.Lines.Add(new InventoryCountLine { ItemId = l.ItemId, ItemUnitId = l.ItemUnitId, SystemQuantity = s, ActualQuantity = actual, Difference = diff,
                             Notes = string.IsNullOrWhiteSpace(l.Notes) ? null : l.Notes.Trim() });
                     }
                     await db.SaveChangesAsync(ct);
@@ -353,17 +379,17 @@ namespace KATASystem_1_0_Data.Services
                         {
                             var cost = costs.TryGetValue(l.ItemId, out var cc) ? cc : 0m;
                             if (cost == 0m) warnings.Add($"الصنف {names[l.ItemId]} بلا تكلفة مسجلة، لم تُحتسب قيمة فرقه في القيد.");
-                            if (l.Difference > 0) await StockCosting.ApplyInAsync(db, l.ItemId, c.WarehouseId, l.Difference, MoneyMath.RoundAmount(l.Difference * cost), ct);
+                            var diffVal = MoneyMath.SafeMultiplyAmount(l.Difference, cost, "قيمة فرق الجرد");
+                            if (l.Difference > 0) await StockCosting.ApplyInAsync(db, l.ItemId, c.WarehouseId, l.Difference, diffVal, ct);
                             else
                             {
                                 var b = await db.StockBalances.FirstAsync(x => x.ItemId == l.ItemId && x.WarehouseId == c.WarehouseId, ct);
-                                b.Quantity += l.Difference;
+                                b.Quantity = MoneyMath.SafeAddStockQuantity(b.Quantity, l.Difference, "رصيد المخزون");
                             }
                             db.StockMovements.Add(new StockMovement { ItemId = l.ItemId, WarehouseId = c.WarehouseId, MovementType = StockMovementType.CountAdjustment, Quantity = l.Difference, UnitCost = cost,
                                 DocumentType = DocumentType.InventoryCount, DocumentId = c.Id, DocumentNumber = c.DocumentNumber, MovementDate = c.CountDate });
-                            net += MoneyMath.RoundAmount(l.Difference * cost);
+                            net = MoneyMath.SafeAddAmount(net, diffVal, "إجمالي تسوية الجرد");
                         }
-                        net = MoneyMath.RoundAmount(net);
                         if (net != 0m)
                         {
                             var st = await db.AccountingSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Id == 1, ct);
@@ -400,6 +426,7 @@ namespace KATASystem_1_0_Data.Services
                 });
             }
             catch (DbUpdateConcurrencyException) { throw new ValidationException("تغيّر هذا الجرد من مستخدم آخر. أعد فتحه وحاول من جديد."); }
+            catch (OverflowException) { throw new ValidationException($"القيم المدخلة تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxAmount:N0})."); }
         }
 
         public async Task DeleteCountDraftAsync(int id, CancellationToken ct = default)

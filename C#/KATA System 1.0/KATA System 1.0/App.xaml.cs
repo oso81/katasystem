@@ -196,16 +196,34 @@ namespace KATASystem_1_0
         }
 
         /// <summary>
-        /// تطبيق المظهر المحفوظ دون حجب الواجهة. لا نستعمل .GetResult() على خيط الواجهة أبداً
-        /// (يسبب Deadlock فلا تظهر النوافذ). إن لم تتوفر القاعدة يبقى المظهر الافتراضي.
+        /// تطبيق المظهر وحجم الخط وحالة القائمة الجانبية المحفوظة دون حجب الواجهة.
+        /// لا نستعمل .GetResult() على خيط الواجهة أبداً (يسبب Deadlock فلا تظهر النوافذ).
+        /// إن لم تتوفر القاعدة تبقى القيم الافتراضية.
         /// </summary>
         private static async Task ApplySavedThemeAsync()
         {
             try
             {
                 var settings = Services.GetRequiredService<ISettingsService>();
-                var company = await Task.Run(() => settings.GetCompanyAsync());
+                var (company, generalSettings) = await Task.Run(async () =>
+                {
+                    var c = await settings.GetCompanyAsync();
+                    var g = await settings.GetGroupAsync(GeneralSettingKeys.Group);
+                    return (c, g);
+                });
+
                 ThemeManager.ApplyTheme(company.IsDarkMode);
+
+                int fontSize = generalSettings.TryGetValue(GeneralSettingKeys.FontSize, out var fs)
+                    && int.TryParse(fs, out var parsedFontSize)
+                    ? parsedFontSize
+                    : ThemeManager.DefaultFontSize;
+                ThemeManager.ApplyFontSize(fontSize);
+
+                bool compactSidebar = generalSettings.TryGetValue(GeneralSettingKeys.CompactSidebar, out var cs)
+                    && bool.TryParse(cs, out var parsedCompact)
+                    && parsedCompact;
+                ThemeManager.ApplyCompactSidebar(compactSidebar);
             }
             catch { }
         }

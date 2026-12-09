@@ -158,16 +158,25 @@ namespace KATASystem_1_0_Data.Services
             if (isExpense && dto.Allocations.Any(a => a.Amount != 0)) throw new ValidationException("سند المصروف لا يخصص على فواتير.");
             if (dto.CashAccountId <= 0) throw new ValidationException("اختر الصندوق أو البنك.");
             if (dto.ExchangeRate <= 0) throw new ValidationException("سعر الصرف يجب أن يكون أكبر من صفر.");
+            MoneyMath.EnsureRate(dto.ExchangeRate, "سعر الصرف");
+            MoneyMath.EnsureAmount(dto.Amount, "مبلغ السند");
             var amount = MoneyMath.RoundAmount(dto.Amount);
             if (amount <= 0) throw new ValidationException("المبلغ يجب أن يكون أكبر من صفر.");
             var allocs = dto.Allocations.Where(a => a.Amount != 0).ToList();
             if (allocs.Any(a => a.Amount < 0)) throw new ValidationException("مبلغ التخصيص لا يكون سالباً.");
+            foreach (var a in allocs) MoneyMath.EnsureAmount(a.Amount, "مبلغ التخصيص");
             if (allocs.GroupBy(a => a.InvoiceId).Any(g => g.Count() > 1)) throw new ValidationException("الفاتورة نفسها مخصصة أكثر من مرة.");
             allocs = allocs.Select(a => new VoucherAllocationDto { InvoiceId = a.InvoiceId, Amount = MoneyMath.RoundAmount(a.Amount) }).ToList();
-            var allocSum = allocs.Sum(a => a.Amount);
+            decimal allocSum = 0m;
+            foreach (var a in allocs) allocSum = MoneyMath.SafeAddAmount(allocSum, a.Amount, "مجموع التخصيص");
             if (allocSum > amount) throw new ValidationException($"مجموع التخصيص ({allocSum:N3}) أكبر من مبلغ السند ({amount:N3}).");
 
             await using var db = await _factory.CreateDbContextAsync(ct);
+            var preCur = await db.Currencies.AsNoTracking().FirstOrDefaultAsync(c => c.Id == dto.CurrencyId && c.IsActive, ct)
+                ?? throw new ValidationException("العملة غير صالحة.");
+            var preRate = preCur.IsBase ? 1m : MoneyMath.RoundPrice(dto.ExchangeRate);
+            MoneyMath.EnsureRate(preRate, "سعر الصرف");
+            _ = MoneyMath.ToLocal(amount, preRate);
             var docNumber = isNew ? await _seq.NextNumberAsync(DocOf(dto.Type), ct) : string.Empty;
             string? jeNumber = null;
             var strategy = db.Database.CreateExecutionStrategy();
@@ -200,7 +209,9 @@ namespace KATASystem_1_0_Data.Services
                     if (!active) throw new ValidationException(isReceipt ? "العميل موقوف." : "المورد موقوف.");
                     if (partyAccId == null) throw new ValidationException(isReceipt ? "العميل غير مربوط بحساب. اربطه من بطاقة العميل." : "المورد غير مربوط بحساب. اربطه من بطاقة المورد.");
                     var cur = await db.Currencies.AsNoTracking().FirstOrDefaultAsync(c => c.Id == dto.CurrencyId && c.IsActive, ct) ?? throw new ValidationException("العملة غير صالحة.");
-                    var rate = cur.IsBase ? 1m : dto.ExchangeRate;
+                    var rate = cur.IsBase ? 1m : MoneyMath.RoundPrice(dto.ExchangeRate);
+                    MoneyMath.EnsureRate(rate, "سعر الصرف");
+                    var local = MoneyMath.ToLocal(amount, rate);
                     var partyAcc = await db.Accounts.AsNoTracking().FirstAsync(a => a.Id == partyAccId, ct);
                     if (partyAcc.CurrencyId != null && partyAcc.CurrencyId != cur.Id) throw new ValidationException("عملة حساب الطرف تختلف عن عملة السند.");
                     var cash = await db.Accounts.AsNoTracking().FirstOrDefaultAsync(a => a.Id == dto.CashAccountId, ct) ?? throw new ValidationException("الصندوق المختار غير موجود.");
@@ -275,7 +286,6 @@ namespace KATASystem_1_0_Data.Services
 
                     if (post)
                     {
-                        var local = MoneyMath.ToLocal(amount, rate);
                         var desc = $"{Label(dto.Type)} رقم {v.DocumentNumber} - {partyName}";
                         await PeriodGuard.EnsureOpenAsync(db, v.VoucherDate, ct);
                         var je = new JournalEntry
@@ -334,6 +344,10 @@ namespace KATASystem_1_0_Data.Services
             catch (DbUpdateConcurrencyException)
             {
                 throw new ValidationException("تغيّر هذا السند أو إحدى الفواتير من مستخدم آخر. أعد فتحه وحاول من جديد.");
+            }
+            catch (OverflowException)
+            {
+                throw new ValidationException($"القيم المدخلة تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxAmount:N0}).");
             }
         }
 
@@ -405,6 +419,10 @@ namespace KATASystem_1_0_Data.Services
             catch (DbUpdateConcurrencyException)
             {
                 throw new ValidationException("تغيّر هذا السند أو إحدى الفواتير من مستخدم آخر. أعد فتحه وحاول من جديد.");
+            }
+            catch (OverflowException)
+            {
+                throw new ValidationException($"القيم المدخلة تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxAmount:N0}).");
             }
         }
     }

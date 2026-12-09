@@ -12,7 +12,7 @@
         <Setter Property="Height" Value="40"/>
         <Setter Property="MinWidth" Value="80"/>
         <Setter Property="Padding" Value="10,0"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{DynamicResource KataInputFontSize}"/>
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
@@ -147,9 +147,9 @@
 
     <!-- COMBOBOX ITEM -->
     <Style x:Key="KataComboBoxItemStyle" TargetType="{x:Type ComboBoxItem}">
-        <Setter Property="Height" Value="34"/>
-        <Setter Property="Padding" Value="10,0"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Padding" Value="10,4"/>
+        <Setter Property="FontSize" Value="{DynamicResource KataInputFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -179,7 +179,7 @@
     <Style x:Key="KataComboBoxStyle" TargetType="{x:Type ComboBox}">
         <Setter Property="Height" Value="40"/>
         <Setter Property="MinWidth" Value="90"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{DynamicResource KataInputFontSize}"/>
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
@@ -268,7 +268,7 @@
 
     <!-- DATEPICKER TEXTBOX & CALENDAR -->
     <Style TargetType="{x:Type DatePickerTextBox}">
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{DynamicResource KataInputFontSize}"/>
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         <Setter Property="Background" Value="Transparent"/>
@@ -282,7 +282,7 @@
         <Setter Property="MinWidth" Value="30"/>
         <Setter Property="MinHeight" Value="30"/>
         <Setter Property="Margin" Value="2"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{DynamicResource KataSmallFontSize}"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
@@ -319,7 +319,7 @@
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="FontFamily" Value="Segoe UI"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{DynamicResource KataInputFontSize}"/>
         <Setter Property="Padding" Value="8"/>
         <Setter Property="FlowDirection" Value="RightToLeft"/>
     </Style>
@@ -328,7 +328,7 @@
     <Style x:Key="KataDatePickerStyle" TargetType="{x:Type DatePicker}">
         <Setter Property="Height" Value="40"/>
         <Setter Property="MinWidth" Value="110"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{DynamicResource KataInputFontSize}"/>
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>

@@ -1,6 +1,7 @@
 ﻿<Application x:Class="KATASystem_1_0.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
              xmlns:local="clr-namespace:KATASystem_1_0"
              xmlns:vm="clr-namespace:KATASystem_1_0.ViewModel"
              xmlns:vma="clr-namespace:KATASystem_1_0.ViewModel.Accounting_VM"
@@ -46,6 +47,22 @@
                 Segoe UI
             </FontFamily>
 
+            <!-- أحجام الخطوط الديناميكية (الافتراضي 14 — يتم تحديثها فورياً عبر ThemeManager.ApplyFontSize) -->
+            <sys:Double x:Key="KataBaseFontSize">14</sys:Double>
+            <sys:Double x:Key="KataButtonFontSize">13</sys:Double>
+            <sys:Double x:Key="KataInputFontSize">13</sys:Double>
+            <sys:Double x:Key="KataLabelFontSize">12.5</sys:Double>
+            <sys:Double x:Key="KataGridFontSize">12.5</sys:Double>
+            <sys:Double x:Key="KataSmallFontSize">12</sys:Double>
+            <sys:Double x:Key="KataCaptionFontSize">11</sys:Double>
+            <sys:Double x:Key="KataMicroFontSize">10.5</sys:Double>
+            <sys:Double x:Key="KataLargeButtonFontSize">14.5</sys:Double>
+            <sys:Double x:Key="KataSectionTitleFontSize">15</sys:Double>
+            <sys:Double x:Key="KataHeaderTitleFontSize">17</sys:Double>
+            <sys:Double x:Key="KataPageTitleFontSize">20</sys:Double>
+            <sys:Double x:Key="KataGridRowHeight">44</sys:Double>
+            <sys:Double x:Key="KataGridHeaderHeight">42</sys:Double>
+
             <!-- =================================================================== -->
             <!-- KATA System 1.0 - Toggle Switch Style (بديل CheckBox العصري)        -->
             <!-- =================================================================== -->
@@ -53,7 +70,7 @@
             <Style x:Key="KataToggleSwitchStyle" TargetType="{x:Type CheckBox}">
                 <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                 <Setter Property="FontFamily" Value="Segoe UI"/>
-                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="FontSize" Value="{DynamicResource KataButtonFontSize}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="VerticalAlignment" Value="Center"/>

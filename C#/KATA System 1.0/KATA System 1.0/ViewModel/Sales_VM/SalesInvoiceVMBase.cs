@@ -27,13 +27,13 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         [ObservableProperty] private decimal _discount;
         [ObservableProperty] private decimal _tax;
 
-        public decimal LineTotal => MoneyMath.RoundAmount(OrderedQuantity * UnitPrice - Discount + Tax);
+        public decimal LineTotal => MoneyMath.TryLineTotal(OrderedQuantity, UnitPrice, Discount, Tax, out var total) ? total : 0m;
 
         public event Action? Changed;
 
         private bool _suppress;
 
-        private void AutoTax() => Tax = MoneyMath.RoundAmount((OrderedQuantity * UnitPrice - Discount) * TaxRate / 100m);
+        private void AutoTax() => Tax = MoneyMath.TryAutoTax(OrderedQuantity, UnitPrice, Discount, TaxRate, out var tax) ? tax : 0m;
         private void Touch() { OnPropertyChanged(nameof(LineTotal)); Changed?.Invoke(); }
 
         partial void OnOrderedQuantityChanged(decimal value) { if (_suppress) return; AutoTax(); Touch(); }
@@ -67,6 +67,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         private byte[]? _rowVersion;
         private DocumentStatus _status = DocumentStatus.Draft;
         private bool _loading;
+        private bool _overflowWarned;
 
         protected SalesInvoiceVMBase(ISalesService svc, IMessageService msg, SalesInvoiceType type)
         {
@@ -157,7 +158,17 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         [ObservableProperty] private decimal _remainingAmount;
 
         partial void OnIsAllItemsSelectedChanged(bool value) { foreach (var r in InvoiceItems) r.IsSelected = value; }
-        partial void OnPaidAmountChanged(decimal value) => RemainingAmount = Math.Max(0, GrandTotal - value);
+        partial void OnPaidAmountChanged(decimal value)
+        {
+            if (!MoneyMath.IsValidAmount(value) || !MoneyMath.TrySubtractAmount(GrandTotal, value, out var rem))
+            {
+                RemainingAmount = 0m;
+                NotifyOverflowIfNeeded();
+                return;
+            }
+            RemainingAmount = Math.Max(0m, rem);
+        }
+        partial void OnExchangeRateChanged(decimal value) { if (!_loading) RecalcTotals(); }
         partial void OnSelectedPaymentMethodChanged(string value) => RecalcTotals();
         partial void OnSelectedCurrencyChanged(CurrencyOption? value)
         {
@@ -174,19 +185,64 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         private void Fail(Exception ex)
         {
             if (ex is ValidationException) _msg.Show(ex.Message, "تحقق من البيانات", MessageType.Warning);
+            else if (ex is OverflowException || ex.GetBaseException() is OverflowException)
+                _msg.Show("القيم المدخلة تتجاوز الحد الأقصى المسموح به للكمية أو السعر أو الإجمالي. يرجى إدخال قيم صحيحة.", "تحقق من البيانات", MessageType.Warning);
             else _msg.Show("حدث خطأ غير متوقع.", ScreenTitle, MessageType.Error, details: ex.GetBaseException().Message);
+        }
+
+        private void NotifyOverflowIfNeeded()
+        {
+            if (_loading || _overflowWarned) return;
+            _overflowWarned = true;
+            _msg.Show("القيم المدخلة تتجاوز الحد الأقصى المسموح به للكمية أو السعر أو الإجمالي. يرجى إدخال قيم صحيحة.", "تحقق من البيانات", MessageType.Warning);
         }
 
         private bool FullyPaidMethod => PurchaseLabels.ParsePayment(SelectedPaymentMethod) is PaymentMethod.Cash or PaymentMethod.Transfer;
 
         private void RecalcTotals()
         {
-            SubtotalBeforeDiscount = MoneyMath.RoundAmount(InvoiceItems.Sum(r => MoneyMath.RoundAmount(r.OrderedQuantity * r.UnitPrice)));
-            TotalDiscount = MoneyMath.RoundAmount(InvoiceItems.Sum(r => r.Discount));
-            TotalTax = MoneyMath.RoundAmount(InvoiceItems.Sum(r => r.Tax));
-            GrandTotal = MoneyMath.RoundAmount(InvoiceItems.Sum(r => r.LineTotal));
+            decimal sub = 0m, disc = 0m, tax = 0m, grand = 0m;
+            bool overflow = !MoneyMath.IsValidRate(ExchangeRate);
+            if (!overflow)
+            {
+                foreach (var r in InvoiceItems)
+                {
+                    if (!MoneyMath.IsValidQuantity(r.OrderedQuantity) || !MoneyMath.IsValidPrice(r.UnitPrice) ||
+                        !MoneyMath.IsValidAmount(r.Discount) || !MoneyMath.IsValidAmount(r.Tax) ||
+                        !MoneyMath.TryMultiplyAmount(r.OrderedQuantity, r.UnitPrice, out var gross) ||
+                        !MoneyMath.TryLineTotal(r.OrderedQuantity, r.UnitPrice, r.Discount, r.Tax, out var lineTotal) ||
+                        !MoneyMath.TryAddAmount(sub, gross, out sub) ||
+                        !MoneyMath.TryAddAmount(disc, r.Discount, out disc) ||
+                        !MoneyMath.TryAddAmount(tax, r.Tax, out tax) ||
+                        !MoneyMath.TryAddAmount(grand, lineTotal, out grand))
+                    {
+                        overflow = true;
+                        break;
+                    }
+                }
+            }
+            if (!overflow && SelectedCurrency?.IsBase != true && ExchangeRate > 0 && !MoneyMath.TryToLocal(grand, ExchangeRate, out _))
+                overflow = true;
+
+            if (overflow)
+            {
+                SubtotalBeforeDiscount = 0m;
+                TotalDiscount = 0m;
+                TotalTax = 0m;
+                GrandTotal = 0m;
+                if (FullyPaidMethod && !_loading) PaidAmount = 0m;
+                RemainingAmount = 0m;
+                NotifyOverflowIfNeeded();
+                return;
+            }
+
+            _overflowWarned = false;
+            SubtotalBeforeDiscount = sub;
+            TotalDiscount = disc;
+            TotalTax = tax;
+            GrandTotal = grand;
             if (FullyPaidMethod && !_loading) PaidAmount = GrandTotal;
-            RemainingAmount = Math.Max(0, GrandTotal - PaidAmount);
+            RemainingAmount = MoneyMath.TrySubtractAmount(GrandTotal, PaidAmount, out var rem) ? Math.Max(0m, rem) : 0m;
         }
 
         /// <summary>تسجيل LiveData واحد فقط (في الأساس). الفئات المشتقة تتجاوز هذه الدالة بدل التسجيل مرة ثانية (التسجيل المزدوج يرمي استثناء).</summary>
@@ -234,6 +290,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             try
             {
                 _loading = true;
+                _overflowWarned = false;
                 _currentId = 0; _rowVersion = null; _status = DocumentStatus.Draft;
                 InvoiceItems.Clear();
                 Notes = string.Empty; InvoiceDate = DateTime.Today;
@@ -253,6 +310,7 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         private void LoadInvoice(SalesInvoice inv)
         {
             _loading = true;
+            _overflowWarned = false;
             _currentId = inv.Id; _rowVersion = inv.RowVersion; _status = inv.Status;
             InvoiceNumber = inv.DocumentNumber;
             Notes = inv.Description ?? string.Empty;
@@ -295,7 +353,16 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
         protected void AddLine(Item item, ItemUnit unit, decimal qty)
         {
             var existing = InvoiceItems.FirstOrDefault(r => r.ItemUnitId == unit.Id);
-            if (existing != null) { existing.OrderedQuantity += qty; return; }
+            if (existing != null)
+            {
+                if (!MoneyMath.TryAddQuantity(existing.OrderedQuantity, qty, out var nextQty))
+                {
+                    NotifyOverflowIfNeeded();
+                    return;
+                }
+                existing.OrderedQuantity = nextQty;
+                return;
+            }
             var price = unit.RetailPrice > 0 ? unit.RetailPrice : unit.WholesalePrice;
             var row = new SalesLineRow
             {
@@ -330,6 +397,11 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             if (!GuardEditable()) return;
             if (PickedItem == null || PickedUnit == null) { _msg.Show("اختر الصنف والوحدة أولاً.", ScreenTitle, MessageType.Warning); return; }
             if (PickedQuantity <= 0) { _msg.Show("الكمية يجب أن تكون أكبر من صفر.", ScreenTitle, MessageType.Warning); return; }
+            if (!MoneyMath.IsValidQuantity(PickedQuantity))
+            {
+                _msg.Show($"قيمة الكمية تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxQuantity:N0}).", "تحقق من البيانات", MessageType.Warning);
+                return;
+            }
             AddLine(PickedItem, PickedUnit, PickedQuantity);
             PickedQuantity = 1;
         }
@@ -489,13 +561,13 @@ namespace KATASystem_1_0.ViewModel.Sales_VM
             if (_status == DocumentStatus.Posted)
             {
                 // الفاتورة مرحّلة بالفعل داخل رصيد العميل: الرصيد السابق = الرصيد الحالي - المتبقي من هذه الفاتورة
-                var prev = MoneyMath.RoundAmount(ledgerBalance - RemainingAmount);
+                var prev = MoneyMath.TrySubtractAmount(ledgerBalance, RemainingAmount, out var p) ? p : 0m;
                 return (prev, MoneyMath.RoundAmount(ledgerBalance));
             }
             else
             {
                 // مسودة لم تُرحّل بعد: الرصيد السابق = الرصيد الحالي، والصافي بعد الترحيل = السابق + المتبقي
-                var net = MoneyMath.RoundAmount(ledgerBalance + RemainingAmount);
+                var net = MoneyMath.TryAddAmount(ledgerBalance, RemainingAmount, out var n) ? n : 0m;
                 return (MoneyMath.RoundAmount(ledgerBalance), net);
             }
         }

@@ -340,6 +340,8 @@ namespace KATASystem_1_0_Data.Services
             if (code.Length > 30) throw new ValidationException("رقم الصنف لا يزيد عن 30 خانة.");
             if (name.Length == 0) throw new ValidationException("اسم الصنف مطلوب.");
             if (input.MinQuantity < 0 || input.MaxQuantity < 0) throw new ValidationException("حدود الكمية لا تكون سالبة.");
+            MoneyMath.EnsureStockQuantity(input.MinQuantity, "الحد الأدنى للكمية");
+            MoneyMath.EnsureStockQuantity(input.MaxQuantity, "الحد الأعلى للكمية");
             if (input.MaxQuantity > 0 && input.MinQuantity > input.MaxQuantity) throw new ValidationException("الحد الأدنى أكبر من الحد الأعلى.");
             if (input.DefaultTaxRate < 0 || input.DefaultTaxRate > 100) throw new ValidationException("نسبة الضريبة بين 0 و 100.");
             if (input.ExpiryDate != null && input.ProductionDate != null && input.ProductionDate > input.ExpiryDate)
@@ -353,6 +355,13 @@ namespace KATASystem_1_0_Data.Services
             if (inUnits.Any(u => u.ConversionFactor <= 0)) throw new ValidationException("معامل التحويل يجب أن يكون أكبر من صفر.");
             if (inUnits.First(u => u.IsDefault).ConversionFactor != 1m) throw new ValidationException("معامل تحويل الوحدة الافتراضية (الأساسية) يجب أن يساوي 1.");
             if (inUnits.Any(u => u.PurchasePrice < 0 || u.WholesalePrice < 0 || u.RetailPrice < 0)) throw new ValidationException("الأسعار لا تكون سالبة.");
+            foreach (var u in inUnits)
+            {
+                MoneyMath.EnsureRate(u.ConversionFactor, "معامل التحويل");
+                MoneyMath.EnsurePrice(u.PurchasePrice, "سعر الشراء");
+                MoneyMath.EnsurePrice(u.WholesalePrice, "سعر الجملة");
+                MoneyMath.EnsurePrice(u.RetailPrice, "سعر التجزئة");
+            }
             var barcodes = inUnits.SelectMany(u => u.Barcodes).ToList();
             if (barcodes.Any(b => string.IsNullOrWhiteSpace(b.Barcode))) throw new ValidationException("أدخل رقم الباركود لكل سطر.");
             if (barcodes.Select(b => b.Barcode.Trim()).Distinct().Count() != barcodes.Count) throw new ValidationException("تكرر نفس الباركود داخل الصنف.");
@@ -417,8 +426,8 @@ namespace KATASystem_1_0_Data.Services
                 entity.CategoryId = input.CategoryId;
                 entity.IsActive = input.IsActive;
                 entity.Description = input.Description;
-                entity.MinQuantity = input.MinQuantity;
-                entity.MaxQuantity = input.MaxQuantity;
+                entity.MinQuantity = MoneyMath.RoundPrice(input.MinQuantity);
+                entity.MaxQuantity = MoneyMath.RoundPrice(input.MaxQuantity);
                 entity.DefaultWarehouseId = input.DefaultWarehouseId;
                 entity.DefaultTaxRate = input.DefaultTaxRate;
                 entity.Notes = input.Notes;
@@ -455,7 +464,7 @@ namespace KATASystem_1_0_Data.Services
                     if (u.Id == 0) { row = new ItemUnit { Item = entity }; db.ItemUnits.Add(row); }
                     else row = entity.Units.First(x => x.Id == u.Id);
                     row.UnitId = u.UnitId;
-                    row.ConversionFactor = u.ConversionFactor;
+                    row.ConversionFactor = MoneyMath.RoundPrice(u.ConversionFactor);
                     row.IsDefault = u.IsDefault;
                     row.IsSaleUnit = u.IsSaleUnit;
                     row.IsPurchaseUnit = u.IsPurchaseUnit;

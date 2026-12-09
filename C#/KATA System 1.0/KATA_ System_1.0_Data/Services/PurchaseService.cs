@@ -152,14 +152,21 @@ namespace KATASystem_1_0_Data.Services
             if (dto.WarehouseId <= 0) throw new ValidationException("اختر المستودع.");
             if (dto.CurrencyId <= 0) throw new ValidationException("اختر العملة.");
             if (dto.ExchangeRate <= 0) throw new ValidationException("سعر الصرف يجب أن يكون أكبر من صفر.");
+            MoneyMath.EnsureRate(dto.ExchangeRate, "سعر الصرف");
             if (dto.Lines.Count == 0) throw new ValidationException("أضف صنفاً واحداً على الأقل.");
             if (dto.PaidAmount < 0) throw new ValidationException("المبلغ المدفوع لا يكون سالباً.");
+            MoneyMath.EnsureAmount(dto.PaidAmount, "المبلغ المدفوع");
             foreach (var l in dto.Lines)
             {
                 if (l.Quantity <= 0) throw new ValidationException("كمية كل صنف يجب أن تكون أكبر من صفر.");
+                MoneyMath.EnsureQuantity(l.Quantity, "كمية الصنف");
                 if (l.UnitPrice < 0) throw new ValidationException("سعر الوحدة لا يكون سالباً.");
+                MoneyMath.EnsurePrice(l.UnitPrice, "سعر الوحدة");
                 if (l.Discount < 0 || l.Tax < 0) throw new ValidationException("الخصم والضريبة لا يكونان سالبين.");
-                if (l.Discount > MoneyMath.RoundAmount(l.Quantity * l.UnitPrice)) throw new ValidationException("خصم السطر أكبر من قيمته.");
+                MoneyMath.EnsureAmount(l.Discount, "خصم السطر");
+                MoneyMath.EnsureAmount(l.Tax, "ضريبة السطر");
+                var grossCheck = MoneyMath.SafeMultiplyAmount(l.Quantity, l.UnitPrice, "قيمة السطر");
+                if (MoneyMath.RoundAmount(l.Discount) > grossCheck) throw new ValidationException("خصم السطر أكبر من قيمته.");
             }
 
             await using var db = await _factory.CreateDbContextAsync(ct);
@@ -174,6 +181,7 @@ namespace KATASystem_1_0_Data.Services
                 ?? throw new ValidationException("العملة غير موجودة.");
             if (!cur.IsActive) throw new ValidationException("العملة موقوفة.");
             var rate = cur.IsBase ? 1m : dto.ExchangeRate;
+            MoneyMath.EnsureRate(rate, "سعر الصرف");
 
             var itemIds = dto.Lines.Select(l => l.ItemId).Distinct().ToList();
             var items = await db.Items.AsNoTracking().Where(i => itemIds.Contains(i.Id)).ToDictionaryAsync(i => i.Id, ct);
@@ -189,26 +197,43 @@ namespace KATASystem_1_0_Data.Services
 
             // ---- حساب المبالغ في الخدمة (لا نثق بأرقام الشاشة) ----
             decimal subTotal = 0, totalDisc = 0, totalTax = 0, net = 0;
-            var calc = new List<(PurchaseLineDto dto, ItemUnit unit, decimal baseQty, decimal lineNet, decimal unitCost)>();
+            var calc = new List<(PurchaseLineDto dto, ItemUnit unit, decimal qty, decimal unitPrice, decimal discount, decimal tax, decimal baseQty, decimal lineNet, decimal unitCost)>();
             foreach (var l in dto.Lines)
             {
                 var u = units[l.ItemUnitId];
-                var gross = MoneyMath.RoundAmount(l.Quantity * l.UnitPrice);
-                var lineTotal = MoneyMath.RoundAmount(gross - l.Discount + l.Tax);
-                var baseQty = l.Quantity * u.ConversionFactor;
+                var qty = MoneyMath.RoundPrice(l.Quantity);
+                var unitPrice = MoneyMath.RoundPrice(l.UnitPrice);
+                var disc = MoneyMath.RoundAmount(l.Discount);
+                var tax = MoneyMath.RoundAmount(l.Tax);
+                var gross = MoneyMath.SafeMultiplyAmount(qty, unitPrice, "قيمة السطر");
+                if (disc > gross) throw new ValidationException("خصم السطر أكبر من قيمته.");
+                var netBeforeTax = MoneyMath.SafeSubtractAmount(gross, disc, "صافي السطر");
+                var lineTotal = MoneyMath.SafeAddAmount(netBeforeTax, tax, "إجمالي السطر");
+                var baseQty = MoneyMath.SafeBaseQuantity(qty, u.ConversionFactor, "الكمية الأساسية");
                 if (baseQty <= 0) throw new ValidationException("معامل تحويل الوحدة غير صالح.");
                 // تكلفة الوحدة الأساسية بالعملة الأساسية = (قيمة السطر بعد الخصم، بدون ضريبة المدخلات) × سعر الصرف ÷ الكمية الأساسية
-                var unitCost = MoneyMath.RoundPrice((gross - l.Discount) * rate / baseQty);
-                subTotal += gross; totalDisc += l.Discount; totalTax += l.Tax; net += lineTotal;
-                calc.Add((l, u, baseQty, lineTotal, unitCost));
+                var localNetLine = MoneyMath.SafeMultiplyRaw(netBeforeTax, rate, "قيمة السطر بالعملة الأساسية");
+                var unitCost = MoneyMath.SafeDividePrice(localNetLine, baseQty, "تكلفة الوحدة");
+                if (unitPrice > 0) MoneyMath.SafeMultiplyPrice(unitPrice, rate, "آخر سعر شراء");
+                subTotal = MoneyMath.SafeAddAmount(subTotal, gross, "إجمالي الفاتورة قبل الخصم");
+                totalDisc = MoneyMath.SafeAddAmount(totalDisc, disc, "إجمالي الخصم");
+                totalTax = MoneyMath.SafeAddAmount(totalTax, tax, "إجمالي الضريبة");
+                net = MoneyMath.SafeAddAmount(net, lineTotal, "صافي الفاتورة");
+                calc.Add((l, u, qty, unitPrice, disc, tax, baseQty, lineTotal, unitCost));
             }
-            subTotal = MoneyMath.RoundAmount(subTotal); totalDisc = MoneyMath.RoundAmount(totalDisc);
-            totalTax = MoneyMath.RoundAmount(totalTax); net = MoneyMath.RoundAmount(net);
 
             // الدفع: نقدي وتحويل = دفع كامل؛ آجل = المبلغ المكتوب
             var paid = dto.PaymentMethod is PaymentMethod.Cash or PaymentMethod.Transfer ? net : MoneyMath.RoundAmount(dto.PaidAmount);
+            MoneyMath.EnsureAmount(paid, "المبلغ المدفوع");
             if (paid > net) throw new ValidationException("المبلغ المدفوع أكبر من إجمالي الفاتورة.");
-            var remaining = MoneyMath.RoundAmount(net - paid);
+            var remaining = MoneyMath.SafeSubtractAmount(net, paid, "المبلغ المتبقي");
+
+            // التحقق من التحويل للعملة الأساسية قبل حجز رقم المستند أو البدء بالمعاملة
+            var localNet = MoneyMath.ToLocal(net, rate);
+            var localTax = MoneyMath.ToLocal(totalTax, rate);
+            var localPaid = MoneyMath.ToLocal(paid, rate);
+            var localRemain = MoneyMath.SafeSubtractAmount(localNet, localPaid, "المبلغ المتبقي بالعملة الأساسية");
+            var localInventory = MoneyMath.SafeSubtractAmount(localNet, localTax, "قيمة المخزون بالعملة الأساسية");
             Account? cashBox = null;
             if (paid > 0)
             {
@@ -292,9 +317,9 @@ namespace KATASystem_1_0_Data.Services
                         inv.Lines.Add(new PurchaseInvoiceLine
                         {
                             ItemId = c.dto.ItemId, ItemUnitId = c.dto.ItemUnitId,
-                            Quantity = c.dto.Quantity, ReceivedQuantity = c.dto.Quantity,
+                            Quantity = c.qty, ReceivedQuantity = c.qty,
                             ConversionFactor = c.unit.ConversionFactor, BaseQuantity = c.baseQty,
-                            UnitPrice = c.dto.UnitPrice, DiscountAmount = c.dto.Discount, TaxAmount = c.dto.Tax,
+                            UnitPrice = c.unitPrice, DiscountAmount = c.discount, TaxAmount = c.tax,
                             LineTotal = c.lineNet, UnitCost = c.unitCost
                         });
                     }
@@ -305,8 +330,15 @@ namespace KATASystem_1_0_Data.Services
                         // 1) حركات المخزون والأرصدة (بالوحدة الأساسية)
                         foreach (var g in inv.Lines.GroupBy(l => l.ItemId))
                         {
-                            var qty = g.Sum(l => l.BaseQuantity);
-                            await StockCosting.ApplyInAsync(db, g.Key, inv.WarehouseId, qty, g.Sum(l => l.BaseQuantity * l.UnitCost), ct);
+                            decimal qty = 0m, val = 0m;
+                            foreach (var l in g)
+                            {
+                                qty = MoneyMath.SafeAddStockQuantity(qty, l.BaseQuantity, "إجمالي الكمية الواردة");
+                                var lineVal = MoneyMath.SafeMultiplyRaw(l.BaseQuantity, l.UnitCost, "قيمة المخزون الوارد");
+                                try { val += lineVal; }
+                                catch (OverflowException) { throw new ValidationException($"قيمة المخزون الوارد تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxAmount:N0})."); }
+                            }
+                            await StockCosting.ApplyInAsync(db, g.Key, inv.WarehouseId, qty, val, ct);
                         }
                         foreach (var l in inv.Lines)
                         {
@@ -317,15 +349,10 @@ namespace KATASystem_1_0_Data.Services
                                 DocumentId = inv.Id, DocumentNumber = inv.DocumentNumber, MovementDate = inv.DocumentDate
                             });
                             var iu = await db.ItemUnits.FirstAsync(u => u.Id == l.ItemUnitId, ct);
-                            if (l.UnitPrice > 0) iu.LastPurchasePrice = MoneyMath.RoundPrice(l.UnitPrice * rate);
+                            if (l.UnitPrice > 0) iu.LastPurchasePrice = MoneyMath.SafeMultiplyPrice(l.UnitPrice, rate, "آخر سعر شراء");
                         }
 
                         // 2) القيد المحاسبي: من ح/ المخزون (بعد الخصم) + ضريبة المدخلات ... إلى ح/ المورد (المتبقي) + الصندوق (المدفوع)
-                        var localNet = MoneyMath.ToLocal(net, rate);
-                        var localTax = MoneyMath.ToLocal(totalTax, rate);
-                        var localPaid = MoneyMath.ToLocal(paid, rate);
-                        var localRemain = localNet - localPaid;
-                        var localInventory = localNet - localTax;     // يُشتق ليتوازن القيد تماماً رغم التقريب
                         await PeriodGuard.EnsureOpenAsync(db, inv.DocumentDate, ct);
                         var je = new JournalEntry
                         {
@@ -368,6 +395,10 @@ namespace KATASystem_1_0_Data.Services
             catch (DbUpdateConcurrencyException)
             {
                 throw new ValidationException("تغيّرت هذه الفاتورة أو رصيد المخزون من مستخدم آخر. أعد فتحها وحاول من جديد.");
+            }
+            catch (OverflowException)
+            {
+                throw new ValidationException($"القيم المدخلة تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxAmount:N0}).");
             }
         }
     }

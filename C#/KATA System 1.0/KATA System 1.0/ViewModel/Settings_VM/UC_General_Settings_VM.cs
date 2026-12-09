@@ -46,6 +46,9 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
         private readonly ISettingsService _settings;
         private readonly IMessageService _msg;
         private CompanySetting _company = new();
+        private int _savedFontSize = ThemeManager.DefaultFontSize;
+        private bool _savedCompactSidebar;
+        private bool _suppressCompactSidebarPreview;
 
         public UC_General_Settings_VM(ISettingsService settings, IMessageService msg)
         {
@@ -124,8 +127,19 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
         [ObservableProperty] private bool _notifyBackupFailure;
 
         // ===== المظهر =====
-        [ObservableProperty] private int _selectedFontSize = 14;
+        [ObservableProperty] private int _selectedFontSize = ThemeManager.DefaultFontSize;
         [ObservableProperty] private bool _compactSidebar;
+
+        partial void OnSelectedFontSizeChanged(int value)
+        {
+            ThemeManager.ApplyFontSize(value);
+        }
+
+        partial void OnCompactSidebarChanged(bool value)
+        {
+            if (_suppressCompactSidebarPreview) return;
+            ThemeManager.ApplyCompactSidebar(value);
+        }
 
         [ObservableProperty] private int _selectedTabIndex;
         [ObservableProperty] private bool _isBusy;
@@ -196,9 +210,25 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
                 NotifyBackupFailure = B(g, GeneralSettingKeys.NotifyBackupFailure, true);
                 IncludeFiscalYear = B(g, GeneralSettingKeys.IncludeFiscalYear, false);
                 ResetNumberingYearly = B(g, GeneralSettingKeys.ResetNumberingYearly, false);
-                CompactSidebar = B(g, GeneralSettingKeys.CompactSidebar, false);
-                SelectedFontSize = g.TryGetValue(GeneralSettingKeys.FontSize, out var fs) && int.TryParse(fs, out var f) ? f : 14;
-                if (!FontSizes.Contains(SelectedFontSize)) FontSizes.Add(SelectedFontSize);
+
+                _savedCompactSidebar = B(g, GeneralSettingKeys.CompactSidebar, false);
+                _savedFontSize = g.TryGetValue(GeneralSettingKeys.FontSize, out var fs) && int.TryParse(fs, out var f)
+                    ? ThemeManager.ClampFontSize(f)
+                    : ThemeManager.DefaultFontSize;
+                if (!FontSizes.Contains(_savedFontSize)) FontSizes.Add(_savedFontSize);
+
+                _suppressCompactSidebarPreview = true;
+                try
+                {
+                    CompactSidebar = _savedCompactSidebar;
+                }
+                finally
+                {
+                    _suppressCompactSidebarPreview = false;
+                }
+
+                SelectedFontSize = _savedFontSize;
+                ThemeManager.ApplyFontSize(_savedFontSize);
 
                 NumberingRules.Clear();
                 foreach (var s in await _settings.GetSequencesAsync())
@@ -243,6 +273,8 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
                     Padding = r.DigitsCount, LastNumber = r.StartNumber - 1
                 }).ToList();
 
+                int fontSizeToSave = ThemeManager.ClampFontSize(SelectedFontSize);
+
                 await _settings.SaveCompanyAsync(_company);
                 await _settings.SaveSequencesAsync(rules);
                 await _settings.SaveGroupAsync(GeneralSettingKeys.Group, new Dictionary<string, string>
@@ -258,9 +290,15 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
                     [GeneralSettingKeys.NotifyBackupFailure] = NotifyBackupFailure.ToString(),
                     [GeneralSettingKeys.IncludeFiscalYear] = IncludeFiscalYear.ToString(),
                     [GeneralSettingKeys.ResetNumberingYearly] = ResetNumberingYearly.ToString(),
-                    [GeneralSettingKeys.FontSize] = SelectedFontSize.ToString(),
+                    [GeneralSettingKeys.FontSize] = fontSizeToSave.ToString(),
                     [GeneralSettingKeys.CompactSidebar] = CompactSidebar.ToString(),
                 });
+
+                _savedFontSize = fontSizeToSave;
+                _savedCompactSidebar = CompactSidebar;
+                ThemeManager.ApplyFontSize(fontSizeToSave);
+                ThemeManager.ApplyCompactSidebar(CompactSidebar);
+
                 _msg.Show("تم حفظ الإعدادات بنجاح.", "الإعدادات العامة", MessageType.Success);
                 await LoadAsync();
             }
@@ -281,6 +319,8 @@ namespace KATASystem_1_0.ViewModel.Settings_VM
                 "إعادة تعيين", MessageType.Question, MessageBoxButtons.YesNo);
             if (r != DialogResult.Yes) return;
             ThemeManager.ApplyTheme(_company.IsDarkMode);
+            ThemeManager.ApplyFontSize(_savedFontSize);
+            ThemeManager.ApplyCompactSidebar(_savedCompactSidebar);
             await LoadAsync();
         }
 

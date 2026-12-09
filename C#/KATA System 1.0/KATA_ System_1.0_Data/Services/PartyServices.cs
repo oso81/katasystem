@@ -178,6 +178,7 @@ namespace KATASystem_1_0_Data.Services
             if (mobile.Length > 30) throw new ValidationException("رقم الجوال لا يزيد عن 30 خانة.");
             if (address.Length > 300) throw new ValidationException("العنوان لا يزيد عن 300 خانة.");
             if (input.CreditLimit < 0) throw new ValidationException("الحد الأعلى للمديونية لا يكون سالباً.");
+            MoneyMath.EnsureAmount(input.CreditLimit, "الحد الأعلى للمديونية");
 
             await using var db = await _factory.CreateDbContextAsync(ct);
             var strategy = db.Database.CreateExecutionStrategy();
@@ -227,7 +228,7 @@ namespace KATASystem_1_0_Data.Services
                 entity.Mobile = mobile;
                 entity.Address = address;
                 entity.Notes = notes;
-                entity.CreditLimit = input.CreditLimit;
+                entity.CreditLimit = MoneyMath.RoundAmount(input.CreditLimit);
                 entity.IsActive = input.IsActive;
                 entity.AccountId = accountId;
                 await db.SaveChangesAsync(ct);
@@ -315,6 +316,7 @@ namespace KATASystem_1_0_Data.Services
             if (mobile.Length > 30) throw new ValidationException("رقم الجوال لا يزيد عن 30 خانة.");
             if (address.Length > 300) throw new ValidationException("العنوان لا يزيد عن 300 خانة.");
             if (input.CreditLimit < 0) throw new ValidationException("الحد الائتماني لا يكون سالباً.");
+            MoneyMath.EnsureAmount(input.CreditLimit, "الحد الائتماني");
 
             await using var db = await _factory.CreateDbContextAsync(ct);
             var strategy = db.Database.CreateExecutionStrategy();
@@ -363,7 +365,7 @@ namespace KATASystem_1_0_Data.Services
                 entity.Mobile = mobile;
                 entity.Address = address;
                 entity.Notes = notes;
-                entity.CreditLimit = input.CreditLimit;
+                entity.CreditLimit = MoneyMath.RoundAmount(input.CreditLimit);
                 entity.IsActive = input.IsActive;
                 entity.AccountId = accountId;
                 await db.SaveChangesAsync(ct);

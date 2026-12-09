@@ -116,8 +116,11 @@ namespace KATASystem_1_0_Data.Services
                 if (l.Debit < 0 || l.Credit < 0) throw new ValidationException($"السطر {n}: لا تدخل مبلغاً سالباً.");
                 if (l.Debit > 0 && l.Credit > 0) throw new ValidationException($"السطر {n}: ضع المبلغ في المدين أو الدائن وليس الاثنين.");
                 if (l.Debit == 0 && l.Credit == 0) throw new ValidationException($"السطر {n}: أدخل مبلغاً.");
-                var rate = c.IsBase ? 1m : l.ExchangeRate;
+                MoneyMath.EnsureAmount(l.Debit, $"السطر {n} - المدين");
+                MoneyMath.EnsureAmount(l.Credit, $"السطر {n} - الدائن");
+                var rate = c.IsBase ? 1m : MoneyMath.RoundPrice(l.ExchangeRate);
                 if (rate <= 0) throw new ValidationException($"السطر {n}: سعر الصرف يجب أن يكون أكبر من صفر.");
+                MoneyMath.EnsureRate(rate, $"السطر {n} - سعر الصرف");
                 var d = MoneyMath.RoundAmount(l.Debit); var cr = MoneyMath.RoundAmount(l.Credit);
                 var ld = c.IsBase ? d : MoneyMath.ToLocal(d, rate); var lc = c.IsBase ? cr : MoneyMath.ToLocal(cr, rate);
                 var ldesc = (l.Description ?? string.Empty).Trim();
@@ -131,7 +134,12 @@ namespace KATASystem_1_0_Data.Services
             if (custIds.Count > 0 && await db.Customers.CountAsync(c => custIds.Contains(c.Id), ct) != custIds.Count) throw new ValidationException("رقم عميل غير موجود في أحد الأسطر.");
             var supIds = built.Where(x => x.SupplierId != null).Select(x => x.SupplierId!.Value).Distinct().ToList();
             if (supIds.Count > 0 && await db.Suppliers.CountAsync(c => supIds.Contains(c.Id), ct) != supIds.Count) throw new ValidationException("رقم مورد غير موجود في أحد الأسطر.");
-            var td = built.Sum(x => x.DebitLocal); var tc = built.Sum(x => x.CreditLocal);
+            decimal td = 0m, tc = 0m;
+            foreach (var x in built)
+            {
+                td = MoneyMath.SafeAddAmount(td, x.DebitLocal, "إجمالي المدين");
+                tc = MoneyMath.SafeAddAmount(tc, x.CreditLocal, "إجمالي الدائن");
+            }
             if (td != tc) throw new ValidationException($"القيد غير متوازن: المدين {td:N3} والدائن {tc:N3}، الفرق {Math.Abs(td - tc):N3}.");
             if (td == 0) throw new ValidationException("مجموع القيد صفر.");
             var strategy = db.Database.CreateExecutionStrategy();
@@ -172,6 +180,7 @@ namespace KATASystem_1_0_Data.Services
                 });
             }
             catch (DbUpdateConcurrencyException) { throw new ValidationException("تغيّر القيد من مستخدم آخر. أعد فتحه."); }
+            catch (OverflowException) { throw new ValidationException($"القيم المدخلة تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxAmount:N0})."); }
         }
 
         public async Task DeleteDraftAsync(int id, CancellationToken ct = default)

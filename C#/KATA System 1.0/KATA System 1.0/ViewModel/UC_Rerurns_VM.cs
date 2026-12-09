@@ -27,6 +27,8 @@ namespace KATASystem_1_0.ViewModel
         [ObservableProperty] private decimal _tax;
         [ObservableProperty] private decimal _lineTotal;
 
+        public bool HasOverflow { get; private set; }
+
         public event Action? Changed;
 
         private bool _suppress;
@@ -35,9 +37,19 @@ namespace KATASystem_1_0.ViewModel
 
         private void Recalc()
         {
-            Discount = MoneyMath.RoundAmount(DiscountPerUnit * ReturnQuantity);
-            Tax = MoneyMath.RoundAmount(TaxPerUnit * ReturnQuantity);
-            LineTotal = MoneyMath.RoundAmount(ReturnQuantity * UnitPrice - Discount + Tax);
+            if (!MoneyMath.IsValidQuantity(ReturnQuantity) ||
+                !MoneyMath.TryMultiplyAmount(DiscountPerUnit, ReturnQuantity, out var disc) ||
+                !MoneyMath.TryMultiplyAmount(TaxPerUnit, ReturnQuantity, out var tax) ||
+                !MoneyMath.TryLineTotal(ReturnQuantity, UnitPrice, disc, tax, out var total))
+            {
+                HasOverflow = true;
+                Discount = 0m; Tax = 0m; LineTotal = 0m;
+                return;
+            }
+            HasOverflow = false;
+            Discount = disc;
+            Tax = tax;
+            LineTotal = total;
         }
 
         /// <summary>يضبط القيم المحفوظة كما هي (عند فتح مرتجع محفوظ)</summary>
@@ -46,6 +58,7 @@ namespace KATASystem_1_0.ViewModel
             _suppress = true;
             try { ReturnQuantity = qty; }
             finally { _suppress = false; }
+            HasOverflow = false;
             Discount = discount; Tax = tax; LineTotal = total;
         }
     }
@@ -61,6 +74,7 @@ namespace KATASystem_1_0.ViewModel
         private byte[]? _rowVersion;
         private DocumentStatus _status = DocumentStatus.Draft;
         private bool _loading;
+        private bool _overflowWarned;
         private ReturnableInvoice? _source;
 
         public UC_Rerurns_VM(IPurchaseReturnService svc, IPurchaseService lookupSvc, IMessageService msg)
@@ -134,7 +148,16 @@ namespace KATASystem_1_0.ViewModel
         [ObservableProperty] private decimal _refundedAmount;
         [ObservableProperty] private decimal _balanceReduction;
 
-        partial void OnRefundedAmountChanged(decimal value) => BalanceReduction = Math.Max(0, GrandTotal - value);
+        partial void OnRefundedAmountChanged(decimal value)
+        {
+            if (!MoneyMath.IsValidAmount(value) || !MoneyMath.TrySubtractAmount(GrandTotal, value, out var rem))
+            {
+                BalanceReduction = 0m;
+                NotifyOverflowIfNeeded();
+                return;
+            }
+            BalanceReduction = Math.Max(0m, rem);
+        }
         partial void OnSelectedPaymentMethodChanged(string value) => RecalcTotals();
         partial void OnSelectedSupplierChanged(Supplier? value) { if (!_loading) _ = OnSupplierPickedAsync(value); }
         partial void OnSelectedPurchaseInvoiceChanged(ReturnInvoiceOption? value) { if (!_loading) _ = OnInvoicePickedAsync(value); }
@@ -211,17 +234,55 @@ namespace KATASystem_1_0.ViewModel
         private void Fail(Exception ex)
         {
             if (ex is ValidationException) _msg.Show(ex.Message, "تحقق من البيانات", MessageType.Warning);
+            else if (ex is OverflowException || ex.GetBaseException() is OverflowException)
+                _msg.Show("القيم المدخلة تتجاوز الحد الأقصى المسموح به للكمية أو المبلغ. يرجى إدخال قيم صحيحة.", "تحقق من البيانات", MessageType.Warning);
             else _msg.Show("حدث خطأ غير متوقع.", "مرتجع مشتريات", MessageType.Error, details: ex.GetBaseException().Message);
+        }
+
+        private void NotifyOverflowIfNeeded()
+        {
+            if (_loading || _overflowWarned) return;
+            _overflowWarned = true;
+            _msg.Show("القيم المدخلة تتجاوز الحد الأقصى المسموح به للكمية أو المبلغ. يرجى إدخال قيم صحيحة.", "تحقق من البيانات", MessageType.Warning);
         }
 
         private void RecalcTotals()
         {
-            SubtotalBeforeDiscount = MoneyMath.RoundAmount(ReturnItems.Sum(r => MoneyMath.RoundAmount(r.ReturnQuantity * r.UnitPrice)));
-            TotalDiscount = MoneyMath.RoundAmount(ReturnItems.Sum(r => r.Discount));
-            TotalTax = MoneyMath.RoundAmount(ReturnItems.Sum(r => r.Tax));
-            GrandTotal = MoneyMath.RoundAmount(ReturnItems.Sum(r => r.LineTotal));
+            decimal sub = 0m, disc = 0m, tax = 0m, grand = 0m;
+            bool overflow = false;
+            foreach (var r in ReturnItems)
+            {
+                if (r.HasOverflow || !MoneyMath.IsValidQuantity(r.ReturnQuantity) ||
+                    !MoneyMath.TryMultiplyAmount(r.ReturnQuantity, r.UnitPrice, out var gross) ||
+                    !MoneyMath.TryAddAmount(sub, gross, out sub) ||
+                    !MoneyMath.TryAddAmount(disc, r.Discount, out disc) ||
+                    !MoneyMath.TryAddAmount(tax, r.Tax, out tax) ||
+                    !MoneyMath.TryAddAmount(grand, r.LineTotal, out grand))
+                {
+                    overflow = true;
+                    break;
+                }
+            }
+
+            if (overflow)
+            {
+                SubtotalBeforeDiscount = 0m;
+                TotalDiscount = 0m;
+                TotalTax = 0m;
+                GrandTotal = 0m;
+                if (FullRefundMethod && !_loading) RefundedAmount = 0m;
+                BalanceReduction = 0m;
+                NotifyOverflowIfNeeded();
+                return;
+            }
+
+            _overflowWarned = false;
+            SubtotalBeforeDiscount = sub;
+            TotalDiscount = disc;
+            TotalTax = tax;
+            GrandTotal = grand;
             if (FullRefundMethod && !_loading) RefundedAmount = GrandTotal;
-            BalanceReduction = Math.Max(0, GrandTotal - RefundedAmount);
+            BalanceReduction = MoneyMath.TrySubtractAmount(GrandTotal, RefundedAmount, out var rem) ? Math.Max(0m, rem) : 0m;
         }
 
         // تحديث القوائم (الموردون، المستودعات، الصناديق، فواتير المورد) بعد أي حفظ في أي شاشة، دون مسح ما أدخله المستخدم
@@ -264,6 +325,7 @@ namespace KATASystem_1_0.ViewModel
             try
             {
                 _loading = true;
+                _overflowWarned = false;
                 _currentId = 0; _rowVersion = null; _status = DocumentStatus.Draft; _source = null;
                 ReturnItems.Clear(); PurchaseInvoices.Clear();
                 Notes = string.Empty; ReturnDate = DateTime.Today;
@@ -340,6 +402,7 @@ namespace KATASystem_1_0.ViewModel
         private async Task LoadReturnAsync(PurchaseReturn ret)
         {
             _loading = true;
+            _overflowWarned = false;
             _currentId = ret.Id; _rowVersion = ret.RowVersion; _status = ret.Status;
             ReturnNumber = ret.DocumentNumber;
             Notes = ret.Description ?? string.Empty;

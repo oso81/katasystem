@@ -20,15 +20,17 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
         /// <summary>رصيد النظام بالوحدة الأساسية (للجرد)</summary>
         public decimal BaseSystemQuantity { get; set; }
         public event Action<StockDocRow>? ItemPicked;
+        public event Action? QuantityChanged;
 
         public string ItemName => SelectedOption?.Name ?? string.Empty;
         public string UnitName => SelectedUnit?.UnitName ?? string.Empty;
         public List<StockUnitOption> Units => SelectedOption?.Units ?? new();
         public decimal ConversionFactor => SelectedUnit?.ConversionFactor ?? 1m;
-        public decimal NetQuantity => MoneyMath.RoundAmount(Quantity * ConversionFactor);
-        public decimal CurrentQuantity => ConversionFactor == 0 ? 0 : MoneyMath.RoundAmount(BaseSystemQuantity / ConversionFactor);
+        public bool HasOverflow => !MoneyMath.IsValidQuantity(Quantity) || !MoneyMath.TryStockQuantity(Quantity, ConversionFactor, out _);
+        public decimal NetQuantity => MoneyMath.TryStockQuantity(Quantity, ConversionFactor, out var net) ? MoneyMath.RoundAmount(net) : 0m;
+        public decimal CurrentQuantity => ConversionFactor == 0 ? 0 : (MoneyMath.TryDivideStockQuantity(BaseSystemQuantity, ConversionFactor, out var cur) ? MoneyMath.RoundAmount(cur) : 0m);
         public decimal ActualQuantity { get => Quantity; set => Quantity = value; }
-        public decimal Difference => MoneyMath.RoundAmount(Quantity - CurrentQuantity);
+        public decimal Difference => MoneyMath.TrySubtractStockQuantity(Quantity, CurrentQuantity, out var diff) ? MoneyMath.RoundAmount(diff) : 0m;
 
         partial void OnSelectedOptionChanged(StockItemOption? value)
         {
@@ -36,8 +38,8 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             SelectedUnit = value?.Units.FirstOrDefault(u => u.IsDefault) ?? value?.Units.FirstOrDefault();
             ItemPicked?.Invoke(this);
         }
-        partial void OnSelectedUnitChanged(StockUnitOption? value) => Refresh();
-        partial void OnQuantityChanged(decimal value) { Refresh(); OnPropertyChanged(nameof(ActualQuantity)); }
+        partial void OnSelectedUnitChanged(StockUnitOption? value) { Refresh(); QuantityChanged?.Invoke(); }
+        partial void OnQuantityChanged(decimal value) { Refresh(); OnPropertyChanged(nameof(ActualQuantity)); QuantityChanged?.Invoke(); }
         public void Refresh()
         {
             OnPropertyChanged(nameof(UnitName)); OnPropertyChanged(nameof(ConversionFactor)); OnPropertyChanged(nameof(NetQuantity));
@@ -55,6 +57,7 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
         protected byte[]? RowVersion;
         protected DocumentStatus Status = DocumentStatus.Draft;
         protected bool Loading;
+        private bool _overflowWarned;
         protected Dictionary<int, StockItemOption> ItemMap = new();
         protected abstract string Title { get; }
 
@@ -74,9 +77,10 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             ListCommand = new AsyncRelayCommand(ExportExcelAsync);
             Rows.CollectionChanged += (_, e) =>
             {
-                if (e.NewItems != null) foreach (StockDocRow r in e.NewItems) r.ItemPicked += OnItemPicked;
-                if (e.OldItems != null) foreach (StockDocRow r in e.OldItems) r.ItemPicked -= OnItemPicked;
+                if (e.NewItems != null) foreach (StockDocRow r in e.NewItems) { r.ItemPicked += OnItemPicked; r.QuantityChanged += OnRowQuantityChanged; }
+                if (e.OldItems != null) foreach (StockDocRow r in e.OldItems) { r.ItemPicked -= OnItemPicked; r.QuantityChanged -= OnRowQuantityChanged; }
                 int n = 0; foreach (var r in Rows) r.RowNumber = ++n;
+                OnRowQuantityChanged();
             };
         }
 
@@ -123,7 +127,22 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
         protected void Fail(Exception ex)
         {
             if (ex is ValidationException) Msg.Show(ex.Message, "تحقق من البيانات", MessageType.Warning);
+            else if (ex is OverflowException || ex.GetBaseException() is OverflowException)
+                Msg.Show($"القيم المدخلة تتجاوز الحد الأقصى المسموح به للكمية ({MoneyMath.MaxQuantity:N0}). يرجى إدخال قيم صحيحة.", "تحقق من البيانات", MessageType.Warning);
             else Msg.Show("حدث خطأ غير متوقع.", Title, MessageType.Error, details: ex.GetBaseException().Message);
+        }
+
+        private void OnRowQuantityChanged()
+        {
+            if (Loading) return;
+            if (Rows.Any(r => r.HasOverflow))
+            {
+                if (_overflowWarned) return;
+                _overflowWarned = true;
+                Msg.Show($"الكمية المدخلة تتجاوز الحد الأقصى المسموح به ({MoneyMath.MaxQuantity:N0}). يرجى إدخال قيمة صحيحة.", "تحقق من البيانات", MessageType.Warning);
+                return;
+            }
+            _overflowWarned = false;
         }
 
         protected async Task LoadLookupsAsync()
@@ -146,6 +165,7 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             try
             {
                 Loading = true;
+                _overflowWarned = false;
                 CurrentId = 0; RowVersion = null; Status = DocumentStatus.Draft;
                 Rows.Clear(); Notes = string.Empty; DocDate = DateTime.Today;
                 IsReadOnlyDocument = false; StatusText = "مسودة"; IsAllItemsSelected = false;
@@ -161,6 +181,7 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
         protected void LoadView(StockDocView v)
         {
             Loading = true;
+            _overflowWarned = false;
             CurrentId = v.Id; RowVersion = v.RowVersion; Status = v.Status;
             DocumentNumber = v.DocumentNumber; DocDate = v.Date; Notes = v.Notes ?? string.Empty;
             ApplyHeader(v);
@@ -171,7 +192,7 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
                 var r = new StockDocRow { SelectedOption = opt };
                 r.SelectedUnit = opt.Units.FirstOrDefault(u => u.ItemUnitId == l.ItemUnitId) ?? r.SelectedUnit;
                 r.Quantity = l.Quantity; r.Notes = l.Notes ?? string.Empty;
-                r.BaseSystemQuantity = MoneyMath.RoundAmount(l.SystemQuantity * r.ConversionFactor);
+                r.BaseSystemQuantity = MoneyMath.TryMultiplyStockQuantity(l.SystemQuantity, r.ConversionFactor, out var baseSys) ? MoneyMath.RoundAmount(baseSys) : 0m;
                 r.Refresh();
                 Rows.Add(r);
             }
@@ -289,7 +310,13 @@ namespace KATASystem_1_0.ViewModel.Warehouse_VM
             {
                 (i + 1).ToString(), r.ItemName, r.UnitName, r.Quantity.ToString("N2"), r.NetQuantity.ToString("N2"), r.Notes ?? string.Empty
             }).ToList();
-            var sum = new[] { "", "الإجمالي", "", Rows.Sum(r => r.Quantity).ToString("N2"), Rows.Sum(r => r.NetQuantity).ToString("N2"), "" };
+            decimal sumQty = 0m, sumNet = 0m;
+            foreach (var r in Rows)
+            {
+                if (!MoneyMath.TryAddAmount(sumQty, r.Quantity, out sumQty)) sumQty = 0m;
+                if (!MoneyMath.TryAddAmount(sumNet, r.NetQuantity, out sumNet)) sumNet = 0m;
+            }
+            var sum = new[] { "", "الإجمالي", "", sumQty.ToString("N2"), sumNet.ToString("N2"), "" };
             return (cols, list, sum);
         }
 

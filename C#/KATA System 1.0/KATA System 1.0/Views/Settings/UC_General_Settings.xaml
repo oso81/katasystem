@@ -15,7 +15,7 @@
         <Style x:Key="VerticalNavTabItemStyle" TargetType="{x:Type TabItem}">
             <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="{DynamicResource KataButtonFontSize}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="14,12"/>
             <Setter Property="Margin" Value="0,0,0,4"/>
@@ -94,8 +94,8 @@
                               Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.7" Width="20" Height="20" Stretch="Uniform"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="الإعدادات العامة للنظام" Style="{StaticResource KataPageTitleText}" FontSize="18.5"/>
-                        <TextBlock Text="إدارة هوية المنشأة، سياسات التشغيل، الطباعة، الترقيم التلقائي والمظهر" Style="{StaticResource KataMutedText}" FontSize="12"/>
+                        <TextBlock Text="الإعدادات العامة للنظام" Style="{StaticResource KataPageTitleText}"/>
+                        <TextBlock Text="إدارة هوية المنشأة، سياسات التشغيل، الطباعة، الترقيم التلقائي والمظهر" Style="{StaticResource KataMutedText}" FontSize="{DynamicResource KataSmallFontSize}"/>
                     </StackPanel>
                 </StackPanel>
 
@@ -122,7 +122,7 @@
                 <ControlTemplate TargetType="{x:Type TabControl}">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="230"/>
+                            <ColumnDefinition Width="Auto" MinWidth="230"/>
                             <ColumnDefinition Width="14"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
@@ -174,32 +174,32 @@
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="Auto" MinWidth="110"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="20"/>
-                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="Auto" MinWidth="110"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="اسم المنشأة *" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="اسم المنشأة *" Style="{StaticResource KataLabelText}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                     <TextBox Grid.Row="0" Grid.Column="1" Height="38" Style="{StaticResource KataTextBoxStyle}" Text="{Binding CompanyName, UpdateSourceTrigger=PropertyChanged}"/>
 
-                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="الاسم التجاري" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="3" Text="الاسم التجاري" Style="{StaticResource KataLabelText}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                     <TextBox Grid.Row="0" Grid.Column="4" Height="38" Style="{StaticResource KataTextBoxStyle}" Text="{Binding TradeName, UpdateSourceTrigger=PropertyChanged}"/>
 
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="العنوان" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="العنوان" Style="{StaticResource KataLabelText}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                     <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" Height="38" Style="{StaticResource KataTextBoxStyle}" Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}"/>
 
-                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="رقم الهاتف" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="رقم الهاتف" Style="{StaticResource KataLabelText}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                     <TextBox Grid.Row="4" Grid.Column="1" Height="38" Style="{StaticResource KataTextBoxStyle}" Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"/>
 
-                                    <TextBlock Grid.Row="4" Grid.Column="3" Text="الجوال" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="3" Text="الجوال" Style="{StaticResource KataLabelText}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                     <TextBox Grid.Row="4" Grid.Column="4" Height="38" Style="{StaticResource KataTextBoxStyle}" Text="{Binding Mobile, UpdateSourceTrigger=PropertyChanged}"/>
 
-                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="البريد الإلكتروني" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="البريد الإلكتروني" Style="{StaticResource KataLabelText}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                     <TextBox Grid.Row="6" Grid.Column="1" Height="38" Style="{StaticResource KataTextBoxStyle}" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"/>
 
-                                    <TextBlock Grid.Row="6" Grid.Column="3" Text="الرقم الضريبي" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Row="6" Grid.Column="3" Text="الرقم الضريبي" Style="{StaticResource KataLabelText}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                     <TextBox Grid.Row="6" Grid.Column="4" Height="38" Style="{StaticResource KataTextBoxStyle}" Text="{Binding TaxNumber, UpdateSourceTrigger=PropertyChanged}"/>
                                 </Grid>
                             </StackPanel>
@@ -210,17 +210,17 @@
                                 <TextBlock Text="العملة والشعار الرسمي" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,14"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="Auto" MinWidth="110"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="20"/>
-                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="Auto" MinWidth="110"/>
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <TextBlock Grid.Column="0" Text="العملة الأساسية" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="0" Text="العملة الأساسية" Style="{StaticResource KataLabelText}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                     <ComboBox Grid.Column="1" Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding Currencies}" SelectedItem="{Binding DefaultCurrency}"><ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding DisplayName}"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>
 
-                                    <TextBlock Grid.Column="3" Text="شعار المنشأة" Style="{StaticResource KataLabelText}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="شعار المنشأة" Style="{StaticResource KataLabelText}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                     <Grid Grid.Column="4">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -286,8 +286,8 @@
                                 <TextBlock Text="نظام عرض الوقت" Style="{StaticResource KataLabelText}" Margin="0,0,0,8"/>
                                 <Border Background="{DynamicResource PageBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10">
                                     <StackPanel Orientation="Horizontal">
-                                        <RadioButton Content="نظام 12 ساعة" GroupName="TimeFmt" IsChecked="{Binding Is12HourFormat, Mode=TwoWay}" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,0,22,0"/>
-                                        <RadioButton Content="نظام 24 ساعة" GroupName="TimeFmt" IsChecked="{Binding Is24HourFormat, Mode=TwoWay}" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                        <RadioButton Content="نظام 12 ساعة" GroupName="TimeFmt" IsChecked="{Binding Is12HourFormat, Mode=TwoWay}" Foreground="{DynamicResource TextBrush}" FontSize="{DynamicResource KataButtonFontSize}" FontWeight="SemiBold" Margin="0,0,22,0"/>
+                                        <RadioButton Content="نظام 24 ساعة" GroupName="TimeFmt" IsChecked="{Binding Is24HourFormat, Mode=TwoWay}" Foreground="{DynamicResource TextBrush}" FontSize="{DynamicResource KataButtonFontSize}" FontWeight="SemiBold"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -443,39 +443,41 @@
                         <TextBlock Text="المظهر والواجهة" VerticalAlignment="Center"/>
                     </StackPanel>
                 </TabItem.Header>
-                <Border Style="{StaticResource BentoSectionCard}" VerticalAlignment="Top" MaxWidth="660" HorizontalAlignment="Left">
-                    <StackPanel>
-                        <TextBlock Text="تخصيص المظهر والخطوط" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,16"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource BentoSectionCard}" VerticalAlignment="Top" MaxWidth="760" HorizontalAlignment="Left">
+                        <StackPanel>
+                            <TextBlock Text="تخصيص المظهر والخطوط" Style="{StaticResource KataSectionTitleText}" Margin="0,0,0,16"/>
 
-                        <TextBlock Text="اختر سمة الألوان" Style="{StaticResource KataLabelText}" Margin="0,0,0,8"/>
-                        <UniformGrid Columns="2" Margin="0,0,0,18">
-                            <Button Height="64" Margin="0,0,10,0" Style="{StaticResource KataLightButton}" Command="{Binding SetLightThemeCommand}">
-                                <StackPanel Orientation="Horizontal">
-                                    <Border Width="28" Height="28" CornerRadius="14" Background="#FFFFFF" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,0,10,0"/>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="الوضع الفاتح (Light)" FontWeight="Bold" FontSize="13"/>
-                                        <TextBlock Text="رمادي محايد وأبيض ناصع" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/>
+                            <TextBlock Text="اختر سمة الألوان" Style="{StaticResource KataLabelText}" Margin="0,0,0,8"/>
+                            <UniformGrid Columns="2" Margin="0,0,0,18">
+                                <Button Height="Auto" MinHeight="64" Padding="14,10" Margin="0,0,10,0" Style="{StaticResource KataLightButton}" Command="{Binding SetLightThemeCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="28" Height="28" CornerRadius="14" Background="#FFFFFF" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,0,10,0"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="الوضع الفاتح (Light)" FontWeight="Bold" FontSize="{DynamicResource KataButtonFontSize}"/>
+                                            <TextBlock Text="رمادي محايد وأبيض ناصع" FontSize="{DynamicResource KataCaptionFontSize}" Foreground="{DynamicResource MutedTextBrush}"/>
+                                        </StackPanel>
                                     </StackPanel>
-                                </StackPanel>
-                            </Button>
+                                </Button>
 
-                            <Button Height="64" Margin="10,0,0,0" Style="{StaticResource KataSecondaryButton}" Command="{Binding SetDarkThemeCommand}">
-                                <StackPanel Orientation="Horizontal">
-                                    <Border Width="28" Height="28" CornerRadius="14" Background="#0E2A47" Margin="0,0,10,0"/>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="الوضع الداكن (Dark)" FontWeight="Bold" FontSize="13"/>
-                                        <TextBlock Text="مريح للعين في الإضاءة المنخفضة" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"/>
+                                <Button Height="Auto" MinHeight="64" Padding="14,10" Margin="10,0,0,0" Style="{StaticResource KataSecondaryButton}" Command="{Binding SetDarkThemeCommand}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="28" Height="28" CornerRadius="14" Background="#0E2A47" Margin="0,0,10,0"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="الوضع الداكن (Dark)" FontWeight="Bold" FontSize="{DynamicResource KataButtonFontSize}"/>
+                                            <TextBlock Text="مريح للعين في الإضاءة المنخفضة" FontSize="{DynamicResource KataCaptionFontSize}" Foreground="{DynamicResource MutedTextBrush}"/>
+                                        </StackPanel>
                                     </StackPanel>
-                                </StackPanel>
-                            </Button>
-                        </UniformGrid>
+                                </Button>
+                            </UniformGrid>
 
-                        <TextBlock Text="حجم الخط الافتراضي" Style="{StaticResource KataLabelText}"/>
-                        <ComboBox Width="240" HorizontalAlignment="Left" Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding FontSizes}" SelectedItem="{Binding SelectedFontSize}" Margin="0,0,0,16"/>
+                            <TextBlock Text="حجم الخط الافتراضي" Style="{StaticResource KataLabelText}"/>
+                            <ComboBox Width="240" HorizontalAlignment="Left" Height="38" Style="{StaticResource KataComboBoxStyle}" ItemsSource="{Binding FontSizes}" SelectedItem="{Binding SelectedFontSize, Mode=TwoWay}" Margin="0,0,0,16"/>
 
-                        <CheckBox Content="تصغير القائمة الجانبية افتراضيًا" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding CompactSidebar, Mode=TwoWay}"/>
-                    </StackPanel>
-                </Border>
+                            <CheckBox Content="تصغير القائمة الجانبية افتراضيًا" Style="{StaticResource KataToggleSwitchStyle}" IsChecked="{Binding CompactSidebar, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
             </TabItem>
         </TabControl>
     </Grid>
